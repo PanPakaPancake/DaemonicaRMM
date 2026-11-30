@@ -13,6 +13,7 @@ import (
 	"crypto/rand"
 	"encoding/hex"
 	"errors"
+	mrand "math/rand/v2"
 	"sync"
 	"sync/atomic"
 	"time"
@@ -100,6 +101,13 @@ func (h *Hub) EnqueueExpiring(device, kind string, payload []byte, expires time.
 // CommandStats liefert Zustellungen, angenommene Ergebnisse und Ack-Status (MemStore).
 func (h *Hub) CommandStats(device, id string) (deliveries, results int, acked bool) {
 	return h.mem.Stats(device, id)
+}
+
+// SessionCount liefert die Zahl aktiver Sitzungen (Messung, PoC F).
+func (h *Hub) SessionCount() int {
+	h.mu.Lock()
+	defer h.mu.Unlock()
+	return len(h.sessions)
 }
 
 // Notify weckt die Sitzung eines Geräts, damit sie neue Befehle beim Store abfragt.
@@ -326,8 +334,10 @@ func (h *Hub) dispatch(ctx context.Context, s *session) error {
 }
 
 // dispatcher fragt den Store bei Notify und spätestens alle PollInterval ab.
+// Der erste Abfragezeitpunkt ist zufällig versetzt: Nach einem Wiederverbindungs-
+// Sturm fragen sonst alle Sitzungen im Gleichtakt ab (Befund PoC F).
 func (h *Hub) dispatcher(ctx context.Context, s *session) {
-	t := time.NewTicker(h.PollInterval)
+	t := time.NewTimer(time.Duration(mrand.Int64N(int64(h.PollInterval)) + 1))
 	defer t.Stop()
 	for {
 		select {
@@ -335,6 +345,7 @@ func (h *Hub) dispatcher(ctx context.Context, s *session) {
 			return
 		case <-s.kick:
 		case <-t.C:
+			t.Reset(h.PollInterval)
 		}
 		if err := h.dispatch(ctx, s); err != nil && ctx.Err() == nil {
 			// Speicherfehler: Sitzung bleibt bestehen; nächster Versuch beim nächsten Tick.

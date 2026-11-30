@@ -30,8 +30,8 @@
     },
     {
       "path": "PROJECT_STATUS.md",
-      "size": 1945,
-      "sha256": "60eefa5cac82444059cde27e038e3944fdb660ff3c477862e617ca73141a02ae"
+      "size": 2171,
+      "sha256": "f500548d0b0fc3a009c20474e0954cc2506f7193828c620ff5d4a1449a00ad1b"
     },
     {
       "path": "README.md",
@@ -185,8 +185,8 @@
     },
     {
       "path": "docs/adr/WORKSPACE_STATUS.md",
-      "size": 2075,
-      "sha256": "6f93e6924651aeff33bbd46b81e248084c39d4416c1cdf0a94043fdcb7d63e9d"
+      "size": 2263,
+      "sha256": "e7482a88935cefc3a3ffd56ab81e6b2f9ad8555a08363c4f209e1a49ff2d4ffa"
     },
     {
       "path": "docs/architecture/AGENT_ARCHITECTURE.md",
@@ -335,8 +335,8 @@
     },
     {
       "path": "docs/security/RISK_REGISTER.md",
-      "size": 4330,
-      "sha256": "79f88827db14dd3dea89ef5c416c2b5a64e1e1704cf59caf1d8d8f146221cb8e"
+      "size": 4626,
+      "sha256": "57e269590e4a11c6761784d576770234aa994475c5bf46ae52d015d716aa63eb"
     },
     {
       "path": "docs/security/SECURITY_BASELINE.md",
@@ -380,8 +380,8 @@
     },
     {
       "path": "poc/a-tenant-context/harness_test.go",
-      "size": 4742,
-      "sha256": "3954e21f300e4fbc95e7d0dc4cff8386722fe921ab4cf00d695de780da106ce4"
+      "size": 4795,
+      "sha256": "454fa084b466dd318991955fbdaec7469513381efdc5e770066ab396acf0113a"
     },
     {
       "path": "poc/a-tenant-context/isolation_test.go",
@@ -460,13 +460,13 @@
     },
     {
       "path": "poc/b-agent-comm/server/gateway/enroll.go",
-      "size": 2380,
-      "sha256": "d7f554822fbef6f9785c511cded8dc4ef62ca062b63e21fcd8f65c4052b50c63"
+      "size": 2489,
+      "sha256": "a395425e76c52f3d3dd1b32129f4ea1af437536480026f6748c156beb7f26727"
     },
     {
       "path": "poc/b-agent-comm/server/gateway/hub.go",
-      "size": 10415,
-      "sha256": "2723816feb4a57fc7baeb654de60c7487016ac7ac27960643d82a8dd2ac14fb7"
+      "size": 10822,
+      "sha256": "d318afa0cdf66ede8c68c597f76ea78a4247e5e866d76c4a4422a1a88d1e1522"
     },
     {
       "path": "poc/b-agent-comm/server/gateway/store.go",
@@ -535,8 +535,8 @@
     },
     {
       "path": "poc/c-e2e/harness_test.go",
-      "size": 9999,
-      "sha256": "a0436de0911e27ef46abf8958f28f6527752d5b79bedd6ad297c8ff7de7a23d0"
+      "size": 10052,
+      "sha256": "2682bbfe2e02009732b06820ced55f0fd6b92b8ff43bd81811ed06e0074e210b"
     },
     {
       "path": "poc/c-e2e/migrations/00003_e2e_gateway.sql",
@@ -575,8 +575,8 @@
     },
     {
       "path": "poc/c-job-queue/harness_test.go",
-      "size": 3781,
-      "sha256": "ab3e3cb7b554aeebf012bfcbc81b2f71a876b4e1ab94c2fc765af22a1d2f9fe6"
+      "size": 3834,
+      "sha256": "1581bf41b0fb3382078d3a409166e17b041e7ddba39e0f458abd17226f39a60c"
     },
     {
       "path": "poc/c-job-queue/migrations/00001_tenant_context.sql",
@@ -602,6 +602,46 @@
       "path": "poc/c-job-queue/queue_test.go",
       "size": 15922,
       "sha256": "5cf481899d3ef4c01219ba475a0db7beca36b40ce947f1a69161ca51be5d7333"
+    },
+    {
+      "path": "poc/f-load/README.md",
+      "size": 10285,
+      "sha256": "e72027426a8ce7078528525719f9f5379e7c99bc109f023555a75e229eef806c"
+    },
+    {
+      "path": "poc/f-load/agents_test.go",
+      "size": 10114,
+      "sha256": "5831d1aaa51df0bd6f000f43bea420034d5b310224ba6c143c926cff1fc2afd7"
+    },
+    {
+      "path": "poc/f-load/cmd/loadsim/main.go",
+      "size": 8018,
+      "sha256": "7c1463a4745db6d693bea01aa539f52918e09b86fb2ff6d6f72961fe2b4a9b4d"
+    },
+    {
+      "path": "poc/f-load/go.mod",
+      "size": 1427,
+      "sha256": "c0a9b0391e86d91d215a86c1b202ea4ff5a3a0d9d5d460303090d780a735ed69"
+    },
+    {
+      "path": "poc/f-load/go.sum",
+      "size": 5694,
+      "sha256": "f434a5d69926c1ce368f54846c3f0cc7424b3e9c45f466ce86905e2b680aac70"
+    },
+    {
+      "path": "poc/f-load/harness_test.go",
+      "size": 5253,
+      "sha256": "1bdbecb36083e48fc19da0873b8c288ffae58cefb589f52a4874256b45809343"
+    },
+    {
+      "path": "poc/f-load/migrations/00004_telemetry.sql",
+      "size": 1185,
+      "sha256": "8323927414210c94212eee3b70a9c20b995a74fef884e881af6ffeb876198c5a"
+    },
+    {
+      "path": "poc/f-load/telemetry_test.go",
+      "size": 5945,
+      "sha256": "cc6c0bdeec985465219fd98e13809c743b08549b7716054e23a772ab1ba6b746"
     }
   ]
 }

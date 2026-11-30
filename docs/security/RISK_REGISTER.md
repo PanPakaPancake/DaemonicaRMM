@@ -14,8 +14,8 @@
 | R-008 | Agent update supply chain tampering | Kritisch | signed manifest, artifact verification, rollback control, provenance |
 | R-009 | SignPath Foundation eligibility not granted | Hoch | early written eligibility review; fallback to unsigned/checksum or defer release |
 | R-010 | macOS signing/notarization incurs cost | Mittel | macOS postponed until zero-cost path or funding |
-| R-011 | 10,000-agent performance not achieved on small VPS | Hoch | load tests; no capacity claims without evidence |
-| R-012 | PostgreSQL queue/telemetry contention | Hoch | workload isolation, partitions, batch size, queue indexes, load tests |
+| R-011 | 10,000-agent performance not achieved on small VPS | Hoch | load tests; no capacity claims without evidence (PoC F: 10.000 simulierte Agents auf 4 Kernen gemessen, Gateway/Queue ohne Engpass; kein Kapazitätsnachweis, da Einzelhost ohne echtes Netz) |
+| R-012 | PostgreSQL queue/telemetry contention | Hoch | workload isolation, partitions, batch size, queue indexes, load tests (PoC F: Speicherbedarf der Rohmesswerte ≈ 38 GB/Tag im Referenzprofil ist erster Engpass; COPY unter RLS nicht möglich, INSERT mit unnest ausreichend) |
 | R-013 | Policy rules suppress essential security detection | Hoch | baseline detection separate from alerting and SLA routing; tests |
 | R-014 | Job authorization refresh interrupts long-running jobs | Hoch | job-scoped authorization and safe checkpoints; revocation tests |
 | R-015 | Outgoing webhook SSRF / DNS rebinding | Hoch | destination policy, DNS validation, egress controls, tests |
