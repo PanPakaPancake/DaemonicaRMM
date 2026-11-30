@@ -27,6 +27,8 @@
 | R-021 | TLS-terminierender Reverse Proxy verliert die mTLS-Geräteidentität bzw. ersetzt sie durch fälschbare Header | Hoch | Agent-Gateway terminiert TLS selbst, Proxy nur SNI/TCP-Passthrough; Deployment-Test (aufgenommen 2026-11-30 aus Phase-0-Plan, PoC B) |
 | R-022 | Nicht exportierbarer TPM-/CNG-Schlüssel ist mit der Rust-TLS-Bibliothek nicht direkt nutzbar | Hoch | eigener Signier-Adapter auf CNG; PoC D (aufgenommen 2026-11-30) |
 | R-023 | Patentbelastete Video-Codecs (z. B. H.264) verursachen Lizenzkosten oder rechtliche Risiken | Mittel | lizenzfreie Codecs (VP8/VP9/AV1) bevorzugen; Bewertung in PoC E (aufgenommen 2026-11-30) |
+| R-024 | PostgreSQL `LISTEN` ist nicht rechtegeschützt: Jede Rolle mit Datenbankzugang kann Benachrichtigungen mitlesen (im PoC Mandanten- und Geräte-IDs neuer Befehle) | Niedrig | Benachrichtigung ohne Inhalt bzw. mit nicht zuordenbarem Token; nur Projektrollen erhalten `CONNECT`; Entscheidung vor Phase 1 (aufgenommen 2026-11-30, PoC C Ende-zu-Ende) |
+| R-025 | Ablaufprüfung im Agent hängt von der Geräteuhr ab; falsche Uhr führt zu abgelehnten oder zu spät ausgeführten Befehlen | Mittel | Server liefert abgelaufene Befehle nie aus (primäre Kontrolle); Uhrzeitabweichung beim Hello messen und melden; PoC D/F (aufgenommen 2026-11-30) |
 
 ## Pflege
 

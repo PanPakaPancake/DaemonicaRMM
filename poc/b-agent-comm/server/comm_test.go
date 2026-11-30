@@ -96,6 +96,15 @@ func TestContract(t *testing.T) {
 				}
 			})
 
+			t.Run("expired command is not executed by the agent", func(t *testing.T) {
+				id := e.hub.EnqueueExpiring(device, "echo", []byte("too late"), time.Now().Add(-time.Second))
+				a.waitFor(t, 5*time.Second, evWith("rejected_expired", "id", id))
+				a.waitFor(t, 5*time.Second, evWith("acked", "id", id))
+				if n := countExecuted(a, id); n != 0 {
+					t.Fatalf("expired command executed %d times", n)
+				}
+			})
+
 			t.Run("incompatible protocol is rejected in a controlled way", func(t *testing.T) {
 				tok := e.enr.NewToken(tenant, time.Minute)
 				b := e.runAgent(t, t.TempDir(), "--token", tok, "--transport", transport, "--protocol-major", "2")

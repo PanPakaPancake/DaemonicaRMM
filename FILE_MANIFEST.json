@@ -30,8 +30,8 @@
     },
     {
       "path": "PROJECT_STATUS.md",
-      "size": 1837,
-      "sha256": "13d08692be4e979c65de397992dce57d835e85ad674acef905fd24ec76c30e8b"
+      "size": 1945,
+      "sha256": "60eefa5cac82444059cde27e038e3944fdb660ff3c477862e617ca73141a02ae"
     },
     {
       "path": "README.md",
@@ -185,8 +185,8 @@
     },
     {
       "path": "docs/adr/WORKSPACE_STATUS.md",
-      "size": 1916,
-      "sha256": "18d3930cd11853128d8431d1bdf1442dbbca18c2594c06be4e07d847ffe9c158"
+      "size": 2075,
+      "sha256": "6f93e6924651aeff33bbd46b81e248084c39d4416c1cdf0a94043fdcb7d63e9d"
     },
     {
       "path": "docs/architecture/AGENT_ARCHITECTURE.md",
@@ -335,8 +335,8 @@
     },
     {
       "path": "docs/security/RISK_REGISTER.md",
-      "size": 3678,
-      "sha256": "1d6bdf6b40e03a2256a8f98388c98f4622c98bc40eaf446bab55d3f127602b88"
+      "size": 4330,
+      "sha256": "79f88827db14dd3dea89ef5c416c2b5a64e1e1704cf59caf1d8d8f146221cb8e"
     },
     {
       "path": "docs/security/SECURITY_BASELINE.md",
@@ -380,8 +380,8 @@
     },
     {
       "path": "poc/a-tenant-context/harness_test.go",
-      "size": 4690,
-      "sha256": "8f9c87655d854964e8342c221a002287fef0b38b892ef13112fae298faf91e9f"
+      "size": 4742,
+      "sha256": "3954e21f300e4fbc95e7d0dc4cff8386722fe921ab4cf00d695de780da106ce4"
     },
     {
       "path": "poc/a-tenant-context/isolation_test.go",
@@ -415,8 +415,8 @@
     },
     {
       "path": "poc/b-agent-comm/README.md",
-      "size": 8871,
-      "sha256": "6f661d88037f3b190675ab8ee851511a6383930cffa5f639e48b6863958a35db"
+      "size": 9381,
+      "sha256": "8df147c31fcbb5ac61910c412b73a110096f8bd99b9ff58cd6e5098bdf4b56b3"
     },
     {
       "path": "poc/b-agent-comm/agent/Cargo.lock",
@@ -435,8 +435,8 @@
     },
     {
       "path": "poc/b-agent-comm/agent/src/main.rs",
-      "size": 19173,
-      "sha256": "fdba1cfa85c2cfa18ba5ac093d002d6aba4f46693c280935b4f46ea0d6b7052c"
+      "size": 21254,
+      "sha256": "39b2796b5418212ac53caf6efd653c8dd71741ec410f8a72c4e16a6bdf845185"
     },
     {
       "path": "poc/b-agent-comm/buf.gen.yaml",
@@ -455,18 +455,23 @@
     },
     {
       "path": "poc/b-agent-comm/server/comm_test.go",
-      "size": 12757,
-      "sha256": "732d72b0f5c59ef39043510e937ede61c08ae92f3ed60278efc434593df5f7e3"
+      "size": 13172,
+      "sha256": "aefc5ec454b76cac591acaa2eceebe3c7b7285f6d3c1db1d4c9ae0f98e241c84"
     },
     {
       "path": "poc/b-agent-comm/server/gateway/enroll.go",
-      "size": 2073,
-      "sha256": "f0badf87dbfe5e335a88b9db8dc53c8af9d3ed91a7e0eea74642b9c0e9d160c0"
+      "size": 2380,
+      "sha256": "d7f554822fbef6f9785c511cded8dc4ef62ca062b63e21fcd8f65c4052b50c63"
     },
     {
       "path": "poc/b-agent-comm/server/gateway/hub.go",
-      "size": 8288,
-      "sha256": "66ca34df95e2d46baeff83836d131c23294e112a680053a43c738f278485afdd"
+      "size": 10415,
+      "sha256": "2723816feb4a57fc7baeb654de60c7487016ac7ac27960643d82a8dd2ac14fb7"
+    },
+    {
+      "path": "poc/b-agent-comm/server/gateway/store.go",
+      "size": 3071,
+      "sha256": "eef7f9ad8da0d1f2f414de6f713eca336c4cf429877fd8627e20b77817178111"
     },
     {
       "path": "poc/b-agent-comm/server/gateway/tls.go",
@@ -509,9 +514,44 @@
       "sha256": "64f8532a3f2a335f36c343282cfa51ceff7e5ccae7f16260e5493e8d5f4abeb4"
     },
     {
+      "path": "poc/c-e2e/README.md",
+      "size": 9159,
+      "sha256": "c3dedf02c557caf11917d2637a4edf102c07429e86f357ec7f3767925d2c054f"
+    },
+    {
+      "path": "poc/c-e2e/e2e_test.go",
+      "size": 9004,
+      "sha256": "ec5c922e722de967cd1cd486ee6332e0b922a5966b96982c054e13c63ccca8d4"
+    },
+    {
+      "path": "poc/c-e2e/go.mod",
+      "size": 1279,
+      "sha256": "613225f597d3159e9b61ba32d39df7e6383c026b6a7dabd9905cc2e8a00d08ef"
+    },
+    {
+      "path": "poc/c-e2e/go.sum",
+      "size": 5694,
+      "sha256": "f434a5d69926c1ce368f54846c3f0cc7424b3e9c45f466ce86905e2b680aac70"
+    },
+    {
+      "path": "poc/c-e2e/harness_test.go",
+      "size": 9999,
+      "sha256": "a0436de0911e27ef46abf8958f28f6527752d5b79bedd6ad297c8ff7de7a23d0"
+    },
+    {
+      "path": "poc/c-e2e/migrations/00003_e2e_gateway.sql",
+      "size": 1393,
+      "sha256": "703e5c12a00039fc223f0d5672c09844d2961d0f455fb06d60c05f5035b55829"
+    },
+    {
+      "path": "poc/c-e2e/pgstore/pgstore.go",
+      "size": 4850,
+      "sha256": "b72295b85cd2894891876187471b5415b2a8f01cf23bd7307d6b663762a1dbb2"
+    },
+    {
       "path": "poc/c-job-queue/README.md",
-      "size": 8022,
-      "sha256": "e4fec21308e1f376df32fdbea31eaacd4bd31c922eb36b090b7e20e7d8dcab95"
+      "size": 8037,
+      "sha256": "41c99e92ce64c6fb4530535ccede2f3c4c62ffb99b8f06f8bc1fd7a0e1cb9e8c"
     },
     {
       "path": "poc/c-job-queue/bootstrap/00_roles.sql",
@@ -535,8 +575,8 @@
     },
     {
       "path": "poc/c-job-queue/harness_test.go",
-      "size": 3729,
-      "sha256": "89692855ab82362c90ba78296e8ae5ed9d2d521daf17dc88823522e8df628f12"
+      "size": 3781,
+      "sha256": "ab3e3cb7b554aeebf012bfcbc81b2f71a876b4e1ab94c2fc765af22a1d2f9fe6"
     },
     {
       "path": "poc/c-job-queue/migrations/00001_tenant_context.sql",
@@ -555,8 +595,8 @@
     },
     {
       "path": "poc/c-job-queue/queue/queue.go",
-      "size": 6157,
-      "sha256": "b915845f686f7915ebdd46bd9b73e6bc231921d7e6c5f392b38070ce33a8815a"
+      "size": 6212,
+      "sha256": "f3adb663c19d72d336c30f45d5d77e9ac80e1418b949186d86a2e7a2375d2e56"
     },
     {
       "path": "poc/c-job-queue/queue_test.go",

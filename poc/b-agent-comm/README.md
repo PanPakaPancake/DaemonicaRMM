@@ -1,6 +1,6 @@
 # PoC B – Agent-Kommunikation Go ↔ Rust (gRPC/HTTP2 + WebSocket-Fallback)
 
-**Status:** abgeschlossen für den geplanten Umfang. Persistente Befehle über diesen Transport folgen als „PoC C Ende-zu-Ende“.
+**Status:** abgeschlossen für den geplanten Umfang. Persistente Befehle über diesen Transport: siehe `../c-e2e/README.md` (PoC C Ende-zu-Ende).
 **Bezug:** ADR-0008 (Accepted), R-002, R-020, COMMUNICATION_PROTOCOLS.md, SECURITY_BASELINE.md Abschnitt 4.
 **Art:** Prototyp. Kein Produktcode.
 
@@ -16,11 +16,11 @@ Rust-Testagent ──gRPC/HTTP2 + mTLS──► TCP-Proxy (Passthrough, Störung
 ```
 
 - **Vertrag:** `proto/daemonica/agent/v1/agent.proto`. Der WebSocket-Adapter überträgt je Binary-Frame genau eine `AgentMessage`/`ServerMessage`. Er ist kein gRPC-Web und kein gRPC über WebSocket.
-- **Hub** (`server/gateway/hub.go`): Hello/Welcome, Protokollversion, Heartbeat-Überwachung, Befehlszustellung, Ergebnis, Ack, Widerruf. Existiert genau einmal; die Adapter reichen nur Nachrichten durch.
+- **Hub** (`server/gateway/hub.go`): Hello/Welcome, Protokollversion, Heartbeat-Überwachung, Befehlszustellung, Ergebnis, Ack, Widerruf. Existiert genau einmal; die Adapter reichen nur Nachrichten durch. Befehle kommen aus einem austauschbaren `Store` (`server/gateway/store.go`): hier `MemStore` im Speicher, in PoC C Ende-zu-Ende der PostgreSQL-Store.
 - **Identität:** Mandant und Gerät stehen als URI-SAN `urn:daemonica:device:<tenant>:<device>` im Gerätezertifikat. Der Server liest sie ausschließlich aus dem durch TLS verifizierten Zertifikat. Angaben des Agents in `Hello` werden ignoriert.
 - **Enrollment:** Einmal-Token (nur als SHA-256 gespeichert) → Agent erzeugt ECDSA-P-256-Schlüssel lokal und schickt nur einen CSR → Server stellt ein 90-Tage-Zertifikat aus und vergibt die Geräte-ID. Über gRPC und, falls HTTP/2 blockiert ist, über WebSocket.
 - **Widerruf:** Seriennummernliste; widerrufene Zertifikate werden beim TLS-Handshake abgewiesen, laufende Sitzungen sofort beendet.
-- **Agent** (`agent/src/main.rs`): Backoff exponentiell mit Full Jitter; im Modus `auto` nach 3 gescheiterten gRPC-Versuchen Wechsel auf WebSocket und regelmäßige Rückkehrversuche zu gRPC. Ausgeführte Befehls-IDs werden **vor** der Rückmeldung persistiert; bei erneuter Zustellung wird nur das gespeicherte Ergebnis erneut gemeldet.
+- **Agent** (`agent/src/main.rs`): Backoff exponentiell mit Full Jitter; im Modus `auto` nach 3 gescheiterten gRPC-Versuchen Wechsel auf WebSocket und regelmäßige Rückkehrversuche zu gRPC. Ausgeführte Befehls-IDs werden **vor** der Rückmeldung persistiert; bei erneuter Zustellung wird nur das gespeicherte Ergebnis erneut gemeldet. Unbestätigte Ergebnisse meldet der Agent nach jedem Verbindungsaufbau erneut. Abgelaufene Befehle führt er nicht aus (zweite Schutzschicht; hängt von der Geräteuhr ab).
 - **TLS:** nur TLS 1.3. Proxy im Test ist reines TCP-Passthrough, so wie ein Reverse Proxy im TLS-Passthrough-Modus.
 
 ## 3. Technologien und Abhängigkeiten
@@ -72,6 +72,7 @@ Umgebung: Linux-Cloud-Container, Go 1.26.0, Rust 1.97.0. Zwei vollständige Läu
 | `TestContract/…/command delivered` | Befehl → Ausführung → Ergebnis → Ack, genau 1 Zustellung | PASS | PASS |
 | `TestContract/…/heartbeats` | Leerlaufsitzung bleibt über > 3 Heartbeat-Intervalle stabil | PASS | PASS |
 | `TestContract/…/lost ack` | Rückmeldung geht verloren, Verbindung bricht ab → erneute Zustellung, Agent führt **nicht** erneut aus | PASS | PASS |
+| `TestContract/…/expired command` | Abgelaufener Befehl wird vom Agent abgelehnt, nicht ausgeführt, Ergebnis bestätigt (ergänzt mit PoC C Ende-zu-Ende) | PASS | PASS |
 | `TestContract/…/incompatible protocol` | Agent mit Protokoll 2.x wird kontrolliert abgewiesen, beendet sich | PASS | PASS |
 | `TestReconnectAfterOutage` | 10 s Ausfall (Verbindungen gekappt, neue abgewiesen); Backoff 100 → 1.600 ms mit Jitter; danach Wiederverbindung, während des Ausfalls eingestellter Befehl genau einmal ausgeführt | PASS | PASS |
 | `TestFallbackToWebSocketAndBackToGRPC` | gRPC-Port gesperrt: Enrollment und Sitzung über WebSocket; nach Freigabe Rückkehr zu gRPC; Befehle über beide | PASS (transportübergreifend) | |

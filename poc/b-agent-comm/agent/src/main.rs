@@ -112,8 +112,17 @@ struct State {
     dir: PathBuf,
     key_der: Vec<u8>,
     cert_der: Vec<u8>,
-    /// Befehls-ID -> (Erfolg, Ausgabe). Im Produkt: begrenzt, manipulationsgeschützt (PoC D).
-    executed: BTreeMap<String, (bool, Vec<u8>)>,
+    /// Befehls-ID -> Ergebnis. Im Produkt: begrenzt, manipulationsgeschützt (PoC D).
+    executed: BTreeMap<String, Outcome>,
+}
+
+#[derive(Clone)]
+struct Outcome {
+    ok: bool,
+    out: Vec<u8>,
+    /// Server hat das Ergebnis bestätigt. Unbestätigte Ergebnisse werden nach jedem
+    /// Verbindungsaufbau erneut gemeldet; so klärt der Server auch den Status "unknown".
+    acked: bool,
 }
 
 impl State {
@@ -126,7 +135,8 @@ impl State {
             for (k, v) in o {
                 let ok = v["ok"].as_bool().unwrap_or(false);
                 let out = v["out"].as_str().unwrap_or("").as_bytes().to_vec();
-                executed.insert(k, (ok, out));
+                let acked = v["acked"].as_bool().unwrap_or(false);
+                executed.insert(k, Outcome { ok, out, acked });
             }
         }
         State {
@@ -144,10 +154,10 @@ impl State {
     /// Schreibt atomar (temp + rename), bevor die Rückmeldung gesendet wird.
     fn persist_executed(&self) -> std::io::Result<()> {
         let mut o = serde_json::Map::new();
-        for (k, (ok, out)) in &self.executed {
+        for (k, r) in &self.executed {
             o.insert(
                 k.clone(),
-                json!({ "ok": ok, "out": String::from_utf8_lossy(out) }),
+                json!({ "ok": r.ok, "out": String::from_utf8_lossy(&r.out), "acked": r.acked }),
             );
         }
         let tmp = self.dir.join("executed.json.tmp");
@@ -348,6 +358,29 @@ where
         json!({ "transport": transport, "tenant": welcome.tenant_id, "device": welcome.device_id, "session": welcome.session_id }),
     );
 
+    // Unbestätigte Ergebnisse erneut melden (z. B. Verbindung brach vor dem Ack ab).
+    let unacked: Vec<(String, Outcome)> = state
+        .executed
+        .iter()
+        .filter(|(_, r)| !r.acked)
+        .map(|(k, r)| (k.clone(), r.clone()))
+        .collect();
+    for (id, r) in unacked {
+        log("resync", json!({ "id": id }));
+        let res = pb::AgentMessage {
+            message_id: mid(),
+            body: Some(agent_message::Body::CommandResult(pb::CommandResult {
+                command_id: id,
+                success: r.ok,
+                output: r.out,
+                replayed: true,
+            })),
+        };
+        if tx.send(res).await.is_err() {
+            return Ok(End::Disconnected);
+        }
+    }
+
     let mut hb = tokio::time::interval(Duration::from_millis(
         welcome.heartbeat_interval_ms.max(100) as u64,
     ));
@@ -367,23 +400,39 @@ where
                 match msg.body {
                     Some(server_message::Body::Command(c)) => {
                         let (ok, out, replayed) = match state.executed.get(&c.id) {
-                            Some((ok, out)) => {
+                            Some(r) => {
                                 log("dedup", json!({ "id": c.id }));
-                                (*ok, out.clone(), true)
+                                (r.ok, r.out.clone(), true)
                             }
                             None => {
-                                // "Ausführung": echo
-                                let out = c.payload.clone();
-                                state.executed.insert(c.id.clone(), (true, out.clone()));
+                                let now_ms = std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH)?.as_millis() as i64;
+                                // Abgelaufene Befehle nie ausführen (zweite Schutzschicht neben dem Server;
+                                // hängt von der Uhr des Geräts ab).
+                                let (ok, out) = if c.expires_unix_ms > 0 && now_ms >= c.expires_unix_ms {
+                                    log("rejected_expired", json!({ "id": c.id }));
+                                    (false, b"expired".to_vec())
+                                } else {
+                                    // "Ausführung": echo
+                                    log("executed", json!({ "id": c.id, "kind": c.kind, "transport": transport }));
+                                    (true, c.payload.clone())
+                                };
+                                state.executed.insert(c.id.clone(), Outcome { ok, out: out.clone(), acked: false });
                                 state.persist_executed()?; // erst speichern, dann melden
-                                log("executed", json!({ "id": c.id, "kind": c.kind, "transport": transport }));
-                                (true, out, false)
+                                (ok, out, false)
                             }
                         };
                         let res = pb::AgentMessage { message_id: mid(), body: Some(agent_message::Body::CommandResult(pb::CommandResult { command_id: c.id, success: ok, output: out, replayed })) };
                         if tx.send(res).await.is_err() { return Ok(End::Disconnected); }
                     }
-                    Some(server_message::Body::Ack(a)) => log("acked", json!({ "id": a.command_id })),
+                    Some(server_message::Body::Ack(a)) => {
+                        if let Some(r) = state.executed.get_mut(&a.command_id)
+                            && !r.acked
+                        {
+                            r.acked = true;
+                            state.persist_executed()?;
+                        }
+                        log("acked", json!({ "id": a.command_id }));
+                    }
                     Some(server_message::Body::Error(e)) => return Ok(End::Fatal(format!("{:?}", e.code()))),
                     _ => {}
                 }

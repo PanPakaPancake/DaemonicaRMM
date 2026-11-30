@@ -17,6 +17,9 @@ import (
 type Enroller struct {
 	CA       *pki.CA
 	Validity time.Duration
+	// Register legt das Gerät im Inventar an (z. B. PostgreSQL), bevor das
+	// Zertifikat ausgestellt wird. Fehler -> Enrollment abgelehnt. Optional.
+	Register func(tenant, device string) error
 
 	mu     sync.Mutex
 	tokens map[[32]byte]tokenInfo
@@ -60,6 +63,11 @@ func (e *Enroller) Enroll(r *pb.EnrollRequest) (*pb.EnrollResponse, error) {
 		return nil, errEnroll // keine Unterscheidung nach außen
 	}
 	device := newUUID()
+	if e.Register != nil {
+		if err := e.Register(info.tenant, device); err != nil {
+			return nil, errEnroll
+		}
+	}
 	der, err := e.CA.IssueDevice(r.GetCsrDer(), info.tenant, device, e.Validity)
 	if err != nil {
 		return nil, errEnroll
