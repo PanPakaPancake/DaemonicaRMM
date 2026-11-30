@@ -4,8 +4,10 @@
 //! - Erste Instanz exklusiv (`FILE_FLAG_FIRST_PIPE_INSTANCE`): Ein anderer Prozess
 //!   kann den Namen nicht vorher belegen und sich als Dienst ausgeben.
 //! - Explizite DACL: SYSTEM und Administratoren Vollzugriff, interaktiv angemeldete
-//!   Benutzer nur Lesen/Schreiben (keine Rechte, weitere Instanzen anzulegen oder
-//!   die DACL zu ändern).
+//!   Benutzer nur Lesen und Daten schreiben. Bewusst NICHT „GW“ (Generic Write):
+//!   Das enthält bei Pipes FILE_CREATE_PIPE_INSTANCE (0x4), womit ein normaler
+//!   Benutzer eine eigene Server-Instanz anlegen und sich gegenüber der GUI als
+//!   Dienst ausgeben könnte (Befund im ersten Runner-Lauf).
 //! - Anfragen sind auf 4 KiB begrenzt; nur fest definierte Befehle.
 
 use std::ffi::c_void;
@@ -25,7 +27,8 @@ use windows_sys::Win32::Security::{
 
 pub const PIPE_NAME: &str = r"\\.\pipe\daemonica-poc-agent";
 /// P = geschützt (keine geerbten ACEs); SY = SYSTEM, BA = Administratoren, IU = interaktive Benutzer.
-pub const PIPE_SDDL: &str = "D:P(A;;GA;;;SY)(A;;GA;;;BA)(A;;GRGW;;;IU)";
+/// 0x0012008B = FILE_GENERIC_READ | FILE_WRITE_DATA (ohne FILE_CREATE_PIPE_INSTANCE).
+pub const PIPE_SDDL: &str = "D:P(A;;GA;;;SY)(A;;GA;;;BA)(A;;0x12008b;;;IU)";
 pub const MAX_REQUEST: usize = 4096;
 
 fn wide(s: &str) -> Vec<u16> {

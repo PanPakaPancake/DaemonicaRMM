@@ -40,6 +40,9 @@ try {
     Check 'Pipe-DACL: kein Zugriff für Jeder/Authentifizierte/Anonym/Netzwerk' (-not ($dacl -match ';;;(WD|AU|AN|NU)\)')) $dacl
     $iu = [regex]::Match($dacl, '\(A;;([^;]*);;;IU\)').Groups[1].Value
     Check 'Pipe-DACL: interaktive Benutzer ohne Vollzugriff' ($iu -ne '' -and $iu -ne 'FA' -and $iu -ne 'GA') $iu
+    # FILE_CREATE_PIPE_INSTANCE (0x4) erlaubt eigene Server-Instanzen -> Dienst-Imitation.
+    $iuMask = if ($iu -like '0x*') { [Convert]::ToInt64($iu.Substring(2), 16) } else { -1 }
+    Check 'Pipe-DACL: interaktive Benutzer dürfen keine Pipe-Instanz anlegen' (($iuMask -ge 0) -and (($iuMask -band 0x4) -eq 0)) $iu
 
     $sq = & $exe squat | ConvertFrom-Json
     Check 'Pipe-Name kann nicht von einem zweiten Prozess belegt werden' ($sq.squat -eq 'rejected') ($sq | ConvertTo-Json -Compress)
