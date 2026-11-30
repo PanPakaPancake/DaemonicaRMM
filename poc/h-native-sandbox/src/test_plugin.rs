@@ -182,12 +182,12 @@ fn identity() {
             &mut len,
         );
         println!("INFO lpac={v}");
-        let mut buf = [0u8; 256];
+        let mut buf = [0u64; 32]; // ausgerichtet für TOKEN_MANDATORY_LABEL
         if GetTokenInformation(
             tok,
             TokenIntegrityLevel,
             buf.as_mut_ptr() as _,
-            buf.len() as u32,
+            std::mem::size_of_val(&buf) as u32,
             &mut len,
         ) != 0
         {

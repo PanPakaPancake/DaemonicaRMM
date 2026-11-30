@@ -375,7 +375,10 @@ pub fn run(cfg: &SandboxConfig, input: &[u8]) -> std::io::Result<RunOutput> {
         Reserved: 0,
     };
     let lpac: u32 = PROCESS_CREATION_ALL_APPLICATION_PACKAGES_OPT_OUT;
-    let mitigations: u64 = mitigation_flags();
+    let mitigations: u64 = std::env::var("DAEMONICA_DIAG_MITIGATIONS")
+        .ok()
+        .and_then(|v| u64::from_str_radix(&v, 16).ok())
+        .unwrap_or_else(mitigation_flags);
     let child_policy: u32 = PROCESS_CREATION_CHILD_PROCESS_RESTRICTED;
     let handles: [HANDLE; 3] = [in_child.0, out_child.0, err_child.0];
     let jobs: [HANDLE; 1] = [job.0];
@@ -435,11 +438,28 @@ pub fn run(cfg: &SandboxConfig, input: &[u8]) -> std::io::Result<RunOutput> {
     si.lpAttributeList = attrs.ptr();
 
     // Minimale Umgebung: nur SystemRoot (wird von Systembibliotheken gebraucht).
-    let sysroot = std::env::var("SystemRoot").unwrap_or_else(|_| r"C:\Windows".into());
-    let mut env: Vec<u16> = OsStr::new(&format!("SystemRoot={sysroot}"))
-        .encode_wide()
-        .collect();
-    env.extend_from_slice(&[0, 0]);
+    // Windows biegt TEMP/TMP/LOCALAPPDATA beim Start in den AppContainer-Ordner um und
+    // braucht sie dafür im Block (sonst ERROR_ENVVAR_NOT_FOUND).
+    let keys: Vec<String> = match std::env::var("DAEMONICA_DIAG_ENV_KEYS") {
+        Ok(v) => v.split(',').map(str::to_string).collect(),
+        Err(_) => ["SystemRoot", "TEMP", "TMP", "LOCALAPPDATA"]
+            .iter()
+            .map(|s| s.to_string())
+            .collect(),
+    };
+    let mut env: Vec<u16> = Vec::new();
+    for k in &keys {
+        if let Some(v) = std::env::var_os(k) {
+            let mut kv = std::ffi::OsString::from(format!("{k}="));
+            kv.push(v);
+            env.extend(kv.encode_wide());
+            env.push(0);
+        }
+    }
+    env.push(0);
+    if env.len() == 1 {
+        env.push(0);
+    }
 
     let env_ptr = if diag("DAEMONICA_DIAG_INHERIT_ENV") {
         std::ptr::null()

@@ -528,43 +528,48 @@ fn startup_overhead() {
 #[test]
 fn diag_attribute_combinations() {
     let env = setup("diag");
-    let combos: Vec<(&str, Vec<Layer>, &str)> = vec![
-        ("alles", vec![], ""),
-        ("ohne env", vec![], "DAEMONICA_DIAG_INHERIT_ENV"),
-        ("ohne handlelist", vec![], "DAEMONICA_DIAG_NO_HANDLELIST"),
-        ("ohne joblist", vec![], "DAEMONICA_DIAG_NO_JOBLIST"),
-        ("ohne mitigations", vec![Layer::Mitigations], ""),
-        ("ohne child", vec![Layer::ChildProcessPolicy], ""),
-        ("ohne lpac", vec![Layer::Lpac], ""),
-        ("ohne appcontainer", vec![Layer::AppContainer], ""),
-        (
-            "nichts",
-            vec![
-                Layer::AppContainer,
-                Layer::Mitigations,
-                Layer::ChildProcessPolicy,
-                Layer::JobObject,
-            ],
-            "",
-        ),
-    ];
-    for (name, layers, var) in combos {
-        if !var.is_empty() {
-            unsafe { std::env::set_var(var, "1") };
+    let mut combos: Vec<(String, Vec<Layer>, Vec<(&str, String)>)> = vec![];
+    for keys in [
+        "SystemRoot",
+        "SystemRoot,TEMP,TMP",
+        "SystemRoot,LOCALAPPDATA",
+        "SystemRoot,TEMP,TMP,LOCALAPPDATA",
+        "SystemRoot,USERPROFILE,TEMP,TMP,LOCALAPPDATA,APPDATA",
+    ] {
+        combos.push((
+            format!("env {keys}"),
+            vec![Layer::Mitigations],
+            vec![("DAEMONICA_DIAG_ENV_KEYS", keys.to_string())],
+        ));
+    }
+    for bit in [0u32, 2, 12, 16, 20, 24, 28, 32, 36, 48, 52, 56, 60] {
+        combos.push((
+            format!("mitigation bit {bit}"),
+            vec![Layer::AppContainer],
+            vec![("DAEMONICA_DIAG_MITIGATIONS", format!("{:x}", 1u64 << bit))],
+        ));
+    }
+    combos.push(("alles".into(), vec![], vec![]));
+    for (name, layers, vars) in combos {
+        for (k, v) in &vars {
+            unsafe { std::env::set_var(k, v) };
         }
         let mut cfg = env.cfg.clone();
         cfg.args = vec!["identity".into()];
         cfg.disabled = layers;
         match run(&cfg, b"") {
             Ok(o) => println!(
-                "DIAG {name}: ok exit={:?} {}",
-                o.exit,
+                "DIAG {name}: exit=0x{:x} {}",
+                match o.exit {
+                    Exit::Code(c) => c,
+                    _ => -1,
+                },
                 o.stdout_str().replace('\n', " ")
             ),
             Err(e) => println!("DIAG {name}: {e}"),
         }
-        if !var.is_empty() {
-            unsafe { std::env::remove_var(var) };
+        for (k, _) in &vars {
+            unsafe { std::env::remove_var(k) };
         }
     }
 }
