@@ -51,6 +51,13 @@ ip netns exec $W sysctl -qw net.ipv4.ip_forward=1
 # Vergleich mit POC_I_SERVER_CC=bbr).
 ip netns exec $C sysctl -qw net.ipv4.tcp_congestion_control=cubic
 ip netns exec $S sysctl -qw net.ipv4.tcp_congestion_control="${POC_I_SERVER_CC:-cubic}"
+# Rückfallweg über TCP/TLS: kleinere Sendewarteschlangen (TCP_NOTSENT_LOWAT) auf Gerät,
+# Techniker und Relay. Gilt nur in den Test-Namespaces. Im Produkt setzen Agent und Relay
+# das je Socket.
+if [ -n "${POC_I_TCP_LOWAT:-}" ]; then
+  ip netns exec $C sysctl -qw net.ipv4.tcp_notsent_lowat="$POC_I_TCP_LOWAT"
+  ip netns exec $S sysctl -qw net.ipv4.tcp_notsent_lowat="$POC_I_TCP_LOWAT"
+fi
 ip netns exec $W iptables-legacy -A FORWARD -i c1 -j NFQUEUE --queue-num 1 --queue-bypass
 ip netns exec $W iptables-legacy -A FORWARD -i s1 -j NFQUEUE --queue-num 2 --queue-bypass
 
@@ -59,10 +66,12 @@ printf '127.0.0.1 localhost\n10.0.2.2 turn.daemonica.test\n' > /etc/netns/$C/hos
 
 go build -o /tmp/poc-i-relay ./cmd/relay
 go test -c -o /tmp/poc-i.test .
-ip netns exec $S /tmp/poc-i-relay -ip 10.0.2.2 -ca /tmp/poc-i-ca.pem &
+ip netns exec $S /tmp/poc-i-relay -ip 10.0.2.2 -ca /tmp/poc-i-ca.pem \
+  -relay-rcvbuf "${POC_I_RELAY_RCVBUF:-0}" -sni-backend-rcvbuf "${POC_I_SNI_RCVBUF:-0}" &
 RELAY_PID=$!
 i=0; while [ ! -f /tmp/poc-i-ca.pem ]; do i=$((i+1)); [ $i -gt 100 ] && { echo "Relay startet nicht"; exit 1; }; sleep 0.1; done
 
+echo "TCP_NOTSENT_LOWAT: Clients $(ip netns exec $C sysctl -n net.ipv4.tcp_notsent_lowat), Relay $(ip netns exec $S sysctl -n net.ipv4.tcp_notsent_lowat)"
 echo "Staukontrolle: Clients $(ip netns exec $C sysctl -n net.ipv4.tcp_congestion_control), Relay $(ip netns exec $S sysctl -n net.ipv4.tcp_congestion_control)"
 POC_I_CA=/tmp/poc-i-ca.pem POC_I_WAN_NS=/var/run/netns/$W \
   ip netns exec $C /tmp/poc-i.test -test.v -test.count=1 -test.timeout 90m "$@"

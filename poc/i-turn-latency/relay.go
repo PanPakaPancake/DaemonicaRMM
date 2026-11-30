@@ -36,14 +36,44 @@ type Relay struct {
 	srv *turn.Server
 }
 
-func StartRelay(ip string, tlsCfg *tls.Config) (*Relay, error) {
+// RelayOptions: Stellschrauben gegen Warteschlangen im Relay (Rückfallweg über TCP/TLS).
+type RelayOptions struct {
+	// RelayReadBuffer begrenzt den Empfangspuffer der Relay-Sockets (UDP, Gegenseite der
+	// Weiterleitung). Kommt das Relay beim Weiterschreiben über TCP nicht nach, verwirft
+	// der Kernel dann früh Pakete, statt Sekunden an Daten zu puffern. 0 = Standard.
+	RelayReadBuffer int
+}
+
+// smallBufGen setzt nach dem Anlegen eines Relay-Sockets dessen Empfangspuffer.
+type smallBufGen struct {
+	*turn.RelayAddressGeneratorStatic
+	rcvbuf int
+}
+
+func (g smallBufGen) AllocatePacketConn(network string, port int) (net.PacketConn, net.Addr, error) {
+	c, a, err := g.RelayAddressGeneratorStatic.AllocatePacketConn(network, port)
+	if err == nil && g.rcvbuf > 0 {
+		if b, ok := c.(interface{ SetReadBuffer(int) error }); ok {
+			_ = b.SetReadBuffer(g.rcvbuf)
+		}
+	}
+	return c, a, err
+}
+
+func StartRelay(ip string, tlsCfg *tls.Config, opt RelayOptions) (*Relay, error) {
 	gen := func() turn.RelayAddressGenerator {
-		return &turn.RelayAddressGeneratorStatic{RelayAddress: net.ParseIP(ip), Address: ip}
+		return smallBufGen{&turn.RelayAddressGeneratorStatic{RelayAddress: net.ParseIP(ip), Address: ip}, opt.RelayReadBuffer}
 	}
 	// Nur Relay-zu-Relay; PoC E prüft die vollständige Weiterleitungs-Richtlinie.
 	permit := func(_ net.Addr, peer net.IP) bool { return peer.Equal(net.ParseIP(ip)) }
 
 	udp, err := net.ListenPacket("udp4", ip+":3478")
+	if err != nil {
+		return nil, err
+	}
+	// TURN über UDP auf Port 443: gleicher Port wie das Portal, aber UDP, also kein Konflikt
+	// mit TCP 443 (E-09, Vorschlag aus PoC I).
+	udp443, err := net.ListenPacket("udp4", ip+":443")
 	if err != nil {
 		return nil, err
 	}
@@ -61,7 +91,10 @@ func StartRelay(ip string, tlsCfg *tls.Config) (*Relay, error) {
 		AuthHandler: func(u, _ string, _ net.Addr) ([]byte, bool) {
 			return key, u == User
 		},
-		PacketConnConfigs: []turn.PacketConnConfig{{PacketConn: udp, RelayAddressGenerator: gen(), PermissionHandler: permit}},
+		PacketConnConfigs: []turn.PacketConnConfig{
+			{PacketConn: udp, RelayAddressGenerator: gen(), PermissionHandler: permit},
+			{PacketConn: udp443, RelayAddressGenerator: gen(), PermissionHandler: permit},
+		},
 		ListenerConfigs: []turn.ListenerConfig{
 			{Listener: tcp, RelayAddressGenerator: gen(), PermissionHandler: permit},
 			{Listener: tl, RelayAddressGenerator: gen(), PermissionHandler: permit},

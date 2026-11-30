@@ -6,6 +6,7 @@ import (
 	"errors"
 	"io"
 	"net"
+	"syscall"
 	"time"
 )
 
@@ -16,14 +17,22 @@ import (
 type SNIRouter struct {
 	ln     net.Listener
 	routes map[string]string
+	// BackendReadBuffer begrenzt den Empfangspuffer zum Backend. Sonst sammelt sich vor
+	// einer langsamen Client-Verbindung ein großer Puffer an (Kernel-Autotuning bis
+	// mehrere MB), und das Bild läuft Sekunden hinterher. 0 = Standard.
+	BackendReadBuffer int
 }
 
 func StartSNIRouter(listen string, routes map[string]string) (*SNIRouter, error) {
+	return StartSNIRouterOpts(listen, routes, 0)
+}
+
+func StartSNIRouterOpts(listen string, routes map[string]string, backendReadBuffer int) (*SNIRouter, error) {
 	ln, err := net.Listen("tcp4", listen)
 	if err != nil {
 		return nil, err
 	}
-	r := &SNIRouter{ln: ln, routes: routes}
+	r := &SNIRouter{ln: ln, routes: routes, BackendReadBuffer: backendReadBuffer}
 	go r.serve()
 	return r, nil
 }
@@ -60,7 +69,21 @@ func (r *SNIRouter) handle(c net.Conn) {
 		return // unbekannter Name: Verbindung schließen
 	}
 	_ = c.SetReadDeadline(time.Time{})
-	b, err := net.Dial("tcp4", backend)
+	d := net.Dialer{}
+	if r.BackendReadBuffer > 0 {
+		n := r.BackendReadBuffer
+		d.Control = func(_, _ string, rc syscall.RawConn) error {
+			var serr error
+			err := rc.Control(func(fd uintptr) {
+				serr = syscall.SetsockoptInt(int(fd), syscall.SOL_SOCKET, syscall.SO_RCVBUF, n)
+			})
+			if err != nil {
+				return err
+			}
+			return serr
+		}
+	}
+	b, err := d.Dial("tcp4", backend)
 	if err != nil {
 		return
 	}
