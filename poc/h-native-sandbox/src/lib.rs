@@ -231,10 +231,13 @@ pub(crate) fn capture<R: Read + Send + 'static>(
                 Ok(0) | Err(_) => break,
                 Ok(n) => {
                     if buf.len() + n > limit {
-                        let rest = limit - buf.len();
-                        buf.extend_from_slice(&chunk[..rest]);
+                        // Grenze erreicht: Rest verwerfen, aber weiterlesen, bis der Agent
+                        // den Prozess beendet (sonst endet das Plugin mit Schreibfehler,
+                        // bevor die Überschreitung bemerkt wird).
+                        let rest = limit.saturating_sub(buf.len());
+                        buf.extend_from_slice(&chunk[..rest.min(n)]);
                         overflow.store(true, Ordering::SeqCst);
-                        break;
+                        continue;
                     }
                     buf.extend_from_slice(&chunk[..n]);
                 }

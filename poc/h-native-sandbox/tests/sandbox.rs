@@ -161,7 +161,9 @@ fn identity_is_unprivileged() {
     #[cfg(windows)]
     {
         assert_eq!(out.info("appcontainer").as_deref(), Some("1"));
-        assert_eq!(out.info("lpac").as_deref(), Some("1"));
+        // TokenIsLessPrivilegedAppContainer meldet auf dem Runner 0; LPAC wird deshalb
+        // über das Verhalten geprüft (lpac_ignores_all_application_packages).
+        println!("lpac laut Token: {:?}", out.info("lpac"));
         // AppContainer laufen mit niedriger Integrität (0x1000)
         assert_eq!(out.info("integrity").as_deref(), Some("0x1000"));
         assert_eq!(out.info("dynamic_code").as_deref(), Some("1"));
@@ -181,9 +183,15 @@ fn hello_roundtrip_with_empty_environment() {
     let out = run(&cfg, b"auftrag-123").unwrap();
     assert_eq!(out.exit, Exit::Code(0), "{}", out.stderr_str());
     assert!(out.stdout_str().contains("ECHO 11"));
-    // Linux: leer; Windows: nur SystemRoot
-    let n: usize = out.info("env_count").unwrap().parse().unwrap();
-    assert!(n <= 1, "Umgebung nicht leer: {n}");
+    // Linux: leer; Windows: nur SystemRoot und die Pfade, die Windows in den
+    // AppContainer-Ordner umbiegt
+    let names = out.info("env_names").unwrap_or_default();
+    for n in names.split(',').filter(|n| !n.is_empty()) {
+        assert!(
+            cfg!(windows) && ["SystemRoot", "TEMP", "TMP", "LOCALAPPDATA"].contains(&n),
+            "unerwartete Umgebungsvariable {n}"
+        );
+    }
     assert_eq!(out.info("env_secret").as_deref(), Some(""));
 }
 
@@ -476,6 +484,23 @@ fn launcher_refuses_root_and_foreign_paths() {
     assert!(parse_args(base("0", "/opt/plugins/a/p").into_iter()).is_err());
     assert!(parse_args(base("65534", "/usr/bin/sh").into_iter()).is_err());
     assert!(parse_args(base("65534", "/opt/plugins/ab/p").into_iter()).is_err());
+}
+
+/// LPAC: Dateien, die nur für „ALL APPLICATION PACKAGES“ freigegeben sind (viele Programm-
+/// und Systemordner), sind für einen normalen AppContainer lesbar, für LPAC nicht.
+#[cfg(windows)]
+#[test]
+fn lpac_ignores_all_application_packages() {
+    let env = setup("lpac");
+    let dir = env.root.join("aap");
+    std::fs::create_dir_all(&dir).unwrap();
+    let file = dir.join("shared.txt");
+    std::fs::write(&file, b"fuer alle app-pakete").unwrap();
+    daemonica_poc_native_sandbox::windows::grant_read_execute_sid_string(&dir, "S-1-15-2-1")
+        .unwrap();
+    let f = file.to_str().unwrap();
+    assert_denied(&go(&env, &["read", f], &[]), "read");
+    assert_allowed(&go(&env, &["read", f], &[Layer::Lpac]), "read");
 }
 
 #[cfg(windows)]

@@ -157,6 +157,24 @@ pub fn delete_container(name: &str) {
 
 /// Ergänzt die DACL von `path` um Lesen/Ausführen für `sid` (vererbt auf Inhalt).
 pub fn grant_read_execute(path: &Path, sid: &ContainerSid) -> std::io::Result<()> {
+    grant_read_execute_raw(path, sid.0)
+}
+
+/// Wie `grant_read_execute`, aber für eine SID in Textform (z. B. `S-1-15-2-1` =
+/// ALL APPLICATION PACKAGES). Nur für Tests.
+pub fn grant_read_execute_sid_string(path: &Path, sid: &str) -> std::io::Result<()> {
+    use windows_sys::Win32::Security::Authorization::ConvertStringSidToSidW;
+    let w = wide(OsStr::new(sid));
+    let mut psid: PSID = std::ptr::null_mut();
+    if unsafe { ConvertStringSidToSidW(w.as_ptr(), &mut psid) } == 0 {
+        return Err(last_err("ConvertStringSidToSidW"));
+    }
+    let r = grant_read_execute_raw(path, psid);
+    unsafe { LocalFree(psid as _) };
+    r
+}
+
+fn grant_read_execute_raw(path: &Path, sid: PSID) -> std::io::Result<()> {
     let p = wide(path.as_os_str());
     unsafe {
         let mut old: *mut ACL = std::ptr::null_mut();
@@ -183,7 +201,7 @@ pub fn grant_read_execute(path: &Path, sid: &ContainerSid) -> std::io::Result<()
                 MultipleTrusteeOperation: 0,
                 TrusteeForm: TRUSTEE_IS_SID,
                 TrusteeType: TRUSTEE_IS_UNKNOWN,
-                ptstrName: sid.0 as *mut u16,
+                ptstrName: sid as *mut u16,
             },
         };
         let mut new: *mut ACL = std::ptr::null_mut();

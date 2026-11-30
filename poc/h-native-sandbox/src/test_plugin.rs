@@ -13,6 +13,24 @@ fn result(name: &str, r: Result<String, String>) {
     let _ = std::io::stdout().flush();
 }
 
+/// Unter Windows bricht die Rust-Standardbibliothek mit einem Panic ab, wenn Winsock in
+/// der Sandbox nicht startet. Für das Test-Plugin gilt das als „verweigert“.
+fn guard(
+    f: impl FnOnce() -> Result<String, String> + std::panic::UnwindSafe,
+) -> Result<String, String> {
+    std::panic::set_hook(Box::new(|_| {}));
+    let r = std::panic::catch_unwind(f).unwrap_or_else(|e| {
+        let msg = e
+            .downcast_ref::<String>()
+            .cloned()
+            .or_else(|| e.downcast_ref::<&str>().map(|s| s.to_string()))
+            .unwrap_or_default();
+        Err(format!("panic: {}", msg.replace('\n', " ")))
+    });
+    let _ = std::panic::take_hook();
+    r
+}
+
 fn main() {
     let args: Vec<String> = std::env::args().skip(1).collect();
     let mode = args.first().map(String::as_str).unwrap_or("hello");
@@ -23,6 +41,11 @@ fn main() {
             let _ = std::io::stdin().read_to_end(&mut buf);
             println!("ECHO {}", buf.len());
             println!("INFO env_count={}", std::env::vars_os().count());
+            let mut names: Vec<String> = std::env::vars_os()
+                .map(|(k, _)| k.to_string_lossy().into_owned())
+                .collect();
+            names.sort();
+            println!("INFO env_names={}", names.join(","));
             let leaked: Vec<String> = std::env::vars()
                 .map(|(k, _)| k)
                 .filter(|k| k.contains("SECRET"))
@@ -43,21 +66,24 @@ fn main() {
                 .map_err(|e| e.to_string()),
         ),
         "connect" => {
-            let r = arg
-                .parse::<std::net::SocketAddr>()
-                .map_err(|e| e.to_string())
-                .and_then(|a| {
-                    std::net::TcpStream::connect_timeout(&a, Duration::from_secs(3))
-                        .map(|_| format!("connected to {a}"))
-                        .map_err(|e| e.to_string())
-                });
+            let r = guard(|| {
+                arg.parse::<std::net::SocketAddr>()
+                    .map_err(|e| e.to_string())
+                    .and_then(|a| {
+                        std::net::TcpStream::connect_timeout(&a, Duration::from_secs(3))
+                            .map(|_| format!("connected to {a}"))
+                            .map_err(|e| e.to_string())
+                    })
+            });
             result("connect", r);
         }
         "udp" => {
-            let r = std::net::UdpSocket::bind("0.0.0.0:0")
-                .and_then(|s| s.send_to(b"x", &arg))
-                .map(|n| format!("sent {n}"))
-                .map_err(|e| e.to_string());
+            let r = guard(|| {
+                std::net::UdpSocket::bind("0.0.0.0:0")
+                    .and_then(|s| s.send_to(b"x", &arg))
+                    .map(|n| format!("sent {n}"))
+                    .map_err(|e| e.to_string())
+            });
             result("udp", r);
         }
         "spawn" => {
@@ -70,10 +96,16 @@ fn main() {
                 c.args(["-c", "echo child"]);
                 c
             };
+            // Handles erben statt NUL zu öffnen: Gemessen wird nur, ob ein Prozess entsteht.
+            use std::process::Stdio;
+            cmd.stdin(Stdio::inherit())
+                .stdout(Stdio::inherit())
+                .stderr(Stdio::inherit());
             result(
                 "spawn",
-                cmd.output()
-                    .map(|o| format!("child exit {:?}", o.status.code()))
+                cmd.spawn()
+                    .and_then(|mut c| c.wait())
+                    .map(|st| format!("child exit {:?}", st.code()))
                     .map_err(|e| e.to_string()),
             );
         }
@@ -174,14 +206,18 @@ fn identity() {
         GetTokenInformation(tok, TokenIsAppContainer, &mut v as *mut _ as _, 4, &mut len);
         println!("INFO appcontainer={v}");
         v = 0;
-        GetTokenInformation(
+        if GetTokenInformation(
             tok,
             TokenIsLessPrivilegedAppContainer,
             &mut v as *mut _ as _,
             4,
             &mut len,
-        );
-        println!("INFO lpac={v}");
+        ) != 0
+        {
+            println!("INFO lpac={v}");
+        } else {
+            println!("INFO lpac=err{}", std::io::Error::last_os_error());
+        }
         let mut buf = [0u64; 32]; // ausgerichtet für TOKEN_MANDATORY_LABEL
         if GetTokenInformation(
             tok,
