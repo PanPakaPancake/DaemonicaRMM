@@ -1,0 +1,346 @@
+{
+  "project": "DaemonicaRMM",
+  "documentation_snapshot": "2026-11-30",
+  "files": [
+    {
+      "path": ".github/pull_request_template.md",
+      "size": 1101,
+      "sha256": "8982273852d48df46dd7060268eac1cb737445001cf4763da70500c8d6f335ae"
+    },
+    {
+      "path": ".gitignore",
+      "size": 310,
+      "sha256": "b44062e178d7a7f4b53a7f61156af362a6a1684a47fc9cdd98512e56d3860f07"
+    },
+    {
+      "path": "CLAUDE.md",
+      "size": 9475,
+      "sha256": "8f1755416d26bcffa1f599331ba65e87bcb9b5c5249ed3aa7ad6a6dfd86e2534"
+    },
+    {
+      "path": "LICENSE-INSTRUCTIONS.md",
+      "size": 860,
+      "sha256": "e1ccb923ddfcd883e3fbf87951e22dfc99b979ad100b26ed3de3204812dfcbc7"
+    },
+    {
+      "path": "PROJECT_STATUS.md",
+      "size": 939,
+      "sha256": "16d5683f12263596c7672b2badf0329358cb92f3782740dc47da4fafd07f1cfd"
+    },
+    {
+      "path": "README.md",
+      "size": 5182,
+      "sha256": "194b3b1a99907fdb8b2f28abf854f136b5399892637f292fd9ab92f3abf464e0"
+    },
+    {
+      "path": "SECURITY.md",
+      "size": 1131,
+      "sha256": "471f50d71dab7af933277aad799b6615ef3bb8686ae1dcb8c25c156fa700d0db"
+    },
+    {
+      "path": "THIRD_PARTY_NOTICES.md",
+      "size": 791,
+      "sha256": "ecb1dd2f31ab48c3d2253f86bb04accd944e3578210caae482cfb4c7801310dd"
+    },
+    {
+      "path": "docs/README.md",
+      "size": 1809,
+      "sha256": "6cb5fbe5a2467c753701759ba6b18dbd44875039169a5bc3d1ea7e06da085053"
+    },
+    {
+      "path": "docs/adr/ADR-0001-zero-cost-self-hosted.md",
+      "size": 1006,
+      "sha256": "bf4f7290e10f9005b4b08d8270d5efed9fb78fb75eadeb385d53ee5a9bc16db7"
+    },
+    {
+      "path": "docs/adr/ADR-0002-agpl-3-only.md",
+      "size": 668,
+      "sha256": "0ed0cbe75ec2374141b9192744ca5dbda0d4fb544edb7ecb386477670d0d8f1b"
+    },
+    {
+      "path": "docs/adr/ADR-0003-single-host-compose.md",
+      "size": 656,
+      "sha256": "3a9264cb36fd58adeb4ee482e6aa7f8a4742b3e0dd7b1da37eb9fe9443afde16"
+    },
+    {
+      "path": "docs/adr/ADR-0004-go-modular-monolith.md",
+      "size": 510,
+      "sha256": "c0024e7943acee2bc765982d287e96adcd523c97ceeb50de17662e0ca1fb6bf4"
+    },
+    {
+      "path": "docs/adr/ADR-0005-react-spa-frontend.md",
+      "size": 497,
+      "sha256": "9cef9a8c4cc68f085355228c444e44ffb2ac8481cea2e76fe9ec5c3f7fc26d1b"
+    },
+    {
+      "path": "docs/adr/ADR-0006-postgres-rls.md",
+      "size": 776,
+      "sha256": "bdd9f3a1e64b465b924141a64ecc1be7740f61ce246b92dd1302844c3c20d477"
+    },
+    {
+      "path": "docs/adr/ADR-0007-sqlc-pgx-goose.md",
+      "size": 514,
+      "sha256": "6fc9666202785f7a0f7fd1d7f015d46e82037d97a0b3fafbf3a418aa36c2823e"
+    },
+    {
+      "path": "docs/adr/ADR-0008-agent-and-browser-communication.md",
+      "size": 596,
+      "sha256": "53fb8e436b612f217cf074e1883f4fe30bc9b9d0b1a843ea4c6604905ae38780"
+    },
+    {
+      "path": "docs/adr/ADR-0009-agent-platforms.md",
+      "size": 632,
+      "sha256": "5554d6ea21567806e17fcb68b299795cd25fd8a8abbc52eb148d04599be8f7cd"
+    },
+    {
+      "path": "docs/adr/ADR-0010-browser-remote-control.md",
+      "size": 677,
+      "sha256": "629ecdfca27eece36f97df013f7435e14b75670d05c2cf67b5b66d04429a8398"
+    },
+    {
+      "path": "docs/adr/ADR-0011-policy-workflow-jobs.md",
+      "size": 723,
+      "sha256": "5bbbc148b51b998512d44df9bdb02dc20514511236d1e47153238bfbe453cd84"
+    },
+    {
+      "path": "docs/adr/ADR-0012-plugin-architecture.md",
+      "size": 623,
+      "sha256": "69773ba1db1ea2b955b6df585154a4c99fb24c4b496d236bd635fcba2783e3e9"
+    },
+    {
+      "path": "docs/adr/ADR-0013-security-incidents.md",
+      "size": 729,
+      "sha256": "5f059718b4fd853539a902c38753fd99a4975c8355fffb2c72a7ec68ef9beadd"
+    },
+    {
+      "path": "docs/adr/ADR-0014-optional-mcp.md",
+      "size": 597,
+      "sha256": "ef0c60cf807312673670cdca960ceeb96366a2fba4b97f04b7f174465a734ef1"
+    },
+    {
+      "path": "docs/adr/ADR-0015-notification-report-webhooks.md",
+      "size": 685,
+      "sha256": "65f3796af0695baf6d9103406756eb37873f9adcc5bcfd98036f3309846afd07"
+    },
+    {
+      "path": "docs/adr/ADR-0016-security-methodology.md",
+      "size": 535,
+      "sha256": "1f296d3968dc875798582c2187028a68a9e92c19ee600ba1684f9c2fd51a750f"
+    },
+    {
+      "path": "docs/adr/ADR-0017-versioning.md",
+      "size": 583,
+      "sha256": "cef26d61101f682eac06abadf15c69a145b6704cee553aa82d543e5c2bf711e2"
+    },
+    {
+      "path": "docs/adr/ADR-0018-hybrid-cicd.md",
+      "size": 455,
+      "sha256": "9e461e4019ec1abad5b106b709883cb792e7caaf6038080a0448e4698eb97307"
+    },
+    {
+      "path": "docs/adr/ADR-0019-signing-macos.md",
+      "size": 873,
+      "sha256": "144e452f562db2599ee65bbbb35a30c4623719a1465b4c51929cbdc7b66fdeff"
+    },
+    {
+      "path": "docs/adr/ADR-0020-design-and-ux.md",
+      "size": 429,
+      "sha256": "3fa31cc9df4e43ff87aecf17c8023f5afce939852f894cf27bf6c40eeff8cc18"
+    },
+    {
+      "path": "docs/adr/ADR-0021-migration-offboarding.md",
+      "size": 587,
+      "sha256": "3a22a60b98656568e13a4fa0e68a5d6974df58593f8c2734fa162b6367304f63"
+    },
+    {
+      "path": "docs/adr/ADR_INDEX.md",
+      "size": 1555,
+      "sha256": "7152a2d1e24157e2677578846e3de24b8d92fa8d6a70013967725fa36c849ee8"
+    },
+    {
+      "path": "docs/adr/ADR_TEMPLATE.md",
+      "size": 269,
+      "sha256": "567cc0525484459ad9631e5b750d6c148fb0179d7edea0004bfb209f2fd387d7"
+    },
+    {
+      "path": "docs/adr/CHANGELOG_DECISIONS.md",
+      "size": 2497,
+      "sha256": "f2c4a9fce0db2d70feb05a3fe847e15fc5d2ffca65509b43d4cb6f4761690f59"
+    },
+    {
+      "path": "docs/adr/OPEN_DECISIONS.md",
+      "size": 2392,
+      "sha256": "23f0c07630d93f6387fc1af479ebeb8d99f0c13c1e2c8c8d3303e3fc03387bf2"
+    },
+    {
+      "path": "docs/adr/WORKSPACE_STATUS.md",
+      "size": 448,
+      "sha256": "899b72d92ddcc3628a4693a01afa0ab88fb164e8a836e972d72cfe28d5bb73f3"
+    },
+    {
+      "path": "docs/architecture/AGENT_ARCHITECTURE.md",
+      "size": 3766,
+      "sha256": "aebe076076cef63f25d7123133ef31d6da215824dc7c82490ff5caafeafb58c9"
+    },
+    {
+      "path": "docs/architecture/API_CONTRACTS.md",
+      "size": 2948,
+      "sha256": "a1552a1e568914d90cefc7438a2f4529da24c708f0dd68d0c80b8b28a83dfc2b"
+    },
+    {
+      "path": "docs/architecture/COMMUNICATION_PROTOCOLS.md",
+      "size": 2430,
+      "sha256": "206ff5f9d2df40514e2fca8c7821b210f03fc6de618ddc79e21a7e9fafb2ad1c"
+    },
+    {
+      "path": "docs/architecture/DATA_AND_STORAGE.md",
+      "size": 2992,
+      "sha256": "16de86b636143e9d9a948ad41f24987800866051e7a740e9a42c48784b090962"
+    },
+    {
+      "path": "docs/architecture/DEPLOYMENT.md",
+      "size": 2123,
+      "sha256": "8fa8c48d758abdcf868b71da2c4be9528b032f5bc185c6be8f6e14fe92271a38"
+    },
+    {
+      "path": "docs/architecture/MODULES.md",
+      "size": 3381,
+      "sha256": "781993e99522496575fd56d4a6121ea7017046c1ae44712c0c080495deb5bc88"
+    },
+    {
+      "path": "docs/architecture/PLUGIN_ARCHITECTURE.md",
+      "size": 2113,
+      "sha256": "d738a9d220c6cf5c0a43ecc13ee324979e570bae3f8724bb5d1a96fca34068fc"
+    },
+    {
+      "path": "docs/architecture/REMOTE_CONTROL.md",
+      "size": 2755,
+      "sha256": "5827fd656ee062dd5b72a0962a136b9f8bb23698a119897e2790df4a59c7430d"
+    },
+    {
+      "path": "docs/architecture/SYSTEM_ARCHITECTURE.md",
+      "size": 4513,
+      "sha256": "0b7b4e665bc85ef48e52e78c264e605f2ddb8dd534b739e295509cadf052c308"
+    },
+    {
+      "path": "docs/architecture/WORKFLOW_AND_POLICY_ENGINE.md",
+      "size": 3350,
+      "sha256": "c6bc7eb7c722c622dbcfa0c79feecc08430fe6d79a42e4f20f702f42eafdc8ec"
+    },
+    {
+      "path": "docs/design/DESIGN_GUIDE.md",
+      "size": 17556,
+      "sha256": "b26bbb19aa365a273902c2990ba7da131bb188186ce8e8208537b69b7a37b776"
+    },
+    {
+      "path": "docs/design/README.md",
+      "size": 495,
+      "sha256": "9ed24dfb638a6a77cc7ea6e3c9ecb22d7c7be74ae93e97f462349b329351f523"
+    },
+    {
+      "path": "docs/design/assets/daemonica-brand-reference.png",
+      "size": 1688118,
+      "sha256": "82f6597df9344bef0ebd92e529e6bcd084c5a53b0c641d271521d9c5554b7f91"
+    },
+    {
+      "path": "docs/design/assets/design-direction-reference.png",
+      "size": 1973843,
+      "sha256": "b3ae62b015ed6239ad356033a268aabfeacecce284ba21f9f15d4512559f41c9"
+    },
+    {
+      "path": "docs/integrations/INTEGRATION_FRAMEWORK.md",
+      "size": 2116,
+      "sha256": "f99d88e267de27ba6c040dcbab44786a2c521a7bf94139fe7ef8c8dfa82ce41e"
+    },
+    {
+      "path": "docs/operations/DATA_LIFECYCLE.md",
+      "size": 2171,
+      "sha256": "dbbc47e4edd7b32b27db888a3ad9610334c1e7161330b7d4da625661c5ea163c"
+    },
+    {
+      "path": "docs/operations/MIGRATION_AND_OFFBOARDING.md",
+      "size": 1624,
+      "sha256": "996ff496c54c5f239abec7a8b1f2b5bc793a88a0c8a94033d07ef1dcb4b0952e"
+    },
+    {
+      "path": "docs/operations/OPERATIONS_AND_RECOVERY.md",
+      "size": 1844,
+      "sha256": "d610179a74f32ad92a413811016a57e34a4c329de12ec7862a94c28ee855dca9"
+    },
+    {
+      "path": "docs/product/FEATURE_MATRIX.md",
+      "size": 5493,
+      "sha256": "9e80b95c0f52537856905f30a28caec9b27554d944660e43ab0ef4f42a5a984e"
+    },
+    {
+      "path": "docs/product/PRODUCT_REQUIREMENTS.md",
+      "size": 7003,
+      "sha256": "253a17523f1f5b9b2e27eab220f3da3a8e9f0f917b2559e944c2ef07be4405ad"
+    },
+    {
+      "path": "docs/product/ROADMAP.md",
+      "size": 5411,
+      "sha256": "ecdf3c78652c7fab55443d93df260b78a13abcd78fc2520b2935c3093b67f0e0"
+    },
+    {
+      "path": "docs/product/UX_PRINCIPLES.md",
+      "size": 1352,
+      "sha256": "0bc8a5fd38496ced899471d8b384f33135249e4f454a5dfa45390b6ee23e97d1"
+    },
+    {
+      "path": "docs/quality/QUALITY_STRATEGY.md",
+      "size": 3394,
+      "sha256": "8164dcf1b8d210ede482c5c7d96d2a327ffac61f222f361238d920106e0a03f5"
+    },
+    {
+      "path": "docs/release/CODE_SIGNING_POLICY.md",
+      "size": 1787,
+      "sha256": "ca8cf7f32bb3d0c35f98f4295b169a7c5553557c3517c2f6bea1afb081bb9080"
+    },
+    {
+      "path": "docs/release/REFERENCE_LINKS.md",
+      "size": 1207,
+      "sha256": "2b97e204a251d269884c562fb84c74c5417916a946e58b82ce92d3bbc9a434be"
+    },
+    {
+      "path": "docs/release/RELEASE_CHECKLIST.md",
+      "size": 1219,
+      "sha256": "a01759de552af954cb69a667d5f01e38c3f4a38ebfd10e994dd0179a3f10e5b6"
+    },
+    {
+      "path": "docs/release/VERSIONING_AND_COMPATIBILITY.md",
+      "size": 1528,
+      "sha256": "68544090e643cd977188ea6d9098fa13105c1a9cf0a36dca710200d49c3947ca"
+    },
+    {
+      "path": "docs/release/ZERO_COST_POLICY.md",
+      "size": 4144,
+      "sha256": "284246d40b4d3bf40fa47ee8674e392e80e0e5bdccc474ce42bb627329e54ca4"
+    },
+    {
+      "path": "docs/security/ASVS_MAPPING.md",
+      "size": 2394,
+      "sha256": "8462ef198a4fac809d3844c2e551e63a22d23478ccd65b6385d2fef297b5eded"
+    },
+    {
+      "path": "docs/security/RISK_REGISTER.md",
+      "size": 2973,
+      "sha256": "8c394abaee549fd14445e956167ca48755ae7e202dd695c6dfa03139b3996897"
+    },
+    {
+      "path": "docs/security/SECURITY_BASELINE.md",
+      "size": 5397,
+      "sha256": "0f6a12dad0c1c94feb984b85c2ea89e0b024cd73ded28406ac33cdde9565f64c"
+    },
+    {
+      "path": "docs/security/SECURITY_GATES.md",
+      "size": 2935,
+      "sha256": "78a4b1b988049bfc86cffddb8ae643e67997ff36e1e7da7d14aa0908b973b68a"
+    },
+    {
+      "path": "docs/security/THREAT_MODEL.md",
+      "size": 5008,
+      "sha256": "0613f2ad3626a4dfc485fe648e36a09986bc8f2044427a0c2d63ac9c981721b8"
+    }
+  ]
+}

@@ -1,0 +1,30 @@
+# Initial Risk Register
+
+**Status:** Initiale Architektur-Risiken – noch keine bestätigten Schwachstellen. Bewertung und Eigentümer werden im Projektbetrieb ergänzt.
+
+| ID | Risiko | Startbewertung | erforderliche Maßnahme / Gate |
+|---|---|---|---|
+| R-001 | Manipulierter Tenant Context / Cross-Tenant Data Access | Kritisch | RLS-POC, App AuthZ, Pool-Reuse-/SQLi-/FK-Negativtests |
+| R-002 | Überprivilegierter Agent oder IPC-Missbrauch | Hoch | Prozess-/Token-/ACL-Trennung, minimale Rechte, IPC AuthZ Tests |
+| R-003 | Missbrauch privilegierter Remote Actions | Kritisch | Session AuthZ, Consent/Policy, Job-scoped Auth, Audit, negative tests |
+| R-004 | Remote Control Performance/Relay Bottleneck | Hoch | WebRTC POC, Last- und Netzwerkprofile |
+| R-005 | Plugin Sandbox Escape / malicious plugin | Kritisch | WASM Runtime POC, native OS sandbox, signature + local trust |
+| R-006 | OAuth/API Token misuse | Hoch | opaque tokens, scopes, revocation, short lifetime, audit |
+| R-007 | PKI Root/Intermediate compromise | Kritisch | key ceremony, offline root, separation, rotation/revocation |
+| R-008 | Agent update supply chain tampering | Kritisch | signed manifest, artifact verification, rollback control, provenance |
+| R-009 | SignPath Foundation eligibility not granted | Hoch | early written eligibility review; fallback to unsigned/checksum or defer release |
+| R-010 | macOS signing/notarization incurs cost | Mittel | macOS postponed until zero-cost path or funding |
+| R-011 | 10,000-agent performance not achieved on small VPS | Hoch | load tests; no capacity claims without evidence |
+| R-012 | PostgreSQL queue/telemetry contention | Hoch | workload isolation, partitions, batch size, queue indexes, load tests |
+| R-013 | Policy rules suppress essential security detection | Hoch | baseline detection separate from alerting and SLA routing; tests |
+| R-014 | Job authorization refresh interrupts long-running jobs | Hoch | job-scoped authorization and safe checkpoints; revocation tests |
+| R-015 | Outgoing webhook SSRF / DNS rebinding | Hoch | destination policy, DNS validation, egress controls, tests |
+| R-016 | M365 app permissions too broad | Hoch | least privilege, dedicated mailbox, tenant/customer consent, explicit docs |
+| R-017 | Data retention/offboarding deletes required evidence | Hoch | legal hold, export preview, deletion preview and audit |
+| R-018 | Free tier/dependency becomes paid or restricted | Hoch | dependency audit and zero-cost check on each update |
+| R-019 | Browser/OS desktop permissions block remote input | Hoch | early platform POC and transparent capability state |
+| R-020 | Agent fallback protocol diverges from gRPC semantics | Mittel | shared protobuf messages and cross-transport contract tests |
+
+## Pflege
+
+Jedes Risiko erhält später Owner, Eintrittswahrscheinlichkeit, Impact, Maßnahmenstatus, Evidence, Rest-Risiko und Review-Datum. Risiken dürfen nicht stillschweigend geschlossen werden.
