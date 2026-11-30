@@ -46,3 +46,34 @@ jobs:
       - name: Dienst installieren, prüfen, entfernen
         working-directory: poc/d-windows
         run: .\check-service.ps1
+
+      # Fertiges Paket für den TPM-Test auf einem PC ohne Rust:
+      # statisch gegen die C-Laufzeit gelinkt, damit keine VC++-Redistributable nötig ist.
+      - name: Fertiges Paket für den TPM-Test bauen
+        env:
+          RUSTFLAGS: -C target-feature=+crt-static
+        run: |
+          cargo build --release
+          if ($LASTEXITCODE -ne 0) { throw 'build' }
+          $msgs = cargo test --release --no-run --message-format=json | ForEach-Object { $_ | ConvertFrom-Json }
+          if ($LASTEXITCODE -ne 0) { throw 'test build' }
+          $keys = $msgs | Where-Object { $_.reason -eq 'compiler-artifact' -and $_.target.name -eq 'keys' -and $_.profile.test } | Select-Object -Last 1
+          if (-not $keys.executable) { throw 'keys test binary not found' }
+          $out = Join-Path $env:RUNNER_TEMP 'poc-d-tpm-test'
+          New-Item -ItemType Directory -Force $out | Out-Null
+          Copy-Item target\release\daemonica-poc-winsvc.exe $out
+          Copy-Item $keys.executable (Join-Path $out 'keys-tests.exe')
+          Copy-Item ..\check-service.ps1 $out
+          Get-ChildItem $out | Format-Table Name, Length
+
+      - name: Fertiges Paket prüfen (ohne cargo)
+        working-directory: ${{ runner.temp }}/poc-d-tpm-test
+        run: .\check-service.ps1
+
+      - name: Fertiges Paket hochladen
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: poc-d-tpm-test
+          path: ${{ runner.temp }}/poc-d-tpm-test
+          retention-days: 30
+          if-no-files-found: error

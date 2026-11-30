@@ -15,8 +15,8 @@
     },
     {
       "path": ".github/workflows/poc-d-windows.yml",
-      "size": 1335,
-      "sha256": "845c59f496fa67779b15e72c06e5c3aa4d002c4b32e990c0651c20f7b5391784"
+      "size": 2904,
+      "sha256": "fce7cbe9a51d172426a4eab43de98ec02e9f8345314576f0f67140753d4fdeb7"
     },
     {
       "path": ".gitignore",
@@ -610,8 +610,8 @@
     },
     {
       "path": "poc/d-windows/README.md",
-      "size": 9547,
-      "sha256": "fa3565cd90b32ab51dd24eda9cf12a27401436d6603d9e2665d0f2677953836e"
+      "size": 10621,
+      "sha256": "2a70e0c039d095c167a2c9038725c965bd1293be821b66fe1b508286193191cb"
     },
     {
       "path": "poc/d-windows/agent/Cargo.lock",
@@ -655,8 +655,8 @@
     },
     {
       "path": "poc/d-windows/check-service.ps1",
-      "size": 3796,
-      "sha256": "f074de15ea1f1345890814a70e800a4cb987310549ce61e408e58b1f860e0914"
+      "size": 5470,
+      "sha256": "b2d5962d36d5e33a43fbd349f5007afd383cf6a74b4a6e767767bb55f7c80a76"
     },
     {
       "path": "poc/e-remote/README.md",
