@@ -20,7 +20,7 @@ Diese Punkte sind bewusst nicht als abschließend gelöst dargestellt. Sie müss
 | O-014 | macOS Signierung | nur bei kostenloser Förderung/Finanzierung wieder aufnehmen |
 | O-015 | Restore | konkretes Veeam/Hostinger-/PostgreSQL-Verfahren und Restore-Test |
 | O-016 | 10k Agent Capacity | realistisches Lastprofil und Zielhardware bestimmen |
-| O-017 | Workflow Execution | Persistenzmodell, Race Conditions, Approval Timeout, Cancellation definieren |
+| O-017 | Workflow Execution | Persistenzmodell, Race Conditions, Approval Timeout, Cancellation definieren. Stand 2026-11-30: Queue-Grundlage (Leases, Fencing, Retry, Dead Letter, Offline-Ablauf) in PoC C geprüft; Workflow-Persistenz, Approval Timeout und Cancellation weiter offen |
 | O-018 | External Integrations | konkrete Connectoren priorisieren; Berechtigungsumfang dokumentieren |
 | O-019 | Contributor workflow | DCO/CLA und Governance vor externen Beiträgen festlegen |
 | O-020 | Exact retention profiles | konkrete Fristen je Profil und Datenkategorie rechtlich/operativ bewerten |

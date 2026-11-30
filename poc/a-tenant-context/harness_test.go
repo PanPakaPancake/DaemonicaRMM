@@ -61,6 +61,7 @@ func TestMain(m *testing.M) {
 	must(err)
 	for _, q := range []string{
 		"DROP DATABASE IF EXISTS " + testDB + " WITH (FORCE)",
+		"DROP DATABASE IF EXISTS poc_job_queue WITH (FORCE)", // Rollen sind clusterweit; PoC-C-DB würde sie blockieren
 		"DROP ROLE IF EXISTS daemonica_app", "DROP ROLE IF EXISTS daemonica_migrator",
 		"DROP ROLE IF EXISTS daemonica_owner", "DROP ROLE IF EXISTS daemonica_ctx",
 		"CREATE DATABASE " + testDB,
