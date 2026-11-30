@@ -30,8 +30,8 @@
     },
     {
       "path": "PROJECT_STATUS.md",
-      "size": 1706,
-      "sha256": "f5ef75a4de194975a23201558b477b560ce5e77d6e0de2006a6a3226866660fa"
+      "size": 1792,
+      "sha256": "7ff13614f47d7dcf293506860c10e527f9bd3d758d941a0da6cece1e4320b463"
     },
     {
       "path": "README.md",
@@ -180,13 +180,13 @@
     },
     {
       "path": "docs/adr/OPEN_DECISIONS.md",
-      "size": 2481,
-      "sha256": "34876be64cf0c32ae2a1582667548eef7fdf0f5f2a28ad69d6650302341f0e30"
+      "size": 2657,
+      "sha256": "b53d48966f26997eb8607da5433cfa223d3430d37e1a121c666acd6c5f77172d"
     },
     {
       "path": "docs/adr/WORKSPACE_STATUS.md",
-      "size": 1645,
-      "sha256": "6620a064f2062a45f3fe88bea04ad96a431f3f892e21a0336b2d0cc0af7e32ea"
+      "size": 1771,
+      "sha256": "2fee840e487913904ea94dd5bd0f3718259b117e1f77d9099159bb2ae8587620"
     },
     {
       "path": "docs/architecture/AGENT_ARCHITECTURE.md",
@@ -380,8 +380,8 @@
     },
     {
       "path": "poc/a-tenant-context/harness_test.go",
-      "size": 4575,
-      "sha256": "3cdfb5dfd942428523edd709348ce6547d61c719dd5264707c8f4c6efd028f83"
+      "size": 4690,
+      "sha256": "8f9c87655d854964e8342c221a002287fef0b38b892ef13112fae298faf91e9f"
     },
     {
       "path": "poc/a-tenant-context/isolation_test.go",
@@ -412,6 +412,61 @@
       "path": "poc/a-tenant-context/tenantctx/tenantctx.go",
       "size": 2809,
       "sha256": "98e99c395ba7befb5ad2f5d9ced7722191c3bf291c369b92d3cc6c896a248b54"
+    },
+    {
+      "path": "poc/c-job-queue/README.md",
+      "size": 8022,
+      "sha256": "e4fec21308e1f376df32fdbea31eaacd4bd31c922eb36b090b7e20e7d8dcab95"
+    },
+    {
+      "path": "poc/c-job-queue/bootstrap/00_roles.sql",
+      "size": 2162,
+      "sha256": "ed6549e41c5025e92622927a510658620cb558622641f98e6d7a600a28bc3e40"
+    },
+    {
+      "path": "poc/c-job-queue/docker-compose.yml",
+      "size": 524,
+      "sha256": "19a2c5c507488d9f690402b6af099544cc6ec8ff804dc9040dcaeb9f42368177"
+    },
+    {
+      "path": "poc/c-job-queue/go.mod",
+      "size": 675,
+      "sha256": "fbde9d4891064bf82b17a615a3661222e09abcc4b3756d70c8651e5dbde52be2"
+    },
+    {
+      "path": "poc/c-job-queue/go.sum",
+      "size": 4276,
+      "sha256": "38100251bd7bf33b346f3101f349c0847d6f8dd6d047795980266177827f991b"
+    },
+    {
+      "path": "poc/c-job-queue/harness_test.go",
+      "size": 3729,
+      "sha256": "89692855ab82362c90ba78296e8ae5ed9d2d521daf17dc88823522e8df628f12"
+    },
+    {
+      "path": "poc/c-job-queue/migrations/00001_tenant_context.sql",
+      "size": 2773,
+      "sha256": "7cf66868236bb2d2481716e97a08d7734051ae20690089e0af81912e586b59e7"
+    },
+    {
+      "path": "poc/c-job-queue/migrations/00002_queues.sql",
+      "size": 12838,
+      "sha256": "c96cf02550cff2b6c6d03d993130b690e49c2dbba28e234072b476588572aed2"
+    },
+    {
+      "path": "poc/c-job-queue/perf_test.go",
+      "size": 1241,
+      "sha256": "589abbfa3d38cb567c1260b5712539dae7113d112669447f3c2ad19c6c161bea"
+    },
+    {
+      "path": "poc/c-job-queue/queue/queue.go",
+      "size": 6157,
+      "sha256": "b915845f686f7915ebdd46bd9b73e6bc231921d7e6c5f392b38070ce33a8815a"
+    },
+    {
+      "path": "poc/c-job-queue/queue_test.go",
+      "size": 15922,
+      "sha256": "5cf481899d3ef4c01219ba475a0db7beca36b40ce947f1a69161ca51be5d7333"
     }
   ]
 }

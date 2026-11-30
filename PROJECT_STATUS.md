@@ -38,6 +38,6 @@
 
 Repository-Bestandsaufnahme abgeschlossen (Stand 2026-11-30): Lizenz, Statusdokumente und `FILE_MANIFEST.json` wurden geprüft und korrigiert.
 
-Phase 0 – Technische Machbarkeit und Architekturvalidierung läuft. PoC A (manipulationsresistenter Tenant-Kontext) ist abgeschlossen; der daraus abgeleitete Vorschlag ADR-0022 wartet auf Freigabe.
+Phase 0 – Technische Machbarkeit und Architekturvalidierung läuft. PoC A (manipulationsresistenter Tenant-Kontext) ist abgeschlossen; der daraus abgeleitete Vorschlag ADR-0022 wartet auf Freigabe. PoC C (Job- und Befehlswarteschlange in PostgreSQL, Datenbankteil) ist abgeschlossen.
 
 Dieses Repository enthält die verbindliche Konzeptions- und Spezifikationsgrundlage des Projekts.
