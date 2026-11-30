@@ -54,21 +54,27 @@ Alle Lizenzen sind permissiv und mit AGPL-3.0-only kompatibel. Es gibt keine kos
 
 **Auf dem Windows-Runner:** automatisch bei jeder Änderung an `poc/d-windows` in einem Pull Request, oder manuell unter „Actions → poc-d-windows → Run workflow“.
 
-**Auf einem eigenen Windows-PC (für den echten TPM-Test):**
+**Auf einem eigenen Windows-PC ohne Rust (empfohlen für den TPM-Test):**
 
-1. Voraussetzungen: Rust (https://rustup.rs) und die „Build Tools for Visual Studio“ (C++-Workload), wie in PoC B.
-2. Prüfen, ob ein TPM vorhanden ist, in PowerShell **als Administrator**:
+Der Workflow baut bei jedem Lauf ein fertiges Paket `poc-d-tpm-test` (Dienstprogramm, Schlüsseltests und dieses Skript). Die Programme sind statisch gelinkt und brauchen keine weitere Laufzeit. Sie sind nicht signiert.
+
+1. Prüfen, ob ein TPM vorhanden ist, in PowerShell **als Administrator**: `Get-Tpm`. `TpmPresent` und `TpmReady` sollten `True` sein.
+2. Auf GitHub unter „Actions → poc-d-windows“ den neuesten grünen Lauf öffnen. Unten unter „Artifacts“ `poc-d-tpm-test` herunterladen (angemeldet sein). Das Paket bleibt 30 Tage verfügbar.
+3. In PowerShell **als Administrator** entpacken und starten (Pfad zur ZIP-Datei anpassen):
    ```powershell
-   Get-Tpm
-   ```
-   `TpmPresent` und `TpmReady` sollten `True` sein.
-3. Im Ordner `poc\d-windows`, PowerShell **als Administrator**:
-   ```powershell
+   Expand-Archive "$env:USERPROFILE\Downloads\poc-d-tpm-test.zip" -DestinationPath C:\Temp\poc-d-tpm-test -Force
+   cd C:\Temp\poc-d-tpm-test
+   Get-ChildItem | Unblock-File
+   Set-ExecutionPolicy -Scope Process Bypass
    .\check-service.ps1
    ```
-   Das Skript baut den Dienst, installiert ihn als „DaemonicaPocAgent“, prüft ihn und entfernt Dienst und Schlüssel am Ende wieder. Es bleibt nichts zurück.
+   `Unblock-File` entfernt die Download-Markierung, damit Windows die Programme startet. `Set-ExecutionPolicy -Scope Process` gilt nur für dieses PowerShell-Fenster.
 
-   In der Ausgabe steht unter „Schlüsselanbieter“, ob das TPM verwendet wurde.
+Das Skript führt die Schlüsseltests aus, installiert den Dienst als „DaemonicaPocAgent“, prüft ihn und entfernt Dienst und Schlüssel am Ende wieder. Es bleibt nichts zurück. Den Ordner `C:\Temp\poc-d-tpm-test` danach löschen.
+
+**Auf einem eigenen Windows-PC mit Rust:** Voraussetzungen sind Rust (https://rustup.rs) und die „Build Tools for Visual Studio“ (C++-Workload), wie in PoC B. Dann im Ordner `poc\d-windows` in PowerShell **als Administrator** `.\check-service.ps1` ausführen. Das Skript baut den Dienst selbst.
+
+In der Ausgabe steht unter „Schlüsselanbieter“, ob das TPM verwendet wurde.
 
 ## 5. Ergebnisse (2026-11-30)
 

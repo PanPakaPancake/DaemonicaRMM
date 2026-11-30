@@ -1,7 +1,12 @@
 # PoC D – Dienst installieren, prüfen und wieder entfernen.
-# Ausführen in einer PowerShell ALS ADMINISTRATOR im Ordner poc\d-windows:
+# Ausführen in einer PowerShell ALS ADMINISTRATOR:
 #   .\check-service.ps1
-# Das Skript baut den Dienst, installiert ihn als "DaemonicaPocAgent" (LocalSystem,
+# Zwei Arten:
+# - Im Repository (poc\d-windows): baut den Dienst mit cargo (Rust nötig).
+# - Fertiges Paket "poc-d-tpm-test" aus dem GitHub-Workflow: liegen
+#   daemonica-poc-winsvc.exe (und keys-tests.exe) neben diesem Skript, werden
+#   diese Programme genutzt. Rust ist dann nicht nötig.
+# Das Skript installiert den Dienst als "DaemonicaPocAgent" (LocalSystem,
 # manueller Start), prüft ihn und entfernt Dienst und Schlüssel am Ende wieder.
 # Ergebnis: Zeilen "PASS"/"FAIL" und eine Zusammenfassung; Exit-Code 1 bei Fehlern.
 
@@ -11,11 +16,40 @@ function Check($name, $ok, $detail) {
     if ($ok) { Write-Host "PASS  $name" } else { Write-Host "FAIL  $name  ($detail)"; $script:failures++ }
 }
 
-Push-Location (Join-Path $PSScriptRoot 'agent')
+$isAdmin = ([Security.Principal.WindowsPrincipal][Security.Principal.WindowsIdentity]::GetCurrent()).IsInRole([Security.Principal.WindowsBuiltInRole]::Administrator)
+if (-not $isAdmin) {
+    Write-Host 'Bitte PowerShell als Administrator starten (Rechtsklick > Als Administrator ausführen).'
+    exit 1
+}
+
+$prebuilt = Join-Path $PSScriptRoot 'daemonica-poc-winsvc.exe'
+$exe = $null
+if (Test-Path $prebuilt) {
+    Push-Location $PSScriptRoot
+} else {
+    Push-Location (Join-Path $PSScriptRoot 'agent')
+}
 try {
-    cargo build --quiet
-    if ($LASTEXITCODE -ne 0) { throw 'cargo build fehlgeschlagen' }
-    $exe = (Resolve-Path 'target\debug\daemonica-poc-winsvc.exe').Path
+    if (Test-Path $prebuilt) {
+        $exe = $prebuilt
+        Write-Host "INFO  Fertiges Programm: $exe"
+        $keysTests = Join-Path $PSScriptRoot 'keys-tests.exe'
+        if (Test-Path $keysTests) {
+            # Schlüsseltests (CSR, mTLS mit nicht exportierbarem Schlüssel, TPM falls vorhanden).
+            $testOut = & $keysTests --nocapture --test-threads=1 2>&1 | Out-String
+            $testExit = $LASTEXITCODE
+            Write-Host $testOut
+            Check 'Schlüsseltests (CSR und mTLS mit CNG-Schlüssel)' ($testExit -eq 0) "Exit-Code $testExit"
+            if ($testOut -match 'TPM available') { Write-Host 'INFO  Schlüsseltests liefen auch mit dem TPM' }
+        }
+    } else {
+        if (-not (Get-Command cargo -ErrorAction SilentlyContinue)) {
+            throw 'cargo nicht gefunden. Entweder Rust installieren oder das fertige Paket "poc-d-tpm-test" nutzen (siehe README, Abschnitt 4).'
+        }
+        cargo build --quiet
+        if ($LASTEXITCODE -ne 0) { throw 'cargo build fehlgeschlagen' }
+        $exe = (Resolve-Path 'target\debug\daemonica-poc-winsvc.exe').Path
+    }
 
     $probe = & $exe tpm-probe | ConvertFrom-Json
     Write-Host "INFO  TPM-Probe: $($probe | ConvertTo-Json -Compress)"
@@ -56,7 +90,7 @@ try {
     Write-Host "INFO  Schlüsselanbieter: $($s2.server.provider)"
 }
 finally {
-    if (Get-Service DaemonicaPocAgent -ErrorAction SilentlyContinue) { & $exe uninstall | Out-Host }
+    if ($exe -and (Get-Service DaemonicaPocAgent -ErrorAction SilentlyContinue)) { & $exe uninstall | Out-Host }
     Pop-Location
 }
 
