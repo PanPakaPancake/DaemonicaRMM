@@ -108,9 +108,10 @@ func (w *Worker) RunOnce(ctx context.Context) (int, error) {
 // ---------------------------------------------------------------- Agent-Befehle
 
 type Command struct {
-	ID      string
-	Kind    string
-	Payload json.RawMessage
+	ID        string
+	Kind      string
+	Payload   json.RawMessage
+	ExpiresAt time.Time
 }
 
 // Gateway steht für den Agent-Gateway-Dienst. Mandant und Gerät stammen aus dem
@@ -139,13 +140,13 @@ func (g Gateway) Fetch(ctx context.Context, tenant, device string, limit int) ([
 			   SET status = 'delivered', delivery_attempts = a.delivery_attempts + 1,
 			       delivered_at = clock_timestamp(), redeliver_after = clock_timestamp() + a.ack_timeout
 			  FROM c WHERE a.tenant_id = c.tenant_id AND a.id = c.id
-			RETURNING a.id, a.kind, a.payload`, tenant, device, limit)
+			RETURNING a.id, a.kind, a.payload, a.expires_at`, tenant, device, limit)
 		if err != nil {
 			return err
 		}
 		out, err = pgx.CollectRows(rows, func(r pgx.CollectableRow) (Command, error) {
 			var c Command
-			err := r.Scan(&c.ID, &c.Kind, &c.Payload)
+			err := r.Scan(&c.ID, &c.Kind, &c.Payload, &c.ExpiresAt)
 			return c, err
 		})
 		return err

@@ -1,6 +1,6 @@
 # PoC C – Persistente Job- und Befehlswarteschlange in PostgreSQL
 
-**Status:** Datenbankteil abgeschlossen. Ende-zu-Ende über echten Agent-Transport folgt nach PoC B.
+**Status:** Datenbankteil abgeschlossen. Ende-zu-Ende über den echten Agent-Transport: siehe `../c-e2e/README.md`.
 **Bezug:** ADR-0011 (Accepted), O-017, R-012, R-014, CLAUDE.md Abschnitt 2 und 7.
 **Art:** Prototyp. Kein Produktcode.
 
