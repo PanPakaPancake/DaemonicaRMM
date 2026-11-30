@@ -1,4 +1,4 @@
-# PoC D – Dienst installieren, prüfen und wieder entfernen.
+﻿# PoC D – Dienst installieren, prüfen und wieder entfernen.
 # Ausführen in einer PowerShell ALS ADMINISTRATOR:
 #   .\check-service.ps1
 # Zwei Arten:

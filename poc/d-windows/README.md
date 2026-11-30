@@ -1,6 +1,6 @@
 # PoC D – Windows-Dienst mit nicht exportierbarem Geräteschlüssel
 
-**Status:** Windows-Runner-Teil abgeschlossen (siehe Abschnitt 5). Der Test mit echtem TPM auf einem physischen PC steht noch aus.
+**Status:** abgeschlossen für den geplanten Umfang: Windows-Runner (ohne TPM) und physischer PC mit TPM 2.0 (siehe Abschnitt 5).
 **Bezug:** ADR-0008, R-022, SECURITY_BASELINE.md Abschnitt 4, CLAUDE.md Abschnitt 7.
 **Art:** Prototyp. Kein Produktcode.
 
@@ -98,6 +98,25 @@ In der Ausgabe steht unter „Schlüsselanbieter“, ob das TPM verwendet wurde.
 | Unbekannte Anfrage über die Pipe | abgelehnt |
 | `cargo fmt --check`, `cargo clippy --all-targets -D warnings` (Windows) | ohne Befund |
 
+### 5.1 Physischer PC mit TPM (2026-11-30)
+
+**Umgebung:** Timos Windows-PC (Client-Version nicht erfasst), AMD-Firmware-TPM 2.0 (`Get-Tpm`: `TpmPresent`, `TpmReady`, `TpmOwned` = True, Herstellerversion 6.33.0.6). Fertiges Paket `poc-d-tpm-test` aus dem Workflow, ohne Rust auf dem PC. Windows PowerShell 5.1 als Administrator.
+
+| Prüfung | Ergebnis |
+| --- | --- |
+| Schlüsseltests: CSR und mTLS mit CNG-Schlüssel (Software-KSP und **TPM**) | PASS (3/3, „TPM available“) |
+| TPM-Probe: Schlüssel im Platform Crypto Provider anlegen, Export, Signatur | `"tpm":"available"`, Export **abgelehnt**, Signatur ok |
+| Dienst (SYSTEM) legt seinen Geräteschlüssel im **TPM** an | PASS, Anbieter „Microsoft Platform Crypto Provider (TPM)“ |
+| Export des privaten TPM-Schlüssels durch den Dienst | **abgelehnt** (`NTE_BAD_TYPE`, 0x8009000A) |
+| Dienst signiert mit dem TPM-Schlüssel | PASS |
+| TPM-Schlüssel bleibt nach Dienst-Neustart gleich | PASS |
+| Pipe-DACL, Pipe-Instanz, Name-Belegung, unbekannte Anfrage, Client nicht SYSTEM | PASS (wie auf dem Runner) |
+| Aufräumen: Dienst entfernt, TPM-Schlüssel gelöscht | PASS |
+
+Alle Prüfungen bestanden. Damit ist R-022 auch mit echtem TPM belegt: rustls und rcgen arbeiten über den Adapter mit einem Schlüssel, der das TPM nicht verlassen kann.
+
+Hinweis: Windows PowerShell 5.1 las das Skript zunächst als ANSI und zeigte Umlaute falsch an. Das Skript ist jetzt als UTF-8 mit BOM gespeichert.
+
 Zusätzlich lief der plattformunabhängige Teil auf Linux: DER-Umrechnung, CSR und mTLS mit dem Referenzschlüssel.
 
 ## 6. Befunde
@@ -110,7 +129,7 @@ Zusätzlich lief der plattformunabhängige Teil auf Linux: DER-Umrechnung, CSR u
    - es braucht keinen zusätzlichen Crate und keine Kopie des Schlüssels im Prozess;
    - derselbe Adapter funktioniert mit jedem Anbieter, der ECDSA P-256 signiert.
 
-   Mit einem echten TPM ist das noch nicht nachgewiesen.
+   Mit echtem TPM (AMD-fTPM) am 2026-11-30 ebenfalls nachgewiesen, siehe 5.1.
 3. **Richtlinie bei fehlendem TPM ist offen.** Der Dienst nimmt ohne TPM den Software-Anbieter. Der Schlüssel ist dann nicht exportierbar, aber mit Administratorrechten und Offline-Zugriff auf die Platte angreifbarer als im TPM. Möglich sind:
    - TPM Pflicht;
    - Software-Anbieter erlaubt und im Portal sichtbar gekennzeichnet;
@@ -121,12 +140,12 @@ Zusätzlich lief der plattformunabhängige Teil auf Linux: DER-Umrechnung, CSR u
 
 ## 7. Grenzen und offene Fragen
 
-- **Kein echtes TPM getestet.** Der Runner ist eine VM ohne TPM. Der Test auf einem physischen PC folgt mit Abschnitt 4. Bei TPM-Schlüsseln offen sind die Signaturdauer (TPMs sind langsam, wichtig für häufige TLS-Handshakes), das Verhalten nach BIOS- oder TPM-Reset und die Attestierung beim Enrollment.
+- **TPM nur auf einem PC getestet** (AMD-fTPM). Intel PTT und diskrete TPM-Chips sind nicht geprüft. Bei TPM-Schlüsseln offen sind die Signaturdauer (TPMs sind langsam, wichtig für häufige TLS-Handshakes), das Verhalten nach BIOS- oder TPM-Reset und die Attestierung beim Enrollment.
 - **Nur ein Benutzer auf dem Runner.** Dass ein *nicht privilegierter* Benutzer keine Pipe-Instanz anlegen kann, ist über die DACL-Maske geprüft, nicht mit einem echten zweiten Benutzerkonto.
 - **Keine echte GUI:** Tauri 2 und die Anmeldung der GUI beim Dienst sind nicht Teil dieses PoC. Der Befehl `status` ist nur ein Stellvertreter.
 - **Kein Anschluss an das Gateway aus PoC B:** Der Adapter ist mit einem rustls-Server im Speicher geprüft. Der Einbau in den tonic-/tokio-tungstenite-Client des Agents ist ein kleiner nächster Schritt.
 - Nicht untersucht: Dienst-Härtung (eigenes Dienstkonto statt LocalSystem, Dienst-SID, eingeschränkte Token), Code-Signatur (SignPath), Update des Dienstes, Ereignisprotokoll.
-- **Nicht ausgeführt (`NOT RUN`):** cargo-audit, Secret-Scanner, Test auf Windows 10/11-Client, Test mit physischem TPM.
+- **Nicht ausgeführt (`NOT RUN`):** cargo-audit, Secret-Scanner, Messung der TPM-Signaturdauer, Test mit Intel-PTT oder diskretem TPM.
 
 ## 8. Wie der echte TPM-Test aussieht
 
@@ -134,4 +153,4 @@ Auf einem PC mit TPM 2.0 zeigt `check-service.ps1`:
 - bei der TPM-Probe `"tpm":"available"`, `"private_export":"refused"`, `"sign_ok":true`;
 - unter „Schlüsselanbieter“ den Eintrag „Microsoft Platform Crypto Provider (TPM)“.
 
-Dann ist R-022 auch für das TPM belegt. Alle Prüfungen müssen „PASS“ zeigen.
+Dann ist R-022 auch für das TPM belegt. Alle Prüfungen müssen „PASS“ zeigen. Ergebnis vom 2026-11-30: siehe 5.1.
