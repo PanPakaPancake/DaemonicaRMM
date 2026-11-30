@@ -46,7 +46,7 @@ use windows_sys::Win32::System::JobObjects::{
 };
 use windows_sys::Win32::System::Pipes::CreatePipe;
 use windows_sys::Win32::System::Threading::{
-    CREATE_NO_WINDOW, CREATE_UNICODE_ENVIRONMENT, CreateProcessW, DeleteProcThreadAttributeList,
+    CREATE_UNICODE_ENVIRONMENT, CreateProcessW, DETACHED_PROCESS, DeleteProcThreadAttributeList,
     EXTENDED_STARTUPINFO_PRESENT, GetExitCodeProcess, InitializeProcThreadAttributeList,
     LPPROC_THREAD_ATTRIBUTE_LIST, PROC_THREAD_ATTRIBUTE_ALL_APPLICATION_PACKAGES_POLICY,
     PROC_THREAD_ATTRIBUTE_CHILD_PROCESS_POLICY, PROC_THREAD_ATTRIBUTE_HANDLE_LIST,
@@ -482,7 +482,9 @@ pub fn run(cfg: &SandboxConfig, input: &[u8]) -> std::io::Result<RunOutput> {
             std::ptr::null(),
             std::ptr::null(),
             1, // vererben – aber nur die Handles aus der Handle-Liste
-            EXTENDED_STARTUPINFO_PRESENT | CREATE_UNICODE_ENVIRONMENT | CREATE_NO_WINDOW,
+            // DETACHED_PROCESS: keine Konsole. Sonst startet Windows conhost.exe als
+            // zweiten Prozess im Job, und das Limit „1 Prozess“ lässt den Start scheitern.
+            EXTENDED_STARTUPINFO_PRESENT | CREATE_UNICODE_ENVIRONMENT | DETACHED_PROCESS,
             env_ptr,
             cwd.as_ptr(),
             &si.StartupInfo,
