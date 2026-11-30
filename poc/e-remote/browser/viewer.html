@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="de">
+<head><meta charset="utf-8"><title>PoC E Viewer</title></head>
+<body>
+<video id="v" autoplay muted playsinline></video>
+<script>
+// Techniker-Seite im Browser: nur Relay-Kandidaten, Video empfangen, Eingaben senden.
+(async () => {
+  const q = new URLSearchParams(location.search);
+  const secs = Number(q.get('secs') || 10);
+  const post = (path, body) => fetch(path, { method: 'POST', body: JSON.stringify(body) });
+  try {
+    const s = await (await fetch('/session' + location.search)).json();
+    const pc = new RTCPeerConnection({ iceServers: s.iceServers, iceTransportPolicy: 'relay' });
+    let failed = false;
+    pc.oniceconnectionstatechange = () => { if (pc.iceConnectionState === 'failed') failed = true; };
+    pc.ontrack = (e) => { document.getElementById('v').srcObject = e.streams[0] || new MediaStream([e.track]); };
+    const rtts = [];
+    pc.ondatachannel = (e) => {
+      const dc = e.channel;
+      dc.onmessage = (m) => { const t = JSON.parse(m.data).t; rtts.push(performance.now() - t); };
+      const start = () => {
+        const iv = setInterval(() => {
+          if (dc.readyState !== 'open') return clearInterval(iv);
+          dc.send(JSON.stringify({ t: performance.now(), kind: 'mousemove', x: 1, y: 1 }));
+        }, 50);
+      };
+      if (dc.readyState === 'open') start(); else dc.onopen = start;
+    };
+    await pc.setRemoteDescription({ type: 'offer', sdp: s.offer });
+    await pc.setLocalDescription(await pc.createAnswer());
+    await new Promise((r) => {
+      if (pc.iceGatheringState === 'complete') return r();
+      pc.onicegatheringstatechange = () => pc.iceGatheringState === 'complete' && r();
+      setTimeout(r, 5000);
+    });
+    await post('/answer' + location.search, { sdp: pc.localDescription.sdp });
+
+    const t0 = Date.now();
+    while (Date.now() - t0 < secs * 1000 && !failed) await new Promise((r) => setTimeout(r, 250));
+    const stats = await pc.getStats();
+    const out = { iceState: pc.iceConnectionState, failed, rtts };
+    let pairId;
+    stats.forEach((r) => { if (r.type === 'transport' && r.selectedCandidatePairId) pairId = r.selectedCandidatePairId; });
+    stats.forEach((r) => {
+      if (r.type === 'inbound-rtp' && r.kind === 'video') {
+        Object.assign(out, { framesDecoded: r.framesDecoded, framesDropped: r.framesDropped, fps: r.framesPerSecond,
+          width: r.frameWidth, height: r.frameHeight, bytes: r.bytesReceived, packetsLost: r.packetsLost,
+          jitter: r.jitter, decoder: r.decoderImplementation });
+      }
+      if (r.id === pairId) out.rttIce = r.currentRoundTripTime;
+    });
+    if (pairId) {
+      const p = stats.get(pairId);
+      out.localType = stats.get(p.localCandidateId)?.candidateType;
+      out.remoteType = stats.get(p.remoteCandidateId)?.candidateType;
+    }
+    out.elapsed = (Date.now() - t0) / 1000;
+    await post('/result' + location.search, out);
+  } catch (err) {
+    await post('/result' + location.search, { error: String(err) });
+  }
+})();
+</script>
+</body>
+</html>

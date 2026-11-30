@@ -35,8 +35,8 @@
     },
     {
       "path": "PROJECT_STATUS.md",
-      "size": 2331,
-      "sha256": "56a012cf267496662eba071f2aeb73403659cd80b5892aa63545cbbb581c5686"
+      "size": 2627,
+      "sha256": "1b92b3df26856b9ec46bb31da8070c8e81a3b0ab333fc32a17002c3aa9966b77"
     },
     {
       "path": "README.md",
@@ -190,8 +190,8 @@
     },
     {
       "path": "docs/adr/WORKSPACE_STATUS.md",
-      "size": 2516,
-      "sha256": "cae804ac0878129c6b79c8671f97fb02f1981dddef8ca394b272ff47ca16b1e6"
+      "size": 2653,
+      "sha256": "4d233b4eaf6e82fa3cc4e3fe4540769d59c0e0bee28136cf8b3616b82df67d8a"
     },
     {
       "path": "docs/architecture/AGENT_ARCHITECTURE.md",
@@ -340,8 +340,8 @@
     },
     {
       "path": "docs/security/RISK_REGISTER.md",
-      "size": 5404,
-      "sha256": "458b85f6b866158d2ab9e03da8be4a569eb42e107d14d5b4cacdc83aab421829"
+      "size": 6014,
+      "sha256": "aee0908a061cc36c8f5b19a9abacca73226bbaba9e118efa9f4414a8136cc2df"
     },
     {
       "path": "docs/security/SECURITY_BASELINE.md",
@@ -657,6 +657,51 @@
       "path": "poc/d-windows/check-service.ps1",
       "size": 3796,
       "sha256": "f074de15ea1f1345890814a70e800a4cb987310549ce61e408e58b1f860e0914"
+    },
+    {
+      "path": "poc/e-remote/README.md",
+      "size": 10572,
+      "sha256": "a26677ba56153bebfe3dc36de922ced7b3d6be82b8655f9b8fe029ece6b715a4"
+    },
+    {
+      "path": "poc/e-remote/browser/run.cjs",
+      "size": 554,
+      "sha256": "4b6d0ebf3faf1d3ea75326f9c96c89ce3f5103c318f2f51423d604c003e530eb"
+    },
+    {
+      "path": "poc/e-remote/browser/viewer.html",
+      "size": 3033,
+      "sha256": "2799ec3ba1109b798e39df0a1b66d2d3aff8392af788f9f4daac2315f0399197"
+    },
+    {
+      "path": "poc/e-remote/cmd/relayload/main.go",
+      "size": 4666,
+      "sha256": "fef66dad0b313bd86491db52e8bb3b3179a46e46519a2e8cab01e713ba0daacd"
+    },
+    {
+      "path": "poc/e-remote/e2e_test.go",
+      "size": 11961,
+      "sha256": "391963790415ec66796a8c32bd7b94dfee5485f745c63262b5381b785bab1072"
+    },
+    {
+      "path": "poc/e-remote/go.mod",
+      "size": 1203,
+      "sha256": "a6bd32ed47988de5c46f6fcbdf7df4bc1687a890611c95cd4c2543a092a26680"
+    },
+    {
+      "path": "poc/e-remote/go.sum",
+      "size": 4618,
+      "sha256": "894d68efbda587246f6ba2f0ad76a38aa3358d0340a789735d96d948662c27a7"
+    },
+    {
+      "path": "poc/e-remote/relay/relay.go",
+      "size": 4361,
+      "sha256": "acc8d5d0b3cd16204dad2a3367a644697e79ed93e400b2ffd71d5a5890679a4f"
+    },
+    {
+      "path": "poc/e-remote/rtc/rtc.go",
+      "size": 4580,
+      "sha256": "54be7cb59acb3cd7ef981f1e2359312b1646083c0de4067dc0a80f96af70ea1d"
     },
     {
       "path": "poc/f-load/README.md",
