@@ -1,0 +1,29 @@
+[package]
+name = "daemonica-poc-plugin-sandbox"
+version = "0.1.0"
+edition = "2024"
+license = "AGPL-3.0-only"
+publish = false
+description = "PoC G: WASM-Plugin-Sandbox (Prototyp, kein Produktcode)"
+
+# Kindprozess, der genau ein Plugin ausführt (nicht unter src/bin, weil "bin/" im
+# Repository ignoriert wird).
+[[bin]]
+name = "plugin-host"
+path = "src/plugin_host.rs"
+
+[dependencies]
+# Nur das Nötige: Cranelift-Compiler, Laufzeit, WAT-Parser für die Testplugins.
+# Kein WASI, kein Component Model, keine Threads, kein GC.
+wasmtime = { version = "50.0", default-features = false, features = ["cranelift", "runtime", "std", "wat"] }
+ed25519-dalek = "3.0"
+sha2 = "0.10"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+hex = "0.4"
+
+[target.'cfg(unix)'.dependencies]
+libc = "0.2"
+
+[dev-dependencies]
+wat = "1"

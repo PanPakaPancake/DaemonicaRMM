@@ -8,7 +8,7 @@
 | R-002 | Überprivilegierter Agent oder IPC-Missbrauch | Hoch | Prozess-/Token-/ACL-Trennung, minimale Rechte, IPC AuthZ Tests |
 | R-003 | Missbrauch privilegierter Remote Actions | Kritisch | Session AuthZ, Consent/Policy, Job-scoped Auth, Audit, negative tests |
 | R-004 | Remote Control Performance/Relay Bottleneck | Hoch | WebRTC POC, Last- und Netzwerkprofile (PoC E: 1080p/VP8 nur über eigenes TURN-Relay im Browser nachgewiesen, ca. 2 Mbit/s je Sitzung; Relay-CPU gering, bei 50 Sitzungen 0,3 Kerne und 0,01 % Verlust; Bandbreite ist der Kostentreiber; echtes WAN und echte Bildschirmaufnahme offen) |
-| R-005 | Plugin Sandbox Escape / malicious plugin | Kritisch | WASM Runtime POC, native OS sandbox, signature + local trust |
+| R-005 | Plugin Sandbox Escape / malicious plugin | Kritisch | WASM Runtime POC, native OS sandbox, signature + local trust (PoC G: wasmtime mit Fuel-, Zeit-, Speicher-, Stack- und Ausgabegrenzen, Default-deny-Importen und Ed25519-Signatur über Manifest und Code in einem eingeschränkten Kindprozess unter Linux nachgewiesen; Windows-Prozess-Sandbox (AppContainer/Job Object) noch offen; Runtime-Sicherheitsupdates sind Teil des Agent-Updates) |
 | R-006 | OAuth/API Token misuse | Hoch | opaque tokens, scopes, revocation, short lifetime, audit |
 | R-007 | PKI Root/Intermediate compromise | Kritisch | key ceremony, offline root, separation, rotation/revocation |
 | R-008 | Agent update supply chain tampering | Kritisch | signed manifest, artifact verification, rollback control, provenance |
@@ -31,7 +31,8 @@
 | R-025 | Ablaufprüfung im Agent hängt von der Geräteuhr ab; falsche Uhr führt zu abgelehnten oder zu spät ausgeführten Befehlen | Mittel | Server liefert abgelaufene Befehle nie aus (primäre Kontrolle); Uhrzeitabweichung beim Hello messen und melden; PoC D/F (aufgenommen 2026-11-30) |
 | R-026 | Ein privilegierter Prozess gibt sich über die Named Pipe als Agent-Dienst aus; die GUI vertraut ihm | Mittel | DACL ohne FILE_CREATE_PIPE_INSTANCE für Benutzer (PoC D); GUI prüft Server-Prozess der Pipe (GetNamedPipeServerProcessId + Dienst); Phase 1 (aufgenommen 2026-11-30) |
 | R-027 | Geräte ohne TPM nutzen den Software-Schlüsselspeicher; Schlüssel ist bei Administrator- oder Offline-Zugriff angreifbarer | Mittel | Richtlinie von Timo entschieden 2026-11-30: ohne TPM erlaubt, im Portal sichtbar als „ohne TPM“ markiert; Mandant kann TPM verpflichtend machen. Umsetzung Phase 1 (aufgenommen 2026-11-30, PoC D) |
-| R-028 | Fernsteuerung von UAC-Abfragen, Secure Desktop oder Anmeldebildschirm bräuchte einen Helfer im Winlogon-/SYSTEM-Kontext; Fehler dort geben Fernzugriff auf die höchste Ebene | Hoch | bis zu einer Entscheidung nicht umsetzen; Viewer zeigt „Bestätigung am Gerät erforderlich“; eigenes ADR mit Threat Model vor Phase 1 (aufgenommen 2026-11-30, PoC E) |
+| R-028 | Fernsteuerung von UAC-Abfragen, Secure Desktop oder Anmeldebildschirm bräuchte einen Helfer im Winlogon-/SYSTEM-Kontext; Fehler dort geben Fernzugriff auf die höchste Ebene | Hoch | Entschieden von Timo 2026-11-30: nicht in 1.0; später als Option (standardmäßig aus, vom Mandanten einschaltbar) erst nach eigenem ADR mit Threat Model. Bis dahin nicht umsetzen; Viewer zeigt „Bestätigung am Gerät erforderlich“; eigenes ADR mit Threat Model vor Phase 1 (aufgenommen 2026-11-30, PoC E) |
+| R-029 | Vorkompilierte WASM-Module werden als Maschinencode geladen; ein manipulierter Modul-Cache umgeht die Sandbox | Hoch | Cache nur vom Agent selbst geschrieben, mit Integritätsschutz und an Runtime-Version gebunden, oder kein Cache; Entscheidung vor Phase 1 (aufgenommen 2026-11-30, PoC G) |
 
 ## Pflege
 
