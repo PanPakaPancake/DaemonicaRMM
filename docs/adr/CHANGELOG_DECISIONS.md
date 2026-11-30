@@ -55,3 +55,24 @@ Dieses Dokument fasst den aktuellen Stand aus der Konzeptionsdiskussion zusammen
 - SignPath Foundation als kostenloses Windows-Signing-Ziel; Eligibility offen und wegen Security Tool Restrictions zu klären.
 - macOS Signing/Notarization zurückgestellt, solange kein kostenloser Weg/Funding vorliegt.
 - keine kostenpflichtigen Fallbacks ohne neue Entscheidung.
+
+## Entscheidungen nach Phase 0 (2026-11-30, Timo)
+
+- ADR-0022 (signierter, verbindungsgebundener Tenant-Kontext) freigegeben, mit Auflagen für Phase 1.
+- R-027: Geräte ohne TPM erlaubt, im Portal sichtbar als „ohne TPM“ markiert; Mandant kann TPM verpflichtend machen.
+- R-028: Fernsteuerung von UAC-Abfragen und Anmeldebildschirm nicht in 1.0; später nur als Option nach eigenem ADR.
+- E-02 Messwerte: Rohwerte 48 h, 5-Minuten-Werte 30 Tage, Stundenwerte 13 Monate, kompaktes Format.
+- E-03 Agent-Verbindung: Reverse Proxy nur als SNI/TCP-Passthrough, Agent-Gateway prüft mTLS selbst.
+- E-04 Referenz-VM für Leistungsaussagen: 4 Kerne, 16 GB RAM, 500 GB SSD.
+- E-05 SignPath-Antrag kurz vor dem ersten Release.
+- E-06 Fernsteuerung: Zustimmung am Gerät standardmäßig an; unbeaufsichtigter Zugriff pro Mandant/Gerätegruppe einschaltbar.
+- E-07 WebRTC im Rust-Agent: webrtc-rs, libwebrtc als Rückfall.
+- E-08 Video-Codec: VP9 Standard, VP8 Rückfall, kein H.264.
+- E-09 Relay: alles über Port 443 mit SNI-Weiterleitung (TURN über TLS).
+- E-10 Native Plugins schon in 1.0; vorher eigener Sandbox-PoC (Windows/Linux) und ADR.
+- E-11 WASM-Runtime: wasmtime im Agent/Collector, wazero im Go-Server.
+- E-12 Kein Cache vorkompilierter Plugin-Module in 1.0.
+- E-13 Jede Plugin-Version braucht Freigabe; Ein-Klick ohne neue Rechte; Automatik pro Plugin optional, standardmäßig aus.
+- E-14 Datenbankzugang nur für Projektrollen; IDs bleiben in NOTIFY, nie Befehlsinhalt.
+
+Details, Optionen und Begründungen: `docs/adr/PHASE0_DECISIONS.md`.
