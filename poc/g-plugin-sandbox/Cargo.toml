@@ -6,6 +6,12 @@ license = "AGPL-3.0-only"
 publish = false
 description = "PoC G: WASM-Plugin-Sandbox (Prototyp, kein Produktcode)"
 
+# Kindprozess, der genau ein Plugin ausführt (nicht unter src/bin, weil "bin/" im
+# Repository ignoriert wird).
+[[bin]]
+name = "plugin-host"
+path = "src/plugin_host.rs"
+
 [dependencies]
 # Nur das Nötige: Cranelift-Compiler, Laufzeit, WAT-Parser für die Testplugins.
 # Kein WASI, kein Component Model, keine Threads, kein GC.

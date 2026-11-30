@@ -38,7 +38,7 @@ Agent (privilegiert)                      plugin-host (eigener Prozess)
   - Stack 256 KiB;
   - Ausgabemenge;
   - eine Instanz, ein Speicher, eine Tabelle.
-- **Prozessisolation** (`run_isolated`, `src/bin/plugin-host.rs`): Der Agent startet für jede Ausführung einen Kindprozess. Unter Linux wird vor dem Start Folgendes gesetzt:
+- **Prozessisolation** (`run_isolated`, `src/plugin_host.rs`): Der Agent startet für jede Ausführung einen Kindprozess. Unter Linux wird vor dem Start Folgendes gesetzt:
   - `RLIMIT_AS`, `RLIMIT_CPU`, `RLIMIT_NOFILE`, `RLIMIT_CORE=0`;
   - `PR_SET_NO_NEW_PRIVS`;
   - Wechsel auf den Benutzer `nobody`, wenn der Agent als root läuft;

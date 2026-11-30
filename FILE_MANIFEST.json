@@ -750,18 +750,23 @@
     },
     {
       "path": "poc/g-plugin-sandbox/Cargo.toml",
-      "size": 655,
-      "sha256": "09c1e05730399fa8fb799313fcba3500d11c3a9b50c1b23997d62b7d2898edc9"
+      "size": 826,
+      "sha256": "1a01a2df22186d918e0fd75e9b2d28fb476ca6e8ac5c543b3861f013af6e9c10"
     },
     {
       "path": "poc/g-plugin-sandbox/README.md",
-      "size": 15651,
-      "sha256": "03a540f2b1ea125ef5b059e2f7941f362d9c8f9c9c7a56888a5c99b3bec13f97"
+      "size": 15647,
+      "sha256": "f11d657de2b761cca3323e9b7c25616f43d744b912ca34392155baf349a29113"
     },
     {
       "path": "poc/g-plugin-sandbox/src/lib.rs",
       "size": 19863,
       "sha256": "f89b20e9ae4955d4ef9c6473bc2493d988e78f0438665f8e459887cf8649d5d8"
+    },
+    {
+      "path": "poc/g-plugin-sandbox/src/plugin_host.rs",
+      "size": 1659,
+      "sha256": "2cba9946b23e6254a9b2a7db2cf72c96d00f27f1cf1d321d9494b302914d7651"
     },
     {
       "path": "poc/g-plugin-sandbox/tests/sandbox.rs",
