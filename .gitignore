@@ -1,0 +1,34 @@
+# Secrets and local configuration
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+*.pfx
+*.keystore
+secrets/
+certs/private/
+
+# Build artifacts
+bin/
+dist/
+build/
+target/
+node_modules/
+coverage/
+*.test
+*.out
+
+# Local data and logs
+local-data/
+logs/
+*.log
+*.sqlite
+*.db
+
+# IDE / OS
+.idea/
+.vscode/
+.DS_Store
+Thumbs.db
