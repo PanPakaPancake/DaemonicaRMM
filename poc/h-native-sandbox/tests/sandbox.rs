@@ -522,3 +522,49 @@ fn startup_overhead() {
         ms(plain[27])
     );
 }
+
+/// Nur zur Fehlersuche: probiert Kombinationen und gibt Fehler aus, ohne zu scheitern.
+#[cfg(windows)]
+#[test]
+fn diag_attribute_combinations() {
+    let env = setup("diag");
+    let combos: Vec<(&str, Vec<Layer>, &str)> = vec![
+        ("alles", vec![], ""),
+        ("ohne env", vec![], "DAEMONICA_DIAG_INHERIT_ENV"),
+        ("ohne handlelist", vec![], "DAEMONICA_DIAG_NO_HANDLELIST"),
+        ("ohne joblist", vec![], "DAEMONICA_DIAG_NO_JOBLIST"),
+        ("ohne mitigations", vec![Layer::Mitigations], ""),
+        ("ohne child", vec![Layer::ChildProcessPolicy], ""),
+        ("ohne lpac", vec![Layer::Lpac], ""),
+        ("ohne appcontainer", vec![Layer::AppContainer], ""),
+        (
+            "nichts",
+            vec![
+                Layer::AppContainer,
+                Layer::Mitigations,
+                Layer::ChildProcessPolicy,
+                Layer::JobObject,
+            ],
+            "",
+        ),
+    ];
+    for (name, layers, var) in combos {
+        if !var.is_empty() {
+            unsafe { std::env::set_var(var, "1") };
+        }
+        let mut cfg = env.cfg.clone();
+        cfg.args = vec!["identity".into()];
+        cfg.disabled = layers;
+        match run(&cfg, b"") {
+            Ok(o) => println!(
+                "DIAG {name}: ok exit={:?} {}",
+                o.exit,
+                o.stdout_str().replace('\n', " ")
+            ),
+            Err(e) => println!("DIAG {name}: {e}"),
+        }
+        if !var.is_empty() {
+            unsafe { std::env::remove_var(var) };
+        }
+    }
+}

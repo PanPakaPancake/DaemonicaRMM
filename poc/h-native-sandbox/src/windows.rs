@@ -410,16 +410,21 @@ pub fn run(cfg: &SandboxConfig, input: &[u8]) -> std::io::Result<RunOutput> {
             std::mem::size_of_val(&child_policy),
         )?;
     }
-    attrs.set(
-        PROC_THREAD_ATTRIBUTE_HANDLE_LIST,
-        handles.as_ptr() as *const c_void,
-        std::mem::size_of_val(&handles),
-    )?;
-    attrs.set(
-        PROC_THREAD_ATTRIBUTE_JOB_LIST,
-        jobs.as_ptr() as *const c_void,
-        std::mem::size_of_val(&jobs),
-    )?;
+    let diag = |k: &str| std::env::var_os(k).is_some();
+    if !diag("DAEMONICA_DIAG_NO_HANDLELIST") {
+        attrs.set(
+            PROC_THREAD_ATTRIBUTE_HANDLE_LIST,
+            handles.as_ptr() as *const c_void,
+            std::mem::size_of_val(&handles),
+        )?;
+    }
+    if !diag("DAEMONICA_DIAG_NO_JOBLIST") {
+        attrs.set(
+            PROC_THREAD_ATTRIBUTE_JOB_LIST,
+            jobs.as_ptr() as *const c_void,
+            std::mem::size_of_val(&jobs),
+        )?;
+    }
 
     let mut si: STARTUPINFOEXW = unsafe { std::mem::zeroed() };
     si.StartupInfo.cb = std::mem::size_of::<STARTUPINFOEXW>() as u32;
@@ -436,6 +441,11 @@ pub fn run(cfg: &SandboxConfig, input: &[u8]) -> std::io::Result<RunOutput> {
         .collect();
     env.extend_from_slice(&[0, 0]);
 
+    let env_ptr = if diag("DAEMONICA_DIAG_INHERIT_ENV") {
+        std::ptr::null()
+    } else {
+        env.as_ptr() as *const c_void
+    };
     let app = wide(cfg.plugin_exe.as_os_str());
     let mut cmdline = format!("\"{}\"", cfg.plugin_exe.display());
     for a in &cfg.args {
@@ -453,7 +463,7 @@ pub fn run(cfg: &SandboxConfig, input: &[u8]) -> std::io::Result<RunOutput> {
             std::ptr::null(),
             1, // vererben – aber nur die Handles aus der Handle-Liste
             EXTENDED_STARTUPINFO_PRESENT | CREATE_UNICODE_ENVIRONMENT | CREATE_NO_WINDOW,
-            env.as_ptr() as *const c_void,
+            env_ptr,
             cwd.as_ptr(),
             &si.StartupInfo,
             &mut pi,
