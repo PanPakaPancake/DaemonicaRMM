@@ -21,6 +21,8 @@
 - Zero-Cost-Policy
 - Claude-Code-Arbeitsanweisungen
 - Öffentliches GitHub-Repository
+- Vollständige LICENSE-Datei (offizieller AGPL-3.0-Text, 661 Zeilen, von GitHub als AGPL-3.0 erkannt)
+- GitHub Private Vulnerability Reporting aktiviert
 - Geschützter main-Branch mit Pull-Request-Pflicht
 
 ## Noch nicht vorhanden
@@ -31,10 +33,11 @@
 - Überprüfte Hostinger-VPS-Konfiguration
 - Finale Domain- und DNS-Konfiguration
 - Bestätigte SignPath-Aufnahme
-- Vollständige LICENSE-Datei
 
 ## Aktueller Entwicklungsstand
 
-Phase 0 – Technische Machbarkeit und Architekturvalidierung wurde noch nicht begonnen.
+Repository-Bestandsaufnahme abgeschlossen (Stand 2026-11-30): Lizenz, Statusdokumente und `FILE_MANIFEST.json` wurden geprüft und korrigiert.
+
+Phase 0 – Technische Machbarkeit und Architekturvalidierung ist in Vorbereitung. Der priorisierte Arbeitsplan wird vor Beginn der Prototypen mit dem Projektverantwortlichen abgestimmt. Es wurde noch kein Prototyp umgesetzt.
 
 Dieses Repository enthält die verbindliche Konzeptions- und Spezifikationsgrundlage des Projekts.

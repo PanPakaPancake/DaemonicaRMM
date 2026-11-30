@@ -1,0 +1,18 @@
+# Einheitliche Zeilenenden im Repository und in jeder Arbeitskopie (auch Windows).
+# Hintergrund: FILE_MANIFEST.json enthält SHA-256-Hashes und Dateigrößen. Diese sind
+# nur reproduzierbar, wenn alle Arbeitskopien dieselben Zeilenenden verwenden.
+* text=auto eol=lf
+
+# Windows-spezifische Skripte, die CRLF benötigen
+*.bat text eol=crlf
+*.cmd text eol=crlf
+
+# Binärdateien nie umwandeln
+*.png  binary
+*.jpg  binary
+*.jpeg binary
+*.gif  binary
+*.ico  binary
+*.webp binary
+*.pdf  binary
+*.zip  binary

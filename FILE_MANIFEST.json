@@ -1,351 +1,352 @@
 {
-    "project":  "DaemonicaRMM",
-    "documentation_snapshot":  "2026-11-30",
-    "files":  [
-                  {
-                      "path":  ".github/pull_request_template.md",
-                      "size":  431,
-                      "sha256":  "ad8d75f478c0a4f6f0d4b8886cff1a06273a98969e46b1aa9b64dbc93362b79a"
-                  },
-                  {
-                      "path":  ".gitignore",
-                      "size":  344,
-                      "sha256":  "5d3ba417135601c6f00387cc81a958ab0cc0f4e2f43e73892126ef1012b70b6d"
-                  },
-                  {
-                      "path":  "CLAUDE.md",
-                      "size":  9615,
-                      "sha256":  "b726d0c3239b5186f9670d1f11fe9a12b27fa4328e17eccc8d201da9dc07cc0c"
-                  },
-                  {
-                      "path":  "docs/adr/ADR_INDEX.md",
-                      "size":  1582,
-                      "sha256":  "d4ad161028ae6f0712ff947ca8b9b7f11e2799d27de140faae08178393f9b027"
-                  },
-                  {
-                      "path":  "docs/adr/ADR_TEMPLATE.md",
-                      "size":  286,
-                      "sha256":  "6d5a5afeed1df622bee756c22b81fbf98f4c7c219e34a22892e82d63672e70e4"
-                  },
-                  {
-                      "path":  "docs/adr/ADR-0001-zero-cost-self-hosted.md",
-                      "size":  1022,
-                      "sha256":  "7b30fcd9a33d11bf2f89a2053ed9e9c55cd0e69be69bf9243e30019c63d5692c"
-                  },
-                  {
-                      "path":  "docs/adr/ADR-0002-agpl-3-only.md",
-                      "size":  681,
-                      "sha256":  "d1e9b8f18944b111065a4910987e661693c277e3b262a56bb96ba041b39f71f5"
-                  },
-                  {
-                      "path":  "docs/adr/ADR-0003-single-host-compose.md",
-                      "size":  669,
-                      "sha256":  "8847531a1037cbdae595d4bb5e21a738ddd829d76e1c10026f578277c35d6491"
-                  },
-                  {
-                      "path":  "docs/adr/ADR-0004-go-modular-monolith.md",
-                      "size":  522,
-                      "sha256":  "5a3c48fa545eaf992b085154c673206bedd0d4d3a04e6afba11c977e869e3123"
-                  },
-                  {
-                      "path":  "docs/adr/ADR-0005-react-spa-frontend.md",
-                      "size":  509,
-                      "sha256":  "93ec159265f467ecbcdfc8d677fca76471a71aabc073a5753d2b5819fbe883c3"
-                  },
-                  {
-                      "path":  "docs/adr/ADR-0006-postgres-rls.md",
-                      "size":  790,
-                      "sha256":  "9b51d137ca27794535c56c61b374971777be9a2e1855105f25b7b687d1b5e249"
-                  },
-                  {
-                      "path":  "docs/adr/ADR-0007-sqlc-pgx-goose.md",
-                      "size":  525,
-                      "sha256":  "175e53dd66780765911b4a0d0cde74dac107866353df5bab9bc8c753563a5cc0"
-                  },
-                  {
-                      "path":  "docs/adr/ADR-0008-agent-and-browser-communication.md",
-                      "size":  608,
-                      "sha256":  "82bd1a61811e004120e29f11d90ae1c6e166ad62cbebfd4dfaf51e7b0af932b9"
-                  },
-                  {
-                      "path":  "docs/adr/ADR-0009-agent-platforms.md",
-                      "size":  644,
-                      "sha256":  "00ca6434616068d789ac55680f8a28f1b358062cc2edd57c11dc4585565b88a3"
-                  },
-                  {
-                      "path":  "docs/adr/ADR-0010-browser-remote-control.md",
-                      "size":  689,
-                      "sha256":  "9ef31e348b1e3297fac2d9da49a3c4837ff897177c624865f453da2d50389077"
-                  },
-                  {
-                      "path":  "docs/adr/ADR-0011-policy-workflow-jobs.md",
-                      "size":  735,
-                      "sha256":  "c9771fd0841209b95f3b3382d700ed7a4e8f521eaf077c2aa972026dcc0f92db"
-                  },
-                  {
-                      "path":  "docs/adr/ADR-0012-plugin-architecture.md",
-                      "size":  635,
-                      "sha256":  "dfd3c19a1415ce3570f9a2ce56cda828486bdc6b565614dc06a72bba02a9aa1e"
-                  },
-                  {
-                      "path":  "docs/adr/ADR-0013-security-incidents.md",
-                      "size":  740,
-                      "sha256":  "742b863ec0fcbf0947542f5c64922738ddfcb1ae90a3950f9601803c0e16a573"
-                  },
-                  {
-                      "path":  "docs/adr/ADR-0014-optional-mcp.md",
-                      "size":  609,
-                      "sha256":  "1afcac1f62b73a9ff930f97e3d7d61e9caf81e706905f8b311c33661eeeadc5c"
-                  },
-                  {
-                      "path":  "docs/adr/ADR-0015-notification-report-webhooks.md",
-                      "size":  696,
-                      "sha256":  "005393a3b1d74c5fd58c731794b4550b6abe98911af478abea445fb1b6a7f02f"
-                  },
-                  {
-                      "path":  "docs/adr/ADR-0016-security-methodology.md",
-                      "size":  547,
-                      "sha256":  "c4245da2a80777d9a0c07871a8e25ddc5c2a56b0d9d7b1245f2aee9de6ec14a4"
-                  },
-                  {
-                      "path":  "docs/adr/ADR-0017-versioning.md",
-                      "size":  594,
-                      "sha256":  "12ac012aabf9a89be724be9d6ad993fd52fba929268a89452726ae7f4174fd83"
-                  },
-                  {
-                      "path":  "docs/adr/ADR-0018-hybrid-cicd.md",
-                      "size":  466,
-                      "sha256":  "375dcdf92bf5c70eddcf417dde02b269a01652f8e44db1ca45c607896c3b68d7"
-                  },
-                  {
-                      "path":  "docs/adr/ADR-0019-signing-macos.md",
-                      "size":  886,
-                      "sha256":  "5313e9b72ba2447701de60e257345cbe082834c2f913c276d46a4cf18fad223a"
-                  },
-                  {
-                      "path":  "docs/adr/ADR-0020-design-and-ux.md",
-                      "size":  441,
-                      "sha256":  "07e833da085527f34981656619dbfb9d4099d7d3d1e39af3d5ac98f2801968d7"
-                  },
-                  {
-                      "path":  "docs/adr/ADR-0021-migration-offboarding.md",
-                      "size":  597,
-                      "sha256":  "cc40a29bb12c92005524627655d8b88161aa8014fda5a18428f19feaa553b7e6"
-                  },
-                  {
-                      "path":  "docs/adr/CHANGELOG_DECISIONS.md",
-                      "size":  2554,
-                      "sha256":  "28723e5b1b7d59980a9de4dca15042578ef77907d39e247f0ac5bee0fe1d2819"
-                  },
-                  {
-                      "path":  "docs/adr/OPEN_DECISIONS.md",
-                      "size":  2420,
-                      "sha256":  "41ce962d19bbbfca8fa280ab9f14dbe266d89be6d4c2fb3522e2b837abe96033"
-                  },
-                  {
-                      "path":  "docs/adr/WORKSPACE_STATUS.md",
-                      "size":  631,
-                      "sha256":  "89f15047689e0593ae231842e6e9207df7fdf79f5d340b7e6022c384b165294c"
-                  },
-                  {
-                      "path":  "docs/architecture/AGENT_ARCHITECTURE.md",
-                      "size":  3847,
-                      "sha256":  "fe09f45d1486cb8b5b46960732a9327c43c68fc1c92eb3cd39cb1927388caa6e"
-                  },
-                  {
-                      "path":  "docs/architecture/API_CONTRACTS.md",
-                      "size":  3004,
-                      "sha256":  "b215ea53aaf476f34a433c2bc3016fb8b806062fc72daf68cde56bedc74ac169"
-                  },
-                  {
-                      "path":  "docs/architecture/COMMUNICATION_PROTOCOLS.md",
-                      "size":  2475,
-                      "sha256":  "c16b4abc3376f6d85d755f492303fa56d7a05ce7bc646565aa6e5167c228d831"
-                  },
-                  {
-                      "path":  "docs/architecture/DATA_AND_STORAGE.md",
-                      "size":  3046,
-                      "sha256":  "b23ee09c64922ec8207da0520a811f4384f3c270566afee8d5252b2a68cdc820"
-                  },
-                  {
-                      "path":  "docs/architecture/DEPLOYMENT.md",
-                      "size":  2177,
-                      "sha256":  "bedb064df48e6835d456a22de594e17038d0b2c633c692dc8945a0cfb89639f7"
-                  },
-                  {
-                      "path":  "docs/architecture/MODULES.md",
-                      "size":  3437,
-                      "sha256":  "e7bb5b9bb58696c040d8b25456dc640432981cb160a708536fb6d9d04b85b394"
-                  },
-                  {
-                      "path":  "docs/architecture/PLUGIN_ARCHITECTURE.md",
-                      "size":  2164,
-                      "sha256":  "7715b6e50342176f014cb3f2a368989e02c34db5e4f9d246fc16bd84390ea13c"
-                  },
-                  {
-                      "path":  "docs/architecture/REMOTE_CONTROL.md",
-                      "size":  2813,
-                      "sha256":  "fc21cfedf4cf1334821ed40e8bbb14506e872338ad7dd4f34226d262080a22d2"
-                  },
-                  {
-                      "path":  "docs/architecture/SYSTEM_ARCHITECTURE.md",
-                      "size":  4625,
-                      "sha256":  "57c19b6070a25d9ca9a384ce0f07a1704a9a874587cc198b70dd24cac67ffd0c"
-                  },
-                  {
-                      "path":  "docs/architecture/WORKFLOW_AND_POLICY_ENGINE.md",
-                      "size":  3406,
-                      "sha256":  "9e975cb73f6523f92e6b5522131c1d48f5c5d295fc0bf6eedb60a763328bc623"
-                  },
-                  {
-                      "path":  "docs/design/assets/daemonica-brand-reference.png",
-                      "size":  1688118,
-                      "sha256":  "82f6597df9344bef0ebd92e529e6bcd084c5a53b0c641d271521d9c5554b7f91"
-                  },
-                  {
-                      "path":  "docs/design/assets/design-direction-reference.png",
-                      "size":  1973843,
-                      "sha256":  "b3ae62b015ed6239ad356033a268aabfeacecce284ba21f9f15d4512559f41c9"
-                  },
-                  {
-                      "path":  "docs/design/DESIGN_GUIDE.md",
-                      "size":  17875,
-                      "sha256":  "23cff4526bddffda69d6158db15000156b276a5bd16e6650f06525699be449e7"
-                  },
-                  {
-                      "path":  "docs/design/README.md",
-                      "size":  502,
-                      "sha256":  "f260183b61025f7a601618ca5ca270a898344af2d2dd6fadd042b5f7c0821740"
-                  },
-                  {
-                      "path":  "docs/integrations/INTEGRATION_FRAMEWORK.md",
-                      "size":  2174,
-                      "sha256":  "f776fa30f689719fcbc9f99ae72ea86371ab43f8e517fb43fd865dcbfac8c012"
-                  },
-                  {
-                      "path":  "docs/operations/DATA_LIFECYCLE.md",
-                      "size":  2232,
-                      "sha256":  "e271e93f211fbcaf194e844b0e32f341fe30fcd853d316cb2836afcdd1207adc"
-                  },
-                  {
-                      "path":  "docs/operations/MIGRATION_AND_OFFBOARDING.md",
-                      "size":  1667,
-                      "sha256":  "d8a7d7ff4aed7fa62d99a5a7c3ce1060aeabda525715a763b2cc733460805ad9"
-                  },
-                  {
-                      "path":  "docs/operations/OPERATIONS_AND_RECOVERY.md",
-                      "size":  1892,
-                      "sha256":  "9fb721b325c91f4cc719d5bf1c8ac73abca2cf66af4473987aac656582914f2e"
-                  },
-                  {
-                      "path":  "docs/product/FEATURE_MATRIX.md",
-                      "size":  5558,
-                      "sha256":  "10e3717e8bad09293a19c850806a2ba17988e3063be71612f5609f357a3402c6"
-                  },
-                  {
-                      "path":  "docs/product/PRODUCT_REQUIREMENTS.md",
-                      "size":  7146,
-                      "sha256":  "f8400cf1ceb1ef84a79741e91d660a630950775962b1870ad99800ced52f5f7b"
-                  },
-                  {
-                      "path":  "docs/product/ROADMAP.md",
-                      "size":  5542,
-                      "sha256":  "32e84ab06aad8544c8ed6a49635ff8dfd07b28d1f13b950a3868934540bcf837"
-                  },
-                  {
-                      "path":  "docs/product/UX_PRINCIPLES.md",
-                      "size":  1379,
-                      "sha256":  "56da6cd138a1ce2a9795731d3509d8b6a08c31f5f449e26b85c220966b5fcbc9"
-                  },
-                  {
-                      "path":  "docs/quality/QUALITY_STRATEGY.md",
-                      "size":  3452,
-                      "sha256":  "31a44413c7fd7577478434394796379a1a96b0b7a24e62119ecb00a45573d770"
-                  },
-                  {
-                      "path":  "docs/README.md",
-                      "size":  1856,
-                      "sha256":  "10d40e4744d521bc4e86d1d5f4bef9b162beea2db8929a5018225fdf149a5f10"
-                  },
-                  {
-                      "path":  "docs/release/CODE_SIGNING_POLICY.md",
-                      "size":  1821,
-                      "sha256":  "694591ef4ece0b537f09f31952a8e8fe0f5f94d900e6d0f648d1aa05fce53a8e"
-                  },
-                  {
-                      "path":  "docs/release/REFERENCE_LINKS.md",
-                      "size":  1229,
-                      "sha256":  "af207ed63041c4a04dcbb48cacbe8397a5032dbc59f454c0cc4b29f1e5e29a51"
-                  },
-                  {
-                      "path":  "docs/release/RELEASE_CHECKLIST.md",
-                      "size":  1248,
-                      "sha256":  "2d024cd4653ace5dd9324c105c371b0232b0368a8ebe90dc0a13228e43f29922"
-                  },
-                  {
-                      "path":  "docs/release/VERSIONING_AND_COMPATIBILITY.md",
-                      "size":  1563,
-                      "sha256":  "c5c19a459f1ecf2bb7154a31de13e275eba7fe63ef5df4cc64f1b20e9ad7aced"
-                  },
-                  {
-                      "path":  "docs/release/ZERO_COST_POLICY.md",
-                      "size":  4207,
-                      "sha256":  "3742af74c69345055ac3bc0fdae294a9301a236a0a63fda51ebf5df7cc8f5411"
-                  },
-                  {
-                      "path":  "docs/security/ASVS_MAPPING.md",
-                      "size":  2434,
-                      "sha256":  "559db151f60d9387b3141cf78807a5eb1edb09687f8fa1d2dfbb7d11a8c36f05"
-                  },
-                  {
-                      "path":  "docs/security/RISK_REGISTER.md",
-                      "size":  3003,
-                      "sha256":  "d52e3f1f803d98fbcc96e75aac133c60ea2ade9ec422ce95371cd996812e9bca"
-                  },
-                  {
-                      "path":  "docs/security/SECURITY_BASELINE.md",
-                      "size":  5517,
-                      "sha256":  "68666031d9b07adfc9949db72bd4678f4c90c3a64b61e455682d3909fe785a78"
-                  },
-                  {
-                      "path":  "docs/security/SECURITY_GATES.md",
-                      "size":  3020,
-                      "sha256":  "557571f721d3271bb8af1cfbe10ac7cd111b04f454c172d70af60c8cfb8383a1"
-                  },
-                  {
-                      "path":  "docs/security/THREAT_MODEL.md",
-                      "size":  5101,
-                      "sha256":  "9a230fa6eed66b87d05c87817ccb657c9787bb01630438378cbcf65ad027a11d"
-                  },
-                  {
-                      "path":  "LICENSE",
-                      "size":  35184,
-                      "sha256":  "e0eedba615d5cd1b986afb6c5b3a4b1ae33713e7e9dc74d19daec5e3221f9d2e"
-                  },
-                  {
-                      "path":  "LICENSE-INSTRUCTIONS.md",
-                      "size":  871,
-                      "sha256":  "112f0f7f63837d36b9f57741afe60e997dbaab71d3e5e75f4c2770e113270633"
-                  },
-                  {
-                      "path":  "PROJECT_STATUS.md",
-                      "size":  1203,
-                      "sha256":  "f72ea714ee9b69b047187739e95a04e9130cf2af8184dfb4cb16e32a99a09a84"
-                  },
-                  {
-                      "path":  "README.md",
-                      "size":  5255,
-                      "sha256":  "b2fef4dd31375366f0d4b6b5d31b7af004bf7e8077bf78d1e2e44f9c198a89c5"
-                  },
-                  {
-                      "path":  "SECURITY.md",
-                      "size":  1153,
-                      "sha256":  "1f78aae9f723f1d56fabf28cae372c1cbc437c45b977af1b42c729e29f7749a7"
-                  },
-                  {
-                      "path":  "THIRD_PARTY_NOTICES.md",
-                      "size":  806,
-                      "sha256":  "c0f1520a4831c49c2b717afd724ce163b15318db300d21914d4d2ec8f37a3af3"
-                  }
-              ]
+  "project": "DaemonicaRMM",
+  "documentation_snapshot": "2026-11-30",
+  "manifest_rules": "SHA-256 und Größe in Byte der Dateien wie im Git-Repository gespeichert (Zeilenenden LF, erzwungen durch .gitattributes). FILE_MANIFEST.json selbst ist ausgenommen.",
+  "files": [
+    {
+      "path": ".gitattributes",
+      "size": 504,
+      "sha256": "00b79e4a09d0bf14779f629b0c066565e6bdd67d1944a2906e2d27927ba8ab17"
+    },
+    {
+      "path": ".github/pull_request_template.md",
+      "size": 410,
+      "sha256": "1b948f9c7f9d6dcbbd667f00b71df4f5fe4f666473cd535dca148451e3d59ec8"
+    },
+    {
+      "path": ".gitignore",
+      "size": 310,
+      "sha256": "b44062e178d7a7f4b53a7f61156af362a6a1684a47fc9cdd98512e56d3860f07"
+    },
+    {
+      "path": "CLAUDE.md",
+      "size": 9475,
+      "sha256": "8f1755416d26bcffa1f599331ba65e87bcb9b5c5249ed3aa7ad6a6dfd86e2534"
+    },
+    {
+      "path": "LICENSE",
+      "size": 34523,
+      "sha256": "0d96a4ff68ad6d4b6f1f30f713b18d5184912ba8dd389f86aa7710db079abcb0"
+    },
+    {
+      "path": "PROJECT_STATUS.md",
+      "size": 1732,
+      "sha256": "7edc5a6e06c3707f9d52a32655ed335792a02bbfe70067b53846fd47cf437f67"
+    },
+    {
+      "path": "README.md",
+      "size": 5260,
+      "sha256": "477ce5fd17dc57fb92b1b8d61a71f02325249da83086b49e62322bb6980760b5"
+    },
+    {
+      "path": "SECURITY.md",
+      "size": 1243,
+      "sha256": "86d9d5955ce8de4c79ad31a1e019b4ba1ae7674e5731812e683ee54274d7e9b0"
+    },
+    {
+      "path": "THIRD_PARTY_NOTICES.md",
+      "size": 791,
+      "sha256": "ecb1dd2f31ab48c3d2253f86bb04accd944e3578210caae482cfb4c7801310dd"
+    },
+    {
+      "path": "docs/README.md",
+      "size": 1809,
+      "sha256": "6cb5fbe5a2467c753701759ba6b18dbd44875039169a5bc3d1ea7e06da085053"
+    },
+    {
+      "path": "docs/adr/ADR-0001-zero-cost-self-hosted.md",
+      "size": 1006,
+      "sha256": "bf4f7290e10f9005b4b08d8270d5efed9fb78fb75eadeb385d53ee5a9bc16db7"
+    },
+    {
+      "path": "docs/adr/ADR-0002-agpl-3-only.md",
+      "size": 668,
+      "sha256": "0ed0cbe75ec2374141b9192744ca5dbda0d4fb544edb7ecb386477670d0d8f1b"
+    },
+    {
+      "path": "docs/adr/ADR-0003-single-host-compose.md",
+      "size": 656,
+      "sha256": "3a9264cb36fd58adeb4ee482e6aa7f8a4742b3e0dd7b1da37eb9fe9443afde16"
+    },
+    {
+      "path": "docs/adr/ADR-0004-go-modular-monolith.md",
+      "size": 510,
+      "sha256": "c0024e7943acee2bc765982d287e96adcd523c97ceeb50de17662e0ca1fb6bf4"
+    },
+    {
+      "path": "docs/adr/ADR-0005-react-spa-frontend.md",
+      "size": 497,
+      "sha256": "9cef9a8c4cc68f085355228c444e44ffb2ac8481cea2e76fe9ec5c3f7fc26d1b"
+    },
+    {
+      "path": "docs/adr/ADR-0006-postgres-rls.md",
+      "size": 776,
+      "sha256": "bdd9f3a1e64b465b924141a64ecc1be7740f61ce246b92dd1302844c3c20d477"
+    },
+    {
+      "path": "docs/adr/ADR-0007-sqlc-pgx-goose.md",
+      "size": 514,
+      "sha256": "6fc9666202785f7a0f7fd1d7f015d46e82037d97a0b3fafbf3a418aa36c2823e"
+    },
+    {
+      "path": "docs/adr/ADR-0008-agent-and-browser-communication.md",
+      "size": 596,
+      "sha256": "53fb8e436b612f217cf074e1883f4fe30bc9b9d0b1a843ea4c6604905ae38780"
+    },
+    {
+      "path": "docs/adr/ADR-0009-agent-platforms.md",
+      "size": 632,
+      "sha256": "5554d6ea21567806e17fcb68b299795cd25fd8a8abbc52eb148d04599be8f7cd"
+    },
+    {
+      "path": "docs/adr/ADR-0010-browser-remote-control.md",
+      "size": 677,
+      "sha256": "629ecdfca27eece36f97df013f7435e14b75670d05c2cf67b5b66d04429a8398"
+    },
+    {
+      "path": "docs/adr/ADR-0011-policy-workflow-jobs.md",
+      "size": 723,
+      "sha256": "5bbbc148b51b998512d44df9bdb02dc20514511236d1e47153238bfbe453cd84"
+    },
+    {
+      "path": "docs/adr/ADR-0012-plugin-architecture.md",
+      "size": 623,
+      "sha256": "69773ba1db1ea2b955b6df585154a4c99fb24c4b496d236bd635fcba2783e3e9"
+    },
+    {
+      "path": "docs/adr/ADR-0013-security-incidents.md",
+      "size": 729,
+      "sha256": "5f059718b4fd853539a902c38753fd99a4975c8355fffb2c72a7ec68ef9beadd"
+    },
+    {
+      "path": "docs/adr/ADR-0014-optional-mcp.md",
+      "size": 597,
+      "sha256": "ef0c60cf807312673670cdca960ceeb96366a2fba4b97f04b7f174465a734ef1"
+    },
+    {
+      "path": "docs/adr/ADR-0015-notification-report-webhooks.md",
+      "size": 685,
+      "sha256": "65f3796af0695baf6d9103406756eb37873f9adcc5bcfd98036f3309846afd07"
+    },
+    {
+      "path": "docs/adr/ADR-0016-security-methodology.md",
+      "size": 535,
+      "sha256": "1f296d3968dc875798582c2187028a68a9e92c19ee600ba1684f9c2fd51a750f"
+    },
+    {
+      "path": "docs/adr/ADR-0017-versioning.md",
+      "size": 583,
+      "sha256": "cef26d61101f682eac06abadf15c69a145b6704cee553aa82d543e5c2bf711e2"
+    },
+    {
+      "path": "docs/adr/ADR-0018-hybrid-cicd.md",
+      "size": 455,
+      "sha256": "9e461e4019ec1abad5b106b709883cb792e7caaf6038080a0448e4698eb97307"
+    },
+    {
+      "path": "docs/adr/ADR-0019-signing-macos.md",
+      "size": 873,
+      "sha256": "144e452f562db2599ee65bbbb35a30c4623719a1465b4c51929cbdc7b66fdeff"
+    },
+    {
+      "path": "docs/adr/ADR-0020-design-and-ux.md",
+      "size": 429,
+      "sha256": "3fa31cc9df4e43ff87aecf17c8023f5afce939852f894cf27bf6c40eeff8cc18"
+    },
+    {
+      "path": "docs/adr/ADR-0021-migration-offboarding.md",
+      "size": 587,
+      "sha256": "3a22a60b98656568e13a4fa0e68a5d6974df58593f8c2734fa162b6367304f63"
+    },
+    {
+      "path": "docs/adr/ADR_INDEX.md",
+      "size": 1555,
+      "sha256": "7152a2d1e24157e2677578846e3de24b8d92fa8d6a70013967725fa36c849ee8"
+    },
+    {
+      "path": "docs/adr/ADR_TEMPLATE.md",
+      "size": 269,
+      "sha256": "567cc0525484459ad9631e5b750d6c148fb0179d7edea0004bfb209f2fd387d7"
+    },
+    {
+      "path": "docs/adr/CHANGELOG_DECISIONS.md",
+      "size": 2497,
+      "sha256": "f2c4a9fce0db2d70feb05a3fe847e15fc5d2ffca65509b43d4cb6f4761690f59"
+    },
+    {
+      "path": "docs/adr/OPEN_DECISIONS.md",
+      "size": 2392,
+      "sha256": "23f0c07630d93f6387fc1af479ebeb8d99f0c13c1e2c8c8d3303e3fc03387bf2"
+    },
+    {
+      "path": "docs/adr/WORKSPACE_STATUS.md",
+      "size": 1515,
+      "sha256": "65d18ccd5b5d8ff098ddeafb9773cfa9f4aec73dfc85cb1c860ea3af2d54c7e9"
+    },
+    {
+      "path": "docs/architecture/AGENT_ARCHITECTURE.md",
+      "size": 3766,
+      "sha256": "aebe076076cef63f25d7123133ef31d6da215824dc7c82490ff5caafeafb58c9"
+    },
+    {
+      "path": "docs/architecture/API_CONTRACTS.md",
+      "size": 2948,
+      "sha256": "a1552a1e568914d90cefc7438a2f4529da24c708f0dd68d0c80b8b28a83dfc2b"
+    },
+    {
+      "path": "docs/architecture/COMMUNICATION_PROTOCOLS.md",
+      "size": 2430,
+      "sha256": "206ff5f9d2df40514e2fca8c7821b210f03fc6de618ddc79e21a7e9fafb2ad1c"
+    },
+    {
+      "path": "docs/architecture/DATA_AND_STORAGE.md",
+      "size": 2992,
+      "sha256": "16de86b636143e9d9a948ad41f24987800866051e7a740e9a42c48784b090962"
+    },
+    {
+      "path": "docs/architecture/DEPLOYMENT.md",
+      "size": 2123,
+      "sha256": "8fa8c48d758abdcf868b71da2c4be9528b032f5bc185c6be8f6e14fe92271a38"
+    },
+    {
+      "path": "docs/architecture/MODULES.md",
+      "size": 3381,
+      "sha256": "781993e99522496575fd56d4a6121ea7017046c1ae44712c0c080495deb5bc88"
+    },
+    {
+      "path": "docs/architecture/PLUGIN_ARCHITECTURE.md",
+      "size": 2113,
+      "sha256": "d738a9d220c6cf5c0a43ecc13ee324979e570bae3f8724bb5d1a96fca34068fc"
+    },
+    {
+      "path": "docs/architecture/REMOTE_CONTROL.md",
+      "size": 2755,
+      "sha256": "5827fd656ee062dd5b72a0962a136b9f8bb23698a119897e2790df4a59c7430d"
+    },
+    {
+      "path": "docs/architecture/SYSTEM_ARCHITECTURE.md",
+      "size": 4513,
+      "sha256": "0b7b4e665bc85ef48e52e78c264e605f2ddb8dd534b739e295509cadf052c308"
+    },
+    {
+      "path": "docs/architecture/WORKFLOW_AND_POLICY_ENGINE.md",
+      "size": 3350,
+      "sha256": "c6bc7eb7c722c622dbcfa0c79feecc08430fe6d79a42e4f20f702f42eafdc8ec"
+    },
+    {
+      "path": "docs/design/DESIGN_GUIDE.md",
+      "size": 17556,
+      "sha256": "b26bbb19aa365a273902c2990ba7da131bb188186ce8e8208537b69b7a37b776"
+    },
+    {
+      "path": "docs/design/README.md",
+      "size": 495,
+      "sha256": "9ed24dfb638a6a77cc7ea6e3c9ecb22d7c7be74ae93e97f462349b329351f523"
+    },
+    {
+      "path": "docs/design/assets/daemonica-brand-reference.png",
+      "size": 1688118,
+      "sha256": "82f6597df9344bef0ebd92e529e6bcd084c5a53b0c641d271521d9c5554b7f91"
+    },
+    {
+      "path": "docs/design/assets/design-direction-reference.png",
+      "size": 1973843,
+      "sha256": "b3ae62b015ed6239ad356033a268aabfeacecce284ba21f9f15d4512559f41c9"
+    },
+    {
+      "path": "docs/integrations/INTEGRATION_FRAMEWORK.md",
+      "size": 2116,
+      "sha256": "f99d88e267de27ba6c040dcbab44786a2c521a7bf94139fe7ef8c8dfa82ce41e"
+    },
+    {
+      "path": "docs/operations/DATA_LIFECYCLE.md",
+      "size": 2171,
+      "sha256": "dbbc47e4edd7b32b27db888a3ad9610334c1e7161330b7d4da625661c5ea163c"
+    },
+    {
+      "path": "docs/operations/MIGRATION_AND_OFFBOARDING.md",
+      "size": 1624,
+      "sha256": "996ff496c54c5f239abec7a8b1f2b5bc793a88a0c8a94033d07ef1dcb4b0952e"
+    },
+    {
+      "path": "docs/operations/OPERATIONS_AND_RECOVERY.md",
+      "size": 1844,
+      "sha256": "d610179a74f32ad92a413811016a57e34a4c329de12ec7862a94c28ee855dca9"
+    },
+    {
+      "path": "docs/product/FEATURE_MATRIX.md",
+      "size": 5493,
+      "sha256": "9e80b95c0f52537856905f30a28caec9b27554d944660e43ab0ef4f42a5a984e"
+    },
+    {
+      "path": "docs/product/PRODUCT_REQUIREMENTS.md",
+      "size": 7003,
+      "sha256": "253a17523f1f5b9b2e27eab220f3da3a8e9f0f917b2559e944c2ef07be4405ad"
+    },
+    {
+      "path": "docs/product/ROADMAP.md",
+      "size": 5411,
+      "sha256": "ecdf3c78652c7fab55443d93df260b78a13abcd78fc2520b2935c3093b67f0e0"
+    },
+    {
+      "path": "docs/product/UX_PRINCIPLES.md",
+      "size": 1352,
+      "sha256": "0bc8a5fd38496ced899471d8b384f33135249e4f454a5dfa45390b6ee23e97d1"
+    },
+    {
+      "path": "docs/quality/QUALITY_STRATEGY.md",
+      "size": 3394,
+      "sha256": "8164dcf1b8d210ede482c5c7d96d2a327ffac61f222f361238d920106e0a03f5"
+    },
+    {
+      "path": "docs/release/CODE_SIGNING_POLICY.md",
+      "size": 1787,
+      "sha256": "ca8cf7f32bb3d0c35f98f4295b169a7c5553557c3517c2f6bea1afb081bb9080"
+    },
+    {
+      "path": "docs/release/REFERENCE_LINKS.md",
+      "size": 1207,
+      "sha256": "2b97e204a251d269884c562fb84c74c5417916a946e58b82ce92d3bbc9a434be"
+    },
+    {
+      "path": "docs/release/RELEASE_CHECKLIST.md",
+      "size": 1219,
+      "sha256": "a01759de552af954cb69a667d5f01e38c3f4a38ebfd10e994dd0179a3f10e5b6"
+    },
+    {
+      "path": "docs/release/VERSIONING_AND_COMPATIBILITY.md",
+      "size": 1528,
+      "sha256": "68544090e643cd977188ea6d9098fa13105c1a9cf0a36dca710200d49c3947ca"
+    },
+    {
+      "path": "docs/release/ZERO_COST_POLICY.md",
+      "size": 4144,
+      "sha256": "284246d40b4d3bf40fa47ee8674e392e80e0e5bdccc474ce42bb627329e54ca4"
+    },
+    {
+      "path": "docs/security/ASVS_MAPPING.md",
+      "size": 2394,
+      "sha256": "8462ef198a4fac809d3844c2e551e63a22d23478ccd65b6385d2fef297b5eded"
+    },
+    {
+      "path": "docs/security/RISK_REGISTER.md",
+      "size": 2973,
+      "sha256": "8c394abaee549fd14445e956167ca48755ae7e202dd695c6dfa03139b3996897"
+    },
+    {
+      "path": "docs/security/SECURITY_BASELINE.md",
+      "size": 5397,
+      "sha256": "0f6a12dad0c1c94feb984b85c2ea89e0b024cd73ded28406ac33cdde9565f64c"
+    },
+    {
+      "path": "docs/security/SECURITY_GATES.md",
+      "size": 2935,
+      "sha256": "78a4b1b988049bfc86cffddb8ae643e67997ff36e1e7da7d14aa0908b973b68a"
+    },
+    {
+      "path": "docs/security/THREAT_MODEL.md",
+      "size": 5008,
+      "sha256": "0613f2ad3626a4dfc485fe648e36a09986bc8f2044427a0c2d63ac9c981721b8"
+    }
+  ]
 }
