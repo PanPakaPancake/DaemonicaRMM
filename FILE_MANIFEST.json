@@ -180,13 +180,18 @@
     },
     {
       "path": "docs/adr/CHANGELOG_DECISIONS.md",
-      "size": 2890,
-      "sha256": "25f2f35d1f28cc6bf21e5d0d0ba5c50f2654852ab9921bea1ac76efdc9547062"
+      "size": 4048,
+      "sha256": "ad71ac1d8d15551be93c3b4439154b02d7bd684b74754317001df1d59536639c"
     },
     {
       "path": "docs/adr/OPEN_DECISIONS.md",
-      "size": 3038,
-      "sha256": "6f8fb05340d1c238986b5714d1b194e7d737814a050f09946f1eb34ac529bdf3"
+      "size": 3456,
+      "sha256": "d0dc16145554507513ede62c0e0a20b9f8f61cd51b768f20d0d734bd15245753"
+    },
+    {
+      "path": "docs/adr/PHASE0_DECISIONS.md",
+      "size": 18643,
+      "sha256": "5d8a5a10eacb5497b4f31d3ef3ca5111945b02635b8b9466de01083dc7882254"
     },
     {
       "path": "docs/adr/WORKSPACE_STATUS.md",
@@ -340,8 +345,8 @@
     },
     {
       "path": "docs/security/RISK_REGISTER.md",
-      "size": 6854,
-      "sha256": "18b9c2921ca5d457651104a34955241d55dc8191c1435609298b83b8cfb3dcb0"
+      "size": 7632,
+      "sha256": "baefae4fc193a7efc448a10818e454c6bc492dda51b38841d650b57949bd2651"
     },
     {
       "path": "docs/security/SECURITY_BASELINE.md",
