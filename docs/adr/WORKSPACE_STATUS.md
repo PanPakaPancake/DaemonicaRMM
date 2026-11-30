@@ -16,9 +16,9 @@
 
 **Implementierung:** Noch nicht begonnen.
 
-**Tests:** Keine Produkt- oder Integrationstests durchgeführt.
+**Tests:** Keine Produkttests. PoC-Integrationstests für PoC A vorhanden (nicht in CI).
 
-**Technische Machbarkeit:** Noch nicht durch Prototypen nachgewiesen. Phase-0-Arbeitsplan ist in Abstimmung.
+**Technische Machbarkeit:** Phase 0 läuft. PoC A (Tenant-Kontext/RLS) abgeschlossen, Ergebnis in `poc/a-tenant-context/README.md`, Vorschlag ADR-0022 (Proposed, Freigabe offen). Weitere PoCs: noch nicht begonnen.
 
 **Offene Architekturentscheidungen:** Siehe OPEN_DECISIONS.md.
 

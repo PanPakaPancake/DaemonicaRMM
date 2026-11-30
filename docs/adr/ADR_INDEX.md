@@ -25,3 +25,4 @@ ADRs dokumentieren Entscheidungen, Kontext, Konsequenzen und spätere Änderunge
 | ADR-0019 | Code Signing / macOS Zurückstellung | Accepted strategy; SignPath eligibility open |
 | ADR-0020 | UX/Branding | Accepted |
 | ADR-0021 | Migration und Offboarding | Accepted |
+| ADR-0022 | Signierter, verbindungsgebundener Tenant-Kontext (zu ADR-0006, O-001) | Proposed |
