@@ -1,0 +1,80 @@
+# PoC H: Prozess-Sandbox für native Plugins (Windows: LPAC + Job Object, Linux:
+# Namespaces + Landlock + seccomp). Läuft nur bei Änderungen an poc/h-native-sandbox
+# oder manuell. GitHub-gehostete Runner sind für öffentliche Repositories kostenlos.
+# Keine Secrets, nur Leserechte.
+name: poc-h-native-sandbox
+
+on:
+  pull_request:
+    paths:
+      - 'poc/h-native-sandbox/**'
+      - '.github/workflows/poc-h-native-sandbox.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  windows:
+    runs-on: windows-latest
+    timeout-minutes: 30
+    defaults:
+      run:
+        shell: pwsh
+        working-directory: poc/h-native-sandbox
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
+        with:
+          persist-credentials: false
+
+      - name: Rust-Toolchain
+        run: |
+          rustup update stable --no-self-update
+          rustup default stable
+          rustup component add clippy rustfmt
+          rustc --version
+          systeminfo | Select-String 'OS Name','OS Version'
+          whoami /groups | Select-String 'Mandatory Label'
+
+      - name: Formatierung
+        run: cargo fmt --check
+
+      - name: Clippy
+        run: cargo clippy --all-targets -- -D warnings
+
+      - name: Tests (AppContainer/LPAC, Job Object, Mitigations)
+        run: cargo test -- --nocapture --test-threads=1
+
+  linux:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    defaults:
+      run:
+        working-directory: poc/h-native-sandbox
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
+        with:
+          persist-credentials: false
+
+      - name: Rust-Toolchain
+        run: |
+          rustup update stable --no-self-update
+          rustup default stable
+          rustup component add clippy rustfmt
+          rustc --version
+          uname -a
+          cat /sys/kernel/security/lsm || true
+
+      - name: Formatierung
+        run: cargo fmt --check
+
+      - name: Clippy
+        run: cargo clippy --all-targets -- -D warnings
+
+      # Der Agent-Dienst läuft als root; die Tests brauchen das ebenfalls
+      # (Namespaces, Benutzerwechsel). Gebaut wird als normaler Benutzer.
+      - name: Tests als root (Namespaces, Landlock, seccomp, rlimits)
+        run: |
+          cargo test --no-run
+          sudo -E env "PATH=$PATH" "CARGO_HOME=$HOME/.cargo" "RUSTUP_HOME=$HOME/.rustup" \
+            cargo test -- --nocapture --test-threads=1

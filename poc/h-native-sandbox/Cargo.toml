@@ -1,0 +1,40 @@
+[package]
+name = "daemonica-poc-native-sandbox"
+version = "0.1.0"
+edition = "2024"
+license = "AGPL-3.0-only"
+publish = false
+description = "PoC H: Prozess-Sandbox für native Plugins unter Windows und Linux (Prototyp, kein Produktcode)"
+
+# Programme nicht unter src/bin, weil "bin/" im Repository ignoriert wird.
+[[bin]]
+name = "sandbox-launcher"
+path = "src/launcher.rs"
+
+[[bin]]
+name = "test-plugin"
+path = "src/test_plugin.rs"
+
+[dependencies]
+
+[target."cfg(unix)".dependencies]
+libc = "0.2.191"
+
+[target.'cfg(target_os = "linux")'.dependencies]
+landlock = "0.4.8"
+seccompiler = "0.5.0"
+
+[target."cfg(windows)".dependencies]
+windows-sys = { version = "0.101.0", features = [
+    "Win32_Foundation",
+    "Win32_Security",
+    "Win32_Security_Authorization",
+    "Win32_Security_Isolation",
+    "Win32_Storage_FileSystem",
+    "Win32_System_IO",
+    "Win32_System_JobObjects",
+    "Win32_System_Memory",
+    "Win32_System_Pipes",
+    "Win32_System_Registry",
+    "Win32_System_Threading",
+] }
