@@ -1,0 +1,123 @@
+// PoC B – gemeinsamer Nachrichtenvertrag Agent <-> Server.
+// Beide Transporte (gRPC/HTTP2 und WebSocket-Fallback) übertragen exakt diese Nachrichten.
+// Der WebSocket-Adapter sendet je eine serialisierte AgentMessage/ServerMessage pro Binary-Frame.
+syntax = "proto3";
+
+package daemonica.agent.v1;
+
+option go_package = "github.com/PanPakaPancake/DaemonicaRMM/poc/b-agent-comm/server/gen/agentv1";
+
+// Version des logischen Protokolls, unabhängig vom Transport.
+// Der Server lehnt Agents mit inkompatibler Hauptversion kontrolliert ab.
+message ProtocolVersion {
+  uint32 major = 1;
+  uint32 minor = 2;
+}
+
+// ---------------------------------------------------------------- Agent -> Server
+
+message AgentMessage {
+  // Eindeutige ID dieser Nachricht (Deduplizierung, Korrelation).
+  string message_id = 1;
+  oneof body {
+    Hello hello = 10;
+    Heartbeat heartbeat = 11;
+    CommandResult command_result = 12;
+  }
+}
+
+// Erste Nachricht jeder Sitzung. Enthält KEINE vertrauenswürdige Identität:
+// Mandant und Gerät leitet der Server ausschließlich aus dem Client-Zertifikat ab.
+message Hello {
+  ProtocolVersion protocol = 1;
+  string agent_version = 2;
+  repeated string capabilities = 3;
+  // Nur informativ; wird vom Server ignoriert (Test auf Spoofing).
+  string claimed_device_id = 4;
+}
+
+message Heartbeat {
+  int64 sent_unix_ms = 1;
+}
+
+message CommandResult {
+  string command_id = 1;
+  bool success = 2;
+  bytes output = 3;
+  // true, wenn der Agent den Befehl schon früher ausgeführt hat und nur das
+  // gespeicherte Ergebnis erneut sendet.
+  bool replayed = 4;
+}
+
+// ---------------------------------------------------------------- Server -> Agent
+
+message ServerMessage {
+  string message_id = 1;
+  oneof body {
+    Welcome welcome = 10;
+    Command command = 11;
+    Ack ack = 12;
+    Error error = 13;
+  }
+}
+
+message Welcome {
+  string session_id = 1;
+  // Aus dem Zertifikat abgeleitete Identität, zur Kontrolle an den Agent gemeldet.
+  string tenant_id = 2;
+  string device_id = 3;
+  uint32 heartbeat_interval_ms = 4;
+  ProtocolVersion server_protocol = 5;
+}
+
+message Command {
+  string id = 1;
+  string kind = 2;
+  bytes payload = 3;
+  int64 expires_unix_ms = 4;
+}
+
+message Ack {
+  // ID des bestätigten Befehls.
+  string command_id = 1;
+}
+
+message Error {
+  enum Code {
+    CODE_UNSPECIFIED = 0;
+    CODE_INCOMPATIBLE_PROTOCOL = 1;
+    CODE_UNAUTHENTICATED = 2;
+    CODE_REVOKED = 3;
+    CODE_PROTOCOL_VIOLATION = 4;
+  }
+  Code code = 1;
+  string message = 2;
+}
+
+// ---------------------------------------------------------------- Enrollment
+
+message EnrollRequest {
+  // Einmal-Token, vom Portal für einen Mandanten erzeugt.
+  string token = 1;
+  // PKCS#10 Certificate Signing Request (DER). Der private Schlüssel verlässt den Agent nie.
+  bytes csr_der = 2;
+}
+
+message EnrollResponse {
+  bytes certificate_der = 1;
+  bytes ca_certificate_der = 2;
+  string tenant_id = 3;
+  string device_id = 4;
+}
+
+// ---------------------------------------------------------------- gRPC-Dienste
+
+service AgentGatewayService {
+  // Dauerhafte bidirektionale Sitzung. Erfordert gültiges Client-Zertifikat.
+  rpc Session(stream AgentMessage) returns (stream ServerMessage);
+}
+
+service EnrollmentService {
+  // Ohne Client-Zertifikat erreichbar; nur mit gültigem Einmal-Token.
+  rpc Enroll(EnrollRequest) returns (EnrollResponse);
+}

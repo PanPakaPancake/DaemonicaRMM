@@ -1,0 +1,25 @@
+[package]
+name = "daemonica-poc-agent"
+version = "0.0.0"
+edition = "2024"
+license = "AGPL-3.0-only"
+publish = false
+description = "PoC B: Testagent für gRPC/HTTP2 mit WebSocket-Fallback (kein Produktcode)"
+
+[dependencies]
+tokio = { version = "1", features = ["rt-multi-thread", "macros", "time", "net", "sync", "fs"] }
+tokio-stream = "0.1"
+futures-util = { version = "0.3", default-features = false, features = ["sink", "std"] }
+tonic = { version = "0.14", default-features = false, features = ["transport", "codegen", "tls-ring"] }
+tonic-prost = "0.14"
+prost = "0.14"
+tokio-tungstenite = { version = "0.30", default-features = false, features = ["connect", "handshake", "__rustls-tls"] }
+rustls = { version = "0.23", default-features = false, features = ["ring", "std", "tls12"] }
+rcgen = { version = "0.14", default-features = false, features = ["ring", "pem"] }
+pem = "3"
+rand = "0.9"
+serde_json = "1"
+
+[build-dependencies]
+tonic-prost-build = "0.14"
+protox = "0.9"

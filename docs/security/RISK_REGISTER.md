@@ -23,7 +23,10 @@
 | R-017 | Data retention/offboarding deletes required evidence | Hoch | legal hold, export preview, deletion preview and audit |
 | R-018 | Free tier/dependency becomes paid or restricted | Hoch | dependency audit and zero-cost check on each update |
 | R-019 | Browser/OS desktop permissions block remote input | Hoch | early platform POC and transparent capability state |
-| R-020 | Agent fallback protocol diverges from gRPC semantics | Mittel | shared protobuf messages and cross-transport contract tests |
+| R-020 | Agent fallback protocol diverges from gRPC semantics | Mittel | shared protobuf messages and cross-transport contract tests (PoC B: Contract-Suite über beide Transporte vorhanden) |
+| R-021 | TLS-terminierender Reverse Proxy verliert die mTLS-Geräteidentität bzw. ersetzt sie durch fälschbare Header | Hoch | Agent-Gateway terminiert TLS selbst, Proxy nur SNI/TCP-Passthrough; Deployment-Test (aufgenommen 2026-11-30 aus Phase-0-Plan, PoC B) |
+| R-022 | Nicht exportierbarer TPM-/CNG-Schlüssel ist mit der Rust-TLS-Bibliothek nicht direkt nutzbar | Hoch | eigener Signier-Adapter auf CNG; PoC D (aufgenommen 2026-11-30) |
+| R-023 | Patentbelastete Video-Codecs (z. B. H.264) verursachen Lizenzkosten oder rechtliche Risiken | Mittel | lizenzfreie Codecs (VP8/VP9/AV1) bevorzugen; Bewertung in PoC E (aufgenommen 2026-11-30) |
 
 ## Pflege
 
