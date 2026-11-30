@@ -110,7 +110,7 @@ Zusätzlich lief der plattformunabhängige Teil auf Linux: DER-Umrechnung, CSR u
    - Software-Anbieter erlaubt und im Portal sichtbar gekennzeichnet;
    - Entscheidung pro Mandant.
 
-   **Das ist eine Sicherheitsentscheidung für den Projektinhaber** (neu R-027).
+   **Entschieden von Timo am 2026-11-30** (R-027): Ohne TPM ist der Software-Anbieter erlaubt. Solche Geräte werden im Portal sichtbar als „ohne TPM“ markiert, und ein Mandant kann TPM verpflichtend machen. Umsetzung in Phase 1.
 4. **Die GUI muss den Dienst erkennen.** Die DACL verhindert fremde Instanzen bei normalen Benutzern. Ein Administrator oder ein Prozess mit SYSTEM-Rechten könnte sich trotzdem als Dienst ausgeben. Die GUI sollte vor jeder Anfrage prüfen, dass der Server-Prozess der Pipe der installierte Dienst ist (`GetNamedPipeServerProcessId` und Dienstabfrage). Das ist nicht umgesetzt (neu R-026).
 
 ## 7. Grenzen und offene Fragen

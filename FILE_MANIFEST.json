@@ -340,8 +340,8 @@
     },
     {
       "path": "docs/security/RISK_REGISTER.md",
-      "size": 5348,
-      "sha256": "2fbd7438ffbc6b93543cec6365efdee0582819d5bad9baba4385ebee6335ac34"
+      "size": 5404,
+      "sha256": "458b85f6b866158d2ab9e03da8be4a569eb42e107d14d5b4cacdc83aab421829"
     },
     {
       "path": "docs/security/SECURITY_BASELINE.md",
@@ -610,8 +610,8 @@
     },
     {
       "path": "poc/d-windows/README.md",
-      "size": 9394,
-      "sha256": "9945b6315bb091e387933f5440104a64e0027e50b7539410a53866e45fb46b36"
+      "size": 9547,
+      "sha256": "fa3565cd90b32ab51dd24eda9cf12a27401436d6603d9e2665d0f2677953836e"
     },
     {
       "path": "poc/d-windows/agent/Cargo.lock",

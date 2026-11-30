@@ -30,7 +30,7 @@
 | R-024 | PostgreSQL `LISTEN` ist nicht rechtegeschützt: Jede Rolle mit Datenbankzugang kann Benachrichtigungen mitlesen (im PoC Mandanten- und Geräte-IDs neuer Befehle) | Niedrig | Benachrichtigung ohne Inhalt bzw. mit nicht zuordenbarem Token; nur Projektrollen erhalten `CONNECT`; Entscheidung vor Phase 1 (aufgenommen 2026-11-30, PoC C Ende-zu-Ende) |
 | R-025 | Ablaufprüfung im Agent hängt von der Geräteuhr ab; falsche Uhr führt zu abgelehnten oder zu spät ausgeführten Befehlen | Mittel | Server liefert abgelaufene Befehle nie aus (primäre Kontrolle); Uhrzeitabweichung beim Hello messen und melden; PoC D/F (aufgenommen 2026-11-30) |
 | R-026 | Ein privilegierter Prozess gibt sich über die Named Pipe als Agent-Dienst aus; die GUI vertraut ihm | Mittel | DACL ohne FILE_CREATE_PIPE_INSTANCE für Benutzer (PoC D); GUI prüft Server-Prozess der Pipe (GetNamedPipeServerProcessId + Dienst); Phase 1 (aufgenommen 2026-11-30) |
-| R-027 | Geräte ohne TPM nutzen den Software-Schlüsselspeicher; Schlüssel ist bei Administrator- oder Offline-Zugriff angreifbarer | Mittel | Richtlinie offen (TPM Pflicht / Fallback mit Kennzeichnung / pro Mandant) – Entscheidung des Projektinhabers (aufgenommen 2026-11-30, PoC D) |
+| R-027 | Geräte ohne TPM nutzen den Software-Schlüsselspeicher; Schlüssel ist bei Administrator- oder Offline-Zugriff angreifbarer | Mittel | Richtlinie von Timo entschieden 2026-11-30: ohne TPM erlaubt, im Portal sichtbar als „ohne TPM“ markiert; Mandant kann TPM verpflichtend machen. Umsetzung Phase 1 (aufgenommen 2026-11-30, PoC D) |
 
 ## Pflege
 
