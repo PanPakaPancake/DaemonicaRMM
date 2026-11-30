@@ -55,3 +55,9 @@ Dieses Dokument fasst den aktuellen Stand aus der Konzeptionsdiskussion zusammen
 - SignPath Foundation als kostenloses Windows-Signing-Ziel; Eligibility offen und wegen Security Tool Restrictions zu klären.
 - macOS Signing/Notarization zurückgestellt, solange kein kostenloser Weg/Funding vorliegt.
 - keine kostenpflichtigen Fallbacks ohne neue Entscheidung.
+
+## Entscheidungen nach Phase 0 (2026-11-30, Timo)
+
+- ADR-0022 (signierter, verbindungsgebundener Tenant-Kontext) freigegeben, mit Auflagen für Phase 1.
+- R-027: Geräte ohne TPM erlaubt, im Portal sichtbar als „ohne TPM“ markiert; Mandant kann TPM verpflichtend machen.
+- R-028: Fernsteuerung von UAC-Abfragen und Anmeldebildschirm nicht in 1.0; später nur als Option nach eigenem ADR.

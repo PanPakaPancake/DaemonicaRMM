@@ -1,6 +1,6 @@
 # ADR-0022: Signierter, verbindungsgebundener Tenant-Kontext für PostgreSQL RLS
 
-- Status: Proposed
+- Status: Accepted (freigegeben von Timo am 2026-11-30, mit Auflagen siehe unten)
 - Datum: 2026-11-30
 - Entscheider: Projektverantwortlicher
 - Bezug: ADR-0006, O-001, R-001, PoC A (`poc/a-tenant-context/`)
@@ -9,7 +9,7 @@
 
 ADR-0006 legt Shared Schema mit `tenant_id` und RLS fest und verlangt vor der Implementierung einen manipulationsresistenten Tenant-Kontext. Eine frei setzbare PostgreSQL-Sessionvariable darf nicht der alleinige Sicherheitsanker sein. PoC A hat nachgewiesen, dass genau diese naive Variante durch eine SQL-Injection (`set_config`) ausgehebelt wird.
 
-## Entscheidung (Vorschlag)
+## Entscheidung
 
 1. Das Backend leitet die erlaubte Mandantenliste ausschließlich aus der authentifizierten Identität ab.
 2. Pro Transaktion setzt es transaktionslokal `daemonica.ctx = v1.<key_id>.<payload>.<hmac>`. Payload: Mandantenliste, PID der DB-Verbindung, Ablaufzeit (Standard 60 s). Signatur: HMAC-SHA256.
@@ -40,10 +40,11 @@ ADR-0006 legt Shared Schema mit `tenant_id` und RLS fest und verlangt vor der Im
 
 - Schützt gegen SQL-Injection in der Laufzeitrolle, nicht gegen Codeausführung im Backend oder einen kompromittierten DB-Superuser.
 - Nur PostgreSQL-Bordmittel (pgcrypto) und Go-Standardbibliothek; keine Kosten, keine neuen Laufzeitabhängigkeiten.
-- Offene Punkte vor `Accepted`: Schlüsselrotation testen; Konzept für Systemjobs ohne Mandantenbezug; Verhalten mit partitionierten Tabellen; zeitkonstanter Signaturvergleich im Security Review bewerten; sqlc-Integration.
+- **Auflagen der Freigabe (Phase 1, vor der ersten mandantengebundenen Fachtabelle, jeweils mit Tests):** Schlüsselrotation; Konzept für Systemjobs ohne Mandantenbezug (Ansatz aus PoC C: eng begrenzte `SECURITY DEFINER`-Funktionen statt `BYPASSRLS`); Verhalten mit partitionierten Tabellen; zeitkonstanter Signaturvergleich im Security Review; sqlc-Integration.
 
 ## Tests / Evidence / Review-Datum
 
 - Evidence: `poc/a-tenant-context/README.md`, Testlauf 2026-11-30, 13 Tests PASS, Mutationstest bestanden.
 - `NOT RUN`: PostgreSQL 17 via Docker Compose, govulncheck, staticcheck, Secret-Scan.
-- Review-Datum: bei Freigabe durch den Projektverantwortlichen festzulegen.
+- Freigabe: Timo, 2026-11-30 (Entscheidung E-01 im Entscheidungsüberblick nach Phase 0).
+- Review-Datum: nach Erledigung der Auflagen, spätestens vor dem ersten Release.

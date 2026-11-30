@@ -35,8 +35,8 @@
     },
     {
       "path": "PROJECT_STATUS.md",
-      "size": 2857,
-      "sha256": "d0281f7978d7e5b36849c98b51bca74abc386618a9c94b1beaac07bd520e8556"
+      "size": 2881,
+      "sha256": "44c1f045dd95a414b92d57089cae4ce9af7effa3ca6487884a2824437b1fe414"
     },
     {
       "path": "README.md",
@@ -165,13 +165,13 @@
     },
     {
       "path": "docs/adr/ADR-0022-signed-tenant-context.md",
-      "size": 3800,
-      "sha256": "964bc2ceb654438d6b12d960974d3afa3a947e96cd875610c921369ab74b2e56"
+      "size": 4087,
+      "sha256": "58bcc2db403a255eb822bd85d335afe62699409b4ab45f7f1bf6fc88e70aba35"
     },
     {
       "path": "docs/adr/ADR_INDEX.md",
-      "size": 1651,
-      "sha256": "876f76ba55c0766eb1feee403fabd264353f4be5698bc4961d736ec96cbc28de"
+      "size": 1691,
+      "sha256": "65adb9b7e265be177ae1b4da054f1a8a74d31e3f45c5b0f49f55f89099ca483d"
     },
     {
       "path": "docs/adr/ADR_TEMPLATE.md",
@@ -180,18 +180,18 @@
     },
     {
       "path": "docs/adr/CHANGELOG_DECISIONS.md",
-      "size": 2497,
-      "sha256": "f2c4a9fce0db2d70feb05a3fe847e15fc5d2ffca65509b43d4cb6f4761690f59"
+      "size": 2890,
+      "sha256": "25f2f35d1f28cc6bf21e5d0d0ba5c50f2654852ab9921bea1ac76efdc9547062"
     },
     {
       "path": "docs/adr/OPEN_DECISIONS.md",
-      "size": 2968,
-      "sha256": "a87c9aa3c2bb57f374cc5827993bcd4b426fdaac978fa7ac227a759f91c87034"
+      "size": 3038,
+      "sha256": "6f8fb05340d1c238986b5714d1b194e7d737814a050f09946f1eb34ac529bdf3"
     },
     {
       "path": "docs/adr/WORKSPACE_STATUS.md",
-      "size": 2815,
-      "sha256": "67ed914a6a001e72d936198fc3fd8906b84c354314f798fcb2b6bb0c351f19cd"
+      "size": 2824,
+      "sha256": "9aa9227bec0b15b122e3cdedcd4e6d731db5194373424636cddc11b01449fa21"
     },
     {
       "path": "docs/architecture/AGENT_ARCHITECTURE.md",
