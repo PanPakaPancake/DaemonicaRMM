@@ -70,4 +70,6 @@ Die konkrete VPS-Größe, Domain und DNS-Namen sind noch nicht in dieser Dokumen
 
 Dieses Repository ist eine **Spezifikationsbasis**, keine Behauptung, dass Funktionen bereits implementiert, sicherheitstechnisch verifiziert oder für 10.000 Geräte leistungsgetestet sind. Das Ziel von 10.000 verwalteten Endgeräten pro Installation ist ein Architektur- und Lasttestziel, keine Kapazitätsgarantie für die vorhandene VPS.
 
-Vor Veröffentlichung muss die vollständige AGPL-3.0-only-Lizenzdatei aus der offiziellen Quelle ergänzt werden. Hinweise dazu stehen in [`LICENSE-INSTRUCTIONS.md`](LICENSE-INSTRUCTIONS.md).
+## Lizenz
+
+DaemonicaRMM steht unter der GNU Affero General Public License v3.0 (`AGPL-3.0-only`). Der vollständige offizielle Lizenztext liegt in [`LICENSE`](LICENSE). Begründung und Konsequenzen: [`docs/adr/ADR-0002-agpl-3-only.md`](docs/adr/ADR-0002-agpl-3-only.md).
