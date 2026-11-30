@@ -40,8 +40,8 @@
     },
     {
       "path": "PROJECT_STATUS.md",
-      "size": 3021,
-      "sha256": "943701b3e717386a2c366cecd2ccbdb4cc3b4c079f884cc26857ccb9ce0ad2dd"
+      "size": 3317,
+      "sha256": "4528831e2ec4a01b33f62a65080e29732963480ee537d2ec2bc71a1903db99f5"
     },
     {
       "path": "README.md",
@@ -205,8 +205,8 @@
     },
     {
       "path": "docs/adr/WORKSPACE_STATUS.md",
-      "size": 2929,
-      "sha256": "a3989a996415b0b4e6795ba541e441fd755e46d5977215de4848cf8a1bb89c19"
+      "size": 3134,
+      "sha256": "6703d49f3441812b48c8ad9afb91b02bd95197b8c13cee161f47db575b849ded"
     },
     {
       "path": "docs/architecture/AGENT_ARCHITECTURE.md",
@@ -355,8 +355,8 @@
     },
     {
       "path": "docs/security/RISK_REGISTER.md",
-      "size": 7924,
-      "sha256": "86dcb4ff9ad06a2937442a0d250c039e91cd0eea0027190f30a41c23e9f8929f"
+      "size": 8138,
+      "sha256": "c6da5ff9570eae95f6ddbd1cf0aa924005a8a87f6737231dc15cfb33c447a359"
     },
     {
       "path": "docs/security/SECURITY_BASELINE.md",
@@ -832,6 +832,61 @@
       "path": "poc/h-native-sandbox/tests/sandbox.rs",
       "size": 17155,
       "sha256": "66f2e573bac1c4bed50aefaa30adcc0aeb363752e90d75c9805a1c7fda62d128"
+    },
+    {
+      "path": "poc/i-turn-latency/README.md",
+      "size": 14077,
+      "sha256": "83d318c9a4d4e8d7066c07b7cd719701fb327b3ea48a09c6b90da0357cbe91e6"
+    },
+    {
+      "path": "poc/i-turn-latency/cmd/relay/main.go",
+      "size": 1777,
+      "sha256": "fb74ee9a47651a35149879991bf6ae9692ff0c1714f0c42d6048e42885668550"
+    },
+    {
+      "path": "poc/i-turn-latency/go.mod",
+      "size": 1406,
+      "sha256": "955dc2ee035873656203e10eae93b6998d6e337d06e9425b6cefb9b4db5d0bf1"
+    },
+    {
+      "path": "poc/i-turn-latency/go.sum",
+      "size": 5656,
+      "sha256": "9aafee42473324e031a78d5a704ec75036b603d19876b9ac98338928de9a6219"
+    },
+    {
+      "path": "poc/i-turn-latency/helpers_test.go",
+      "size": 187,
+      "sha256": "fdf9ec1da9c5daca40606aa1fe310ded015623f6b630a9c2a371a9b359408374"
+    },
+    {
+      "path": "poc/i-turn-latency/impair.go",
+      "size": 3212,
+      "sha256": "8f6bd07e80f55a8ce2b6e35bdb96a6ad8e56a8ed7c1762395f8c738954db680e"
+    },
+    {
+      "path": "poc/i-turn-latency/latency_test.go",
+      "size": 7631,
+      "sha256": "b36891f5af3487334db223ab3168f6fe37e6b8ed320edd5db742c4a5a9aa4469"
+    },
+    {
+      "path": "poc/i-turn-latency/relay.go",
+      "size": 4212,
+      "sha256": "374f7d8ae16c35b89f297780ee395da258587bf06af859240a88e4ceec5b441b"
+    },
+    {
+      "path": "poc/i-turn-latency/run.sh",
+      "size": 3372,
+      "sha256": "ce319884df065a6192351ea510573903495a77cc3e92267773c039b1a8dd74cb"
+    },
+    {
+      "path": "poc/i-turn-latency/session.go",
+      "size": 12243,
+      "sha256": "830410faefae9da9581c507f89320ed9b009f1e0727ea13285620cc76440b337"
+    },
+    {
+      "path": "poc/i-turn-latency/sni.go",
+      "size": 2562,
+      "sha256": "745e5a4ee8d2cb9760ab39044cfa085fc5252145c46f903a7f9a9d993300bbbc"
     }
   ]
 }
