@@ -4,7 +4,7 @@ Diese Punkte sind bewusst nicht als abschließend gelöst dargestellt. Sie müss
 
 | ID | Thema | Klärung erforderlich |
 |---|---|---|
-| O-001 | PostgreSQL Tenant Context | Manipulationsresistentes Verfahren, Pool-Sicherheit und RLS-Policies prototypisieren |
+| O-001 | PostgreSQL Tenant Context | Manipulationsresistentes Verfahren, Pool-Sicherheit und RLS-Policies prototypisieren. Stand 2026-11-30: PoC A durchgeführt, Vorschlag in ADR-0022 (Proposed), Freigabe offen |
 | O-002 | SignPath Foundation | Schriftliche Eligibility-Klärung wegen Vulnerability-/Network-Management-Funktionen |
 | O-003 | Windows Release Signing | Fallback/Releasepolitik falls kostenlose Signierung nicht genehmigt wird |
 | O-004 | WebRTC/Remote Control | WebRTC Library, Capture APIs, Codecs, Browsermatrix, UAC, TURN und Lasttests |

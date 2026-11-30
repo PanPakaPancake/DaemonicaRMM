@@ -1,0 +1,13 @@
+# Wegwerf-PostgreSQL nur für PoC A. Nicht für Produktivbetrieb.
+# Start:   docker compose up -d
+# Ende:    docker compose down -v   (löscht alle Testdaten)
+# Das Passwort wird beim Start aus der Umgebungsvariable POC_PG_PASSWORD gelesen.
+services:
+  postgres:
+    image: postgres:17.6-alpine
+    environment:
+      POSTGRES_PASSWORD: ${POC_PG_PASSWORD:?Bitte POC_PG_PASSWORD setzen}
+    ports:
+      - "127.0.0.1:55432:5432"   # nur lokal erreichbar
+    tmpfs:
+      - /var/lib/postgresql/data  # keine dauerhaften Daten

@@ -30,8 +30,8 @@
     },
     {
       "path": "PROJECT_STATUS.md",
-      "size": 1732,
-      "sha256": "7edc5a6e06c3707f9d52a32655ed335792a02bbfe70067b53846fd47cf437f67"
+      "size": 1706,
+      "sha256": "f5ef75a4de194975a23201558b477b560ce5e77d6e0de2006a6a3226866660fa"
     },
     {
       "path": "README.md",
@@ -159,9 +159,14 @@
       "sha256": "3a22a60b98656568e13a4fa0e68a5d6974df58593f8c2734fa162b6367304f63"
     },
     {
+      "path": "docs/adr/ADR-0022-signed-tenant-context.md",
+      "size": 3800,
+      "sha256": "964bc2ceb654438d6b12d960974d3afa3a947e96cd875610c921369ab74b2e56"
+    },
+    {
       "path": "docs/adr/ADR_INDEX.md",
-      "size": 1555,
-      "sha256": "7152a2d1e24157e2677578846e3de24b8d92fa8d6a70013967725fa36c849ee8"
+      "size": 1651,
+      "sha256": "876f76ba55c0766eb1feee403fabd264353f4be5698bc4961d736ec96cbc28de"
     },
     {
       "path": "docs/adr/ADR_TEMPLATE.md",
@@ -175,13 +180,13 @@
     },
     {
       "path": "docs/adr/OPEN_DECISIONS.md",
-      "size": 2392,
-      "sha256": "23f0c07630d93f6387fc1af479ebeb8d99f0c13c1e2c8c8d3303e3fc03387bf2"
+      "size": 2481,
+      "sha256": "34876be64cf0c32ae2a1582667548eef7fdf0f5f2a28ad69d6650302341f0e30"
     },
     {
       "path": "docs/adr/WORKSPACE_STATUS.md",
-      "size": 1515,
-      "sha256": "65d18ccd5b5d8ff098ddeafb9773cfa9f4aec73dfc85cb1c860ea3af2d54c7e9"
+      "size": 1645,
+      "sha256": "6620a064f2062a45f3fe88bea04ad96a431f3f892e21a0336b2d0cc0af7e32ea"
     },
     {
       "path": "docs/architecture/AGENT_ARCHITECTURE.md",
@@ -347,6 +352,66 @@
       "path": "docs/security/THREAT_MODEL.md",
       "size": 5008,
       "sha256": "0613f2ad3626a4dfc485fe648e36a09986bc8f2044427a0c2d63ac9c981721b8"
+    },
+    {
+      "path": "poc/a-tenant-context/README.md",
+      "size": 8895,
+      "sha256": "4f90d9c131d64f90a5e447b2637f7f42ee1a374e27dcbb56f59f6e49305d4693"
+    },
+    {
+      "path": "poc/a-tenant-context/bootstrap/00_roles.sql",
+      "size": 1714,
+      "sha256": "afd29b118230286d66176ef0687adc7205cb36dd405bd1350eac5048bba70bf0"
+    },
+    {
+      "path": "poc/a-tenant-context/docker-compose.yml",
+      "size": 524,
+      "sha256": "7406b8ba38ca2bc0386314bdd46aba61e055b301447c92dbeb7d577387d6e0c7"
+    },
+    {
+      "path": "poc/a-tenant-context/go.mod",
+      "size": 520,
+      "sha256": "0fc7c2fc6274e9badd094347dcdbbb99335c96bada7750050bf803e610c6b4ba"
+    },
+    {
+      "path": "poc/a-tenant-context/go.sum",
+      "size": 4276,
+      "sha256": "38100251bd7bf33b346f3101f349c0847d6f8dd6d047795980266177827f991b"
+    },
+    {
+      "path": "poc/a-tenant-context/harness_test.go",
+      "size": 4575,
+      "sha256": "3cdfb5dfd942428523edd709348ce6547d61c719dd5264707c8f4c6efd028f83"
+    },
+    {
+      "path": "poc/a-tenant-context/isolation_test.go",
+      "size": 14089,
+      "sha256": "d820d6c0f232ae29b51ff2c732fb0bd9bdfd7e5391d1e7ac2f817e65556c8d66"
+    },
+    {
+      "path": "poc/a-tenant-context/migrations/00001_schemas.sql",
+      "size": 474,
+      "sha256": "3f13f2e86c8cdc92ba35ca46f40a7e57ddd87dbe4c7d6f8815fd5b9263751afa"
+    },
+    {
+      "path": "poc/a-tenant-context/migrations/00002_v1_naive.sql",
+      "size": 2137,
+      "sha256": "aa0707dc1c1620ef3f12c89cd7cb358e8cba6d005f2893d59ca3334995e12e20"
+    },
+    {
+      "path": "poc/a-tenant-context/migrations/00003_v2_signed_context.sql",
+      "size": 5479,
+      "sha256": "f263a484c126c53572382afb0bc6e1cb12a9f0a5161e34af12fa57f268144b60"
+    },
+    {
+      "path": "poc/a-tenant-context/perf_test.go",
+      "size": 3286,
+      "sha256": "7ae45f08ebb809794ffaebd7389095736af64adae4ab8780a334f3471119000e"
+    },
+    {
+      "path": "poc/a-tenant-context/tenantctx/tenantctx.go",
+      "size": 2809,
+      "sha256": "98e99c395ba7befb5ad2f5d9ced7722191c3bf291c369b92d3cc6c896a248b54"
     }
   ]
 }
