@@ -64,7 +64,8 @@ pub fn create_server(first: bool) -> io::Result<NamedPipeServer> {
 }
 
 /// Liest die DACL eines Kernel-Objekts (z. B. der Pipe) als SDDL.
-pub fn dacl_sddl(handle: HANDLE) -> io::Result<String> {
+pub fn dacl_sddl(obj: &impl std::os::windows::io::AsRawHandle) -> io::Result<String> {
+    let handle = obj.as_raw_handle() as HANDLE;
     let mut sd: PSECURITY_DESCRIPTOR = null_mut();
     let r = unsafe {
         GetSecurityInfo(

@@ -249,7 +249,6 @@ mod win {
     // ------------------------------------------------------------ Client (Stellvertreter der GUI)
 
     fn client(req: &str) {
-        use std::os::windows::io::AsRawHandle;
         let rt = tokio::runtime::Runtime::new().unwrap();
         rt.block_on(async {
             let mut c = None;
