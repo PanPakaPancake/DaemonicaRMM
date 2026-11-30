@@ -393,10 +393,7 @@ pub fn run(cfg: &SandboxConfig, input: &[u8]) -> std::io::Result<RunOutput> {
         Reserved: 0,
     };
     let lpac: u32 = PROCESS_CREATION_ALL_APPLICATION_PACKAGES_OPT_OUT;
-    let mitigations: u64 = std::env::var("DAEMONICA_DIAG_MITIGATIONS")
-        .ok()
-        .and_then(|v| u64::from_str_radix(&v, 16).ok())
-        .unwrap_or_else(mitigation_flags);
+    let mitigations: u64 = mitigation_flags();
     let child_policy: u32 = PROCESS_CREATION_CHILD_PROCESS_RESTRICTED;
     let handles: [HANDLE; 3] = [in_child.0, out_child.0, err_child.0];
     let jobs: [HANDLE; 1] = [job.0];
@@ -431,21 +428,16 @@ pub fn run(cfg: &SandboxConfig, input: &[u8]) -> std::io::Result<RunOutput> {
             std::mem::size_of_val(&child_policy),
         )?;
     }
-    let diag = |k: &str| std::env::var_os(k).is_some();
-    if !diag("DAEMONICA_DIAG_NO_HANDLELIST") {
-        attrs.set(
-            PROC_THREAD_ATTRIBUTE_HANDLE_LIST,
-            handles.as_ptr() as *const c_void,
-            std::mem::size_of_val(&handles),
-        )?;
-    }
-    if !diag("DAEMONICA_DIAG_NO_JOBLIST") {
-        attrs.set(
-            PROC_THREAD_ATTRIBUTE_JOB_LIST,
-            jobs.as_ptr() as *const c_void,
-            std::mem::size_of_val(&jobs),
-        )?;
-    }
+    attrs.set(
+        PROC_THREAD_ATTRIBUTE_HANDLE_LIST,
+        handles.as_ptr() as *const c_void,
+        std::mem::size_of_val(&handles),
+    )?;
+    attrs.set(
+        PROC_THREAD_ATTRIBUTE_JOB_LIST,
+        jobs.as_ptr() as *const c_void,
+        std::mem::size_of_val(&jobs),
+    )?;
 
     let mut si: STARTUPINFOEXW = unsafe { std::mem::zeroed() };
     si.StartupInfo.cb = std::mem::size_of::<STARTUPINFOEXW>() as u32;
@@ -455,18 +447,10 @@ pub fn run(cfg: &SandboxConfig, input: &[u8]) -> std::io::Result<RunOutput> {
     si.StartupInfo.hStdError = err_child.0;
     si.lpAttributeList = attrs.ptr();
 
-    // Minimale Umgebung: nur SystemRoot (wird von Systembibliotheken gebraucht).
-    // Windows biegt TEMP/TMP/LOCALAPPDATA beim Start in den AppContainer-Ordner um und
+    // Minimale Umgebung: SystemRoot (für Systembibliotheken). Windows biegt TEMP/TMP/LOCALAPPDATA beim Start in den AppContainer-Ordner um und
     // braucht sie dafür im Block (sonst ERROR_ENVVAR_NOT_FOUND).
-    let keys: Vec<String> = match std::env::var("DAEMONICA_DIAG_ENV_KEYS") {
-        Ok(v) => v.split(',').map(str::to_string).collect(),
-        Err(_) => ["SystemRoot", "TEMP", "TMP", "LOCALAPPDATA"]
-            .iter()
-            .map(|s| s.to_string())
-            .collect(),
-    };
     let mut env: Vec<u16> = Vec::new();
-    for k in &keys {
+    for k in ["SystemRoot", "TEMP", "TMP", "LOCALAPPDATA"] {
         if let Some(v) = std::env::var_os(k) {
             let mut kv = std::ffi::OsString::from(format!("{k}="));
             kv.push(v);
@@ -479,11 +463,6 @@ pub fn run(cfg: &SandboxConfig, input: &[u8]) -> std::io::Result<RunOutput> {
         env.push(0);
     }
 
-    let env_ptr = if diag("DAEMONICA_DIAG_INHERIT_ENV") {
-        std::ptr::null()
-    } else {
-        env.as_ptr() as *const c_void
-    };
     let app = wide(cfg.plugin_exe.as_os_str());
     let mut cmdline = format!("\"{}\"", cfg.plugin_exe.display());
     for a in &cfg.args {
@@ -503,7 +482,7 @@ pub fn run(cfg: &SandboxConfig, input: &[u8]) -> std::io::Result<RunOutput> {
             // DETACHED_PROCESS: keine Konsole. Sonst startet Windows conhost.exe als
             // zweiten Prozess im Job, und das Limit „1 Prozess“ lässt den Start scheitern.
             EXTENDED_STARTUPINFO_PRESENT | CREATE_UNICODE_ENVIRONMENT | DETACHED_PROCESS,
-            env_ptr,
+            env.as_ptr() as *const c_void,
             cwd.as_ptr(),
             &si.StartupInfo,
             &mut pi,
