@@ -528,7 +528,8 @@ fn startup_overhead() {
 #[test]
 fn diag_attribute_combinations() {
     let env = setup("diag");
-    let mut combos: Vec<(String, Vec<Layer>, Vec<(&str, String)>)> = vec![];
+    type Combo = (String, Vec<Layer>, Vec<(&'static str, String)>);
+    let mut combos: Vec<Combo> = vec![];
     for keys in [
         "SystemRoot",
         "SystemRoot,TEMP,TMP",
