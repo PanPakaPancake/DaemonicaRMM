@@ -25,10 +25,12 @@
 | R-019 | Browser/OS desktop permissions block remote input | Hoch | early platform POC and transparent capability state |
 | R-020 | Agent fallback protocol diverges from gRPC semantics | Mittel | shared protobuf messages and cross-transport contract tests (PoC B: Contract-Suite über beide Transporte vorhanden) |
 | R-021 | TLS-terminierender Reverse Proxy verliert die mTLS-Geräteidentität bzw. ersetzt sie durch fälschbare Header | Hoch | Agent-Gateway terminiert TLS selbst, Proxy nur SNI/TCP-Passthrough; Deployment-Test (aufgenommen 2026-11-30 aus Phase-0-Plan, PoC B) |
-| R-022 | Nicht exportierbarer TPM-/CNG-Schlüssel ist mit der Rust-TLS-Bibliothek nicht direkt nutzbar | Hoch | eigener Signier-Adapter auf CNG; PoC D (aufgenommen 2026-11-30) |
+| R-022 | Nicht exportierbarer TPM-/CNG-Schlüssel ist mit der Rust-TLS-Bibliothek nicht direkt nutzbar | Hoch | eigener Signier-Adapter auf CNG; PoC D (aufgenommen 2026-11-30) (PoC D: rustls-/rcgen-Adapter mit nicht exportierbarem CNG-Schlüssel auf Windows-Runner nachgewiesen, Software-KSP; echtes TPM noch offen) |
 | R-023 | Patentbelastete Video-Codecs (z. B. H.264) verursachen Lizenzkosten oder rechtliche Risiken | Mittel | lizenzfreie Codecs (VP8/VP9/AV1) bevorzugen; Bewertung in PoC E (aufgenommen 2026-11-30) |
 | R-024 | PostgreSQL `LISTEN` ist nicht rechtegeschützt: Jede Rolle mit Datenbankzugang kann Benachrichtigungen mitlesen (im PoC Mandanten- und Geräte-IDs neuer Befehle) | Niedrig | Benachrichtigung ohne Inhalt bzw. mit nicht zuordenbarem Token; nur Projektrollen erhalten `CONNECT`; Entscheidung vor Phase 1 (aufgenommen 2026-11-30, PoC C Ende-zu-Ende) |
 | R-025 | Ablaufprüfung im Agent hängt von der Geräteuhr ab; falsche Uhr führt zu abgelehnten oder zu spät ausgeführten Befehlen | Mittel | Server liefert abgelaufene Befehle nie aus (primäre Kontrolle); Uhrzeitabweichung beim Hello messen und melden; PoC D/F (aufgenommen 2026-11-30) |
+| R-026 | Ein privilegierter Prozess gibt sich über die Named Pipe als Agent-Dienst aus; die GUI vertraut ihm | Mittel | DACL ohne FILE_CREATE_PIPE_INSTANCE für Benutzer (PoC D); GUI prüft Server-Prozess der Pipe (GetNamedPipeServerProcessId + Dienst); Phase 1 (aufgenommen 2026-11-30) |
+| R-027 | Geräte ohne TPM nutzen den Software-Schlüsselspeicher; Schlüssel ist bei Administrator- oder Offline-Zugriff angreifbarer | Mittel | Richtlinie offen (TPM Pflicht / Fallback mit Kennzeichnung / pro Mandant) – Entscheidung des Projektinhabers (aufgenommen 2026-11-30, PoC D) |
 
 ## Pflege
 
