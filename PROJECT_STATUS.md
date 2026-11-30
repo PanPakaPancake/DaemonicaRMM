@@ -1,20 +1,41 @@
-# Projektstatus – Initiales Dokumentationspaket
+
+# Projektstatus – DaemonicaRMM
 
 - Produktname: DaemonicaRMM
 - Lizenzidentifier: AGPL-3.0-only
-- Dokumentationssprache: Deutsch, technische Bezeichner überwiegend Englisch
-- Status: Konzept / Spezifikationsentwurf
-- Releaseziel: Windows-first 1.0; Linux in früher 1.x; macOS zurückgestellt
-- Hauptziel: Self-hosted MSP-RMM; 10.000 Agents als langfristiges Lasttestziel
+- Status: Konzept / Spezifikationsphase
+- Repository: Öffentlich auf GitHub angelegt
+- Standardbranch: main
+- Releaseziel: Windows-first 1.0
+- Linux: frühe 1.x-Ausbaustufe
+- macOS: vorerst zurückgestellt
+- Langfristiges Skalierungsziel: 10.000 Agents pro Installation
+
+## Vorhanden
+
+- Vollständige initiale Produktdokumentation
+- Architekturentscheidungen (ADRs)
+- Sicherheitskonzept und Security Gates
+- Visueller Designleitfaden
+- Marken- und Designreferenzen
+- Zero-Cost-Policy
+- Claude-Code-Arbeitsanweisungen
+- GitHub-Repository und Grundstruktur
 
 ## Noch nicht vorhanden
 
-- kein implementierter Backend-/Frontend-/Agent-Code
-- kein bereits angelegtes GitHub-Repository
-- keine bereitgestellte Domain oder DNS-Konfiguration in diesem Paket
-- keine überprüfte Hostinger-VPS-Konfiguration
-- keine bestandenen Agent-/RLS-/Remote-Control-/Plugin-POCs
-- keine bestätigte SignPath-Aufnahme
-- keine vollständige `LICENSE`-Datei (siehe `LICENSE-INSTRUCTIONS.md`)
+- Implementierter Backend-/Frontend-/Agent-Code
+- Funktionsfähige CI/CD-Pipeline
+- Verifizierte technische Machbarkeitsnachweise
+- Überprüfte Hostinger-VPS-Konfiguration
+- Finale Domain- und DNS-Konfiguration
+- Bestätigte SignPath-Aufnahme
+- Vollständige LICENSE-Datei
 
-Dieses Dokument ist absichtlich transparent. Das Paket dokumentiert Projektentscheidungen und Ziele, nicht die Erfüllung dieser Ziele.
+## Aktueller Entwicklungsstand
+
+Phase 0 – Technische Machbarkeit und
+Architekturvalidierung wurde noch nicht begonnen.
+
+Dieses Repository enthält die verbindliche
+Konzeptions- und Spezifikationsgrundlage.
