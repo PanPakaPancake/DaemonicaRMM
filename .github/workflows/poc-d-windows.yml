@@ -1,0 +1,48 @@
+# PoC D: Windows-Dienst, CNG-/TPM-Schlüssel, Named Pipe.
+# Läuft nur bei Änderungen an poc/d-windows oder manuell. GitHub-gehostete Runner
+# sind für öffentliche Repositories kostenlos. Keine Secrets, nur Leserechte.
+name: poc-d-windows
+
+on:
+  pull_request:
+    paths:
+      - 'poc/d-windows/**'
+      - '.github/workflows/poc-d-windows.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  windows:
+    runs-on: windows-latest
+    timeout-minutes: 30
+    defaults:
+      run:
+        shell: pwsh
+        working-directory: poc/d-windows/agent
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
+        with:
+          persist-credentials: false
+
+      - name: Rust-Toolchain
+        run: |
+          rustup update stable --no-self-update
+          rustup default stable
+          rustup component add clippy rustfmt
+          rustc --version
+          systeminfo | Select-String 'OS Name','OS Version'
+
+      - name: Formatierung
+        run: cargo fmt --check
+
+      - name: Clippy
+        run: cargo clippy --all-targets -- -D warnings
+
+      - name: Tests (CNG-Schlüssel, CSR, mTLS, TPM falls vorhanden)
+        run: cargo test -- --nocapture
+
+      - name: Dienst installieren, prüfen, entfernen
+        working-directory: poc/d-windows
+        run: .\check-service.ps1

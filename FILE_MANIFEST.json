@@ -14,6 +14,11 @@
       "sha256": "1b948f9c7f9d6dcbbd667f00b71df4f5fe4f666473cd535dca148451e3d59ec8"
     },
     {
+      "path": ".github/workflows/poc-d-windows.yml",
+      "size": 1335,
+      "sha256": "845c59f496fa67779b15e72c06e5c3aa4d002c4b32e990c0651c20f7b5391784"
+    },
+    {
       "path": ".gitignore",
       "size": 310,
       "sha256": "b44062e178d7a7f4b53a7f61156af362a6a1684a47fc9cdd98512e56d3860f07"
@@ -30,8 +35,8 @@
     },
     {
       "path": "PROJECT_STATUS.md",
-      "size": 2467,
-      "sha256": "27409221422fa70b3517d04454ca62261d9563cbf5a23412e49487d6cf681e77"
+      "size": 2627,
+      "sha256": "1b92b3df26856b9ec46bb31da8070c8e81a3b0ab333fc32a17002c3aa9966b77"
     },
     {
       "path": "README.md",
@@ -185,8 +190,8 @@
     },
     {
       "path": "docs/adr/WORKSPACE_STATUS.md",
-      "size": 2393,
-      "sha256": "348958e79a8a8867e24e5d8f1e2bd17555cec9d2d508745d85439c51576ff57b"
+      "size": 2653,
+      "sha256": "4d233b4eaf6e82fa3cc4e3fe4540769d59c0e0bee28136cf8b3616b82df67d8a"
     },
     {
       "path": "docs/architecture/AGENT_ARCHITECTURE.md",
@@ -335,8 +340,8 @@
     },
     {
       "path": "docs/security/RISK_REGISTER.md",
-      "size": 5236,
-      "sha256": "491701e267ad9964e04234cdf8cc18a368d9496a58208fb9f2c74666a2f579a9"
+      "size": 6014,
+      "sha256": "aee0908a061cc36c8f5b19a9abacca73226bbaba9e118efa9f4414a8136cc2df"
     },
     {
       "path": "docs/security/SECURITY_BASELINE.md",
@@ -602,6 +607,56 @@
       "path": "poc/c-job-queue/queue_test.go",
       "size": 15922,
       "sha256": "5cf481899d3ef4c01219ba475a0db7beca36b40ce947f1a69161ca51be5d7333"
+    },
+    {
+      "path": "poc/d-windows/README.md",
+      "size": 9547,
+      "sha256": "fa3565cd90b32ab51dd24eda9cf12a27401436d6603d9e2665d0f2677953836e"
+    },
+    {
+      "path": "poc/d-windows/agent/Cargo.lock",
+      "size": 18278,
+      "sha256": "db8e060ee4d0b4cf3dcfcdd6ee1f6ab0b48b1412ee28752984a2b5b474890788"
+    },
+    {
+      "path": "poc/d-windows/agent/Cargo.toml",
+      "size": 839,
+      "sha256": "7c1e4fd0b9f58caf3227c5fc2983d32c03afff2f95f6bc607136a58d635cbd89"
+    },
+    {
+      "path": "poc/d-windows/agent/src/cng.rs",
+      "size": 7145,
+      "sha256": "e7dee608e99c67eebbff89ba17acba64f60c9a46aa9d0bb4e116f8d867b58450"
+    },
+    {
+      "path": "poc/d-windows/agent/src/lib.rs",
+      "size": 553,
+      "sha256": "b24010c7b96b32f400b4bb22c43fbf1ca64188e51bf2b00459b9094ea12fbdfa"
+    },
+    {
+      "path": "poc/d-windows/agent/src/main.rs",
+      "size": 11814,
+      "sha256": "858a9dde84f63888f554acb5515c827b08f61ec9d44d2471851051375a493281"
+    },
+    {
+      "path": "poc/d-windows/agent/src/p256.rs",
+      "size": 5379,
+      "sha256": "e636c87b224708b1a60aa27f9ab198ce2a3e1f06a2e94879286f3f75f503ef19"
+    },
+    {
+      "path": "poc/d-windows/agent/src/pipe.rs",
+      "size": 3894,
+      "sha256": "eacd65a9c6e0d1b162e3f819a6d2ab31ce81952d0df2e23eff5397cdc1c01cfc"
+    },
+    {
+      "path": "poc/d-windows/agent/tests/keys.rs",
+      "size": 6607,
+      "sha256": "95e5c235c0233d0f2f097e6c4a57a0f76bcaffde061449b6cbb54ee907c9928b"
+    },
+    {
+      "path": "poc/d-windows/check-service.ps1",
+      "size": 3796,
+      "sha256": "f074de15ea1f1345890814a70e800a4cb987310549ce61e408e58b1f860e0914"
     },
     {
       "path": "poc/e-remote/README.md",

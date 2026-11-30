@@ -1,0 +1,131 @@
+# PoC D – Windows-Dienst mit nicht exportierbarem Geräteschlüssel
+
+**Status:** Windows-Runner-Teil abgeschlossen (siehe Abschnitt 5). Der Test mit echtem TPM auf einem physischen PC steht noch aus.
+**Bezug:** ADR-0008, R-022, SECURITY_BASELINE.md Abschnitt 4, CLAUDE.md Abschnitt 7.
+**Art:** Prototyp. Kein Produktcode.
+
+## 1. Problem
+
+In PoC B lag der private Geräteschlüssel des Agents als Datei im State-Ordner. Für Windows ist beschlossen:
+- ein privilegierter Rust-Dienst,
+- eine getrennte GUI im Benutzerkontext,
+- ein Schlüssel, der das Gerät nicht verlassen kann, möglichst im TPM.
+
+Offen war (R-022), ob sich ein solcher Schlüssel mit der Rust-TLS-Bibliothek (rustls) für mTLS nutzen lässt. Dort ist der Schlüssel normalerweise ein Byte-Array im Prozess. Ebenso offen war, wie Dienst und GUI sicher miteinander sprechen.
+
+## 2. Aufbau
+
+- **Signier-Adapter** (`agent/src/p256.rs`): Eine kleine Schnittstelle `P256Signer` stellt einen Schlüssel dar, der nur signieren kann. Adapter verbinden sie mit:
+  - **rustls** (`SigningKey`/`Signer`): für die TLS-1.3-Client-Authentisierung;
+  - **rcgen** (`SigningKey`): für den CSR beim Enrollment.
+
+  CNG liefert Signaturen als `r‖s`, TLS und X.509 erwarten DER. Die Umrechnung ist im Adapter.
+- **CNG-Schlüssel** (`agent/src/cng.rs`): ECDSA P-256 über `NCryptCreatePersistedKey`, ohne Export-Erlaubnis. Zwei Anbieter:
+  - *Microsoft Platform Crypto Provider* (TPM 2.0);
+  - *Microsoft Software Key Storage Provider* (nicht exportierbar, aber auf der Platte und per DPAPI geschützt).
+
+  Signiert wird über `NCryptSignHash`; der private Schlüssel ist im Prozess nie sichtbar.
+- **Dienst** (`agent/src/main.rs`): läuft als LocalSystem mit Maschinenschlüssel. Er versucht zuerst das TPM und nimmt sonst den Software-Anbieter.
+- **Named Pipe** (`agent/src/pipe.rs`), die Schnittstelle zwischen Dienst und GUI:
+  - nur lokale Clients;
+  - die erste Instanz ist exklusiv, damit kein anderer Prozess den Namen vorher belegen kann;
+  - eine explizite, geschützte Zugriffsliste (DACL): SYSTEM und Administratoren haben Vollzugriff, interaktiv angemeldete Benutzer nur Lesen und Schreiben;
+  - Anfragen höchstens 4 KiB, nur fest definierte Befehle.
+
+  Der Befehl `status` ist ein Stellvertreter für die spätere Tauri-GUI.
+- **Prüfung:**
+  - `agent/tests/keys.rs`: CSR und mTLS-Handshake mit dem externen Schlüssel, Negativfall „Zertifikat passt nicht zum Schlüssel“, Export-Versuch, Persistenz;
+  - `check-service.ps1`: installiert den Dienst, prüft ihn und entfernt ihn wieder;
+  - Workflow `.github/workflows/poc-d-windows.yml`: führt beides auf einem GitHub-Windows-Runner aus.
+
+## 3. Technologien und Abhängigkeiten
+
+| Komponente | Version | Lizenz | Zweck |
+| --- | --- | --- | --- |
+| windows-sys | 0.61 | MIT / Apache-2.0 | Win32-Aufrufe (CNG, Sicherheit, Pipes) |
+| windows-service | 0.8 | MIT / Apache-2.0 | Dienststeuerung |
+| tokio | 1.x | MIT | Named Pipe, asynchron |
+| rustls, rcgen, ring, serde_json | wie PoC B | Apache-2.0 / ISC / MIT | TLS, CSR, SHA-256, JSON |
+| GitHub-Actions-Runner `windows-latest` | – | – | für öffentliche Repositories kostenlos; nur Leserechte, keine Secrets; `actions/checkout` per Commit-Hash fixiert |
+
+Alle Lizenzen sind permissiv und mit AGPL-3.0-only kompatibel. Es gibt keine kostenpflichtigen Dienste. Den CI-Runner braucht nur dieser PoC, das Produkt nicht.
+
+## 4. Ausführen
+
+**Auf dem Windows-Runner:** automatisch bei jeder Änderung an `poc/d-windows` in einem Pull Request, oder manuell unter „Actions → poc-d-windows → Run workflow“.
+
+**Auf einem eigenen Windows-PC (für den echten TPM-Test):**
+
+1. Voraussetzungen: Rust (https://rustup.rs) und die „Build Tools for Visual Studio“ (C++-Workload), wie in PoC B.
+2. Prüfen, ob ein TPM vorhanden ist, in PowerShell **als Administrator**:
+   ```powershell
+   Get-Tpm
+   ```
+   `TpmPresent` und `TpmReady` sollten `True` sein.
+3. Im Ordner `poc\d-windows`, PowerShell **als Administrator**:
+   ```powershell
+   .\check-service.ps1
+   ```
+   Das Skript baut den Dienst, installiert ihn als „DaemonicaPocAgent“, prüft ihn und entfernt Dienst und Schlüssel am Ende wieder. Es bleibt nichts zurück.
+
+   In der Ausgabe steht unter „Schlüsselanbieter“, ob das TPM verwendet wurde.
+
+## 5. Ergebnisse (2026-11-30)
+
+**Umgebung:**
+- GitHub-Runner `windows-latest`: Windows Server 2025 Datacenter (Build 26100), Hyper-V-VM, **ohne TPM**
+- Rust 1.100.1
+- Lauf: <https://github.com/PanPakaPancake/DaemonicaRMM/actions/runs> (Workflow `poc-d-windows`). Drei grüne Läufe nach den Korrekturen.
+
+| Prüfung | Ergebnis |
+| --- | --- |
+| CSR mit externem Schlüssel; CA prüft die Signatur | PASS (Software-Referenz, CNG Software-KSP) |
+| TLS-1.3-mTLS-Handshake mit CNG-Schlüssel über den rustls-Adapter | PASS |
+| Negativ: Zertifikat passt nicht zum Schlüssel → Server lehnt ab | PASS |
+| Export des privaten CNG-Schlüssels | **abgelehnt** (`NTE_NOT_SUPPORTED`, 0x80090029) |
+| Schlüssel bleibt nach Neuöffnen bzw. Dienst-Neustart gleich | PASS |
+| TPM (Microsoft Platform Crypto Provider) | **auf dem Runner nicht vorhanden** (`NTE_DEVICE_NOT_READY`, 0x80090030); Dienst fällt auf Software-KSP zurück |
+| Dienst läuft als `SYSTEM`, Client (GUI-Stellvertreter) als normaler Benutzer | PASS |
+| Pipe-DACL: geschützt; nur SYSTEM, Administratoren, interaktive Benutzer; kein Zugriff für Jeder, Authentifizierte, Anonym oder Netzwerk | PASS: `D:P(A;;FA;;;SY)(A;;FA;;;BA)(A;;0x12008b;;;IU)` |
+| Interaktive Benutzer dürfen keine eigene Pipe-Instanz anlegen | PASS (nach Korrektur, siehe 6.1) |
+| Zweiter Prozess kann den Pipe-Namen nicht belegen, solange der Dienst läuft | PASS (`ERROR_ACCESS_DENIED`) |
+| Unbekannte Anfrage über die Pipe | abgelehnt |
+| `cargo fmt --check`, `cargo clippy --all-targets -D warnings` (Windows) | ohne Befund |
+
+Zusätzlich lief der plattformunabhängige Teil auf Linux: DER-Umrechnung, CSR und mTLS mit dem Referenzschlüssel.
+
+## 6. Befunde
+
+1. **Pipe-Rechte (im PoC behoben):** Der erste Entwurf gab interaktiven Benutzern `GRGW`, also Lesen und Schreiben. Bei Named Pipes enthält „Schreiben“ das Recht `FILE_CREATE_PIPE_INSTANCE`. Ein normaler Benutzer hätte damit eine eigene Server-Instanz anlegen können. Die GUI eines anderen Benutzers hätte sich dann womöglich mit ihr verbunden statt mit dem Dienst.
+
+   Der Runner-Lauf zeigte die Maske `0x12019f`, die dieses Bit enthält. Jetzt bekommen interaktive Benutzer nur noch `0x12008b`, also Lesen und Daten schreiben. Das Prüfskript kontrolliert das Bit ausdrücklich; mit der alten DACL schlägt die Prüfung fehl.
+2. **R-022 technisch gelöst, für den Software-Anbieter:**
+   - rustls und rcgen arbeiten über einen schmalen Adapter mit einem Schlüssel, der nur signieren kann;
+   - es braucht keinen zusätzlichen Crate und keine Kopie des Schlüssels im Prozess;
+   - derselbe Adapter funktioniert mit jedem Anbieter, der ECDSA P-256 signiert.
+
+   Mit einem echten TPM ist das noch nicht nachgewiesen.
+3. **Richtlinie bei fehlendem TPM ist offen.** Der Dienst nimmt ohne TPM den Software-Anbieter. Der Schlüssel ist dann nicht exportierbar, aber mit Administratorrechten und Offline-Zugriff auf die Platte angreifbarer als im TPM. Möglich sind:
+   - TPM Pflicht;
+   - Software-Anbieter erlaubt und im Portal sichtbar gekennzeichnet;
+   - Entscheidung pro Mandant.
+
+   **Entschieden von Timo am 2026-11-30** (R-027): Ohne TPM ist der Software-Anbieter erlaubt. Solche Geräte werden im Portal sichtbar als „ohne TPM“ markiert, und ein Mandant kann TPM verpflichtend machen. Umsetzung in Phase 1.
+4. **Die GUI muss den Dienst erkennen.** Die DACL verhindert fremde Instanzen bei normalen Benutzern. Ein Administrator oder ein Prozess mit SYSTEM-Rechten könnte sich trotzdem als Dienst ausgeben. Die GUI sollte vor jeder Anfrage prüfen, dass der Server-Prozess der Pipe der installierte Dienst ist (`GetNamedPipeServerProcessId` und Dienstabfrage). Das ist nicht umgesetzt (neu R-026).
+
+## 7. Grenzen und offene Fragen
+
+- **Kein echtes TPM getestet.** Der Runner ist eine VM ohne TPM. Der Test auf einem physischen PC folgt mit Abschnitt 4. Bei TPM-Schlüsseln offen sind die Signaturdauer (TPMs sind langsam, wichtig für häufige TLS-Handshakes), das Verhalten nach BIOS- oder TPM-Reset und die Attestierung beim Enrollment.
+- **Nur ein Benutzer auf dem Runner.** Dass ein *nicht privilegierter* Benutzer keine Pipe-Instanz anlegen kann, ist über die DACL-Maske geprüft, nicht mit einem echten zweiten Benutzerkonto.
+- **Keine echte GUI:** Tauri 2 und die Anmeldung der GUI beim Dienst sind nicht Teil dieses PoC. Der Befehl `status` ist nur ein Stellvertreter.
+- **Kein Anschluss an das Gateway aus PoC B:** Der Adapter ist mit einem rustls-Server im Speicher geprüft. Der Einbau in den tonic-/tokio-tungstenite-Client des Agents ist ein kleiner nächster Schritt.
+- Nicht untersucht: Dienst-Härtung (eigenes Dienstkonto statt LocalSystem, Dienst-SID, eingeschränkte Token), Code-Signatur (SignPath), Update des Dienstes, Ereignisprotokoll.
+- **Nicht ausgeführt (`NOT RUN`):** cargo-audit, Secret-Scanner, Test auf Windows 10/11-Client, Test mit physischem TPM.
+
+## 8. Wie der echte TPM-Test aussieht
+
+Auf einem PC mit TPM 2.0 zeigt `check-service.ps1`:
+- bei der TPM-Probe `"tpm":"available"`, `"private_export":"refused"`, `"sign_ok":true`;
+- unter „Schlüsselanbieter“ den Eintrag „Microsoft Platform Crypto Provider (TPM)“.
+
+Dann ist R-022 auch für das TPM belegt. Alle Prüfungen müssen „PASS“ zeigen.
