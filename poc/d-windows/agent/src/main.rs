@@ -262,8 +262,7 @@ mod win {
                 }
             }
             let mut c = c.unwrap_or_else(|| fail("pipe not available"));
-            let dacl =
-                pipe::dacl_sddl(c.as_raw_handle() as _).unwrap_or_else(|e| format!("error: {e}"));
+            let dacl = pipe::dacl_sddl(&c).unwrap_or_else(|e| format!("error: {e}"));
             c.write_all(req.as_bytes())
                 .await
                 .unwrap_or_else(|e| fail(e));
