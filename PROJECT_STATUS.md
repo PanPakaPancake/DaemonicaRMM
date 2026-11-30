@@ -1,15 +1,15 @@
-
 # Projektstatus – DaemonicaRMM
 
-- Produktname: DaemonicaRMM
-- Lizenzidentifier: AGPL-3.0-only
-- Status: Konzept / Spezifikationsphase
-- Repository: Öffentlich auf GitHub angelegt
-- Standardbranch: main
-- Releaseziel: Windows-first 1.0
-- Linux: frühe 1.x-Ausbaustufe
-- macOS: vorerst zurückgestellt
-- Langfristiges Skalierungsziel: 10.000 Agents pro Installation
+- **Produktname:** DaemonicaRMM
+- **Lizenzidentifier:** AGPL-3.0-only
+- **Status:** Konzept / Spezifikationsphase
+- **Repository:** Öffentlich auf GitHub angelegt
+- **Repository-URL:** https://github.com/PanPakaPancake/DaemonicaRMM
+- **Standardbranch:** main
+- **Releaseziel:** Windows-first 1.0
+- **Linux:** frühe 1.x-Ausbaustufe
+- **macOS:** vorerst zurückgestellt
+- **Langfristiges Skalierungsziel:** 10.000 Agents pro Installation
 
 ## Vorhanden
 
@@ -20,7 +20,8 @@
 - Marken- und Designreferenzen
 - Zero-Cost-Policy
 - Claude-Code-Arbeitsanweisungen
-- GitHub-Repository und Grundstruktur
+- Öffentliches GitHub-Repository
+- Geschützter main-Branch mit Pull-Request-Pflicht
 
 ## Noch nicht vorhanden
 
@@ -34,8 +35,6 @@
 
 ## Aktueller Entwicklungsstand
 
-Phase 0 – Technische Machbarkeit und
-Architekturvalidierung wurde noch nicht begonnen.
+Phase 0 – Technische Machbarkeit und Architekturvalidierung wurde noch nicht begonnen.
 
-Dieses Repository enthält die verbindliche
-Konzeptions- und Spezifikationsgrundlage.
+Dieses Repository enthält die verbindliche Konzeptions- und Spezifikationsgrundlage des Projekts.
