@@ -16,9 +16,9 @@
 
 **Implementierung:** Noch nicht begonnen.
 
-**Tests:** Keine Produkttests. PoC-Integrationstests für PoC A und C vorhanden (nicht in CI).
+**Tests:** Keine Produkttests. PoC-Integrationstests für PoC A, B und C vorhanden (nicht in CI).
 
-**Technische Machbarkeit:** Phase 0 läuft. PoC A (Tenant-Kontext/RLS) abgeschlossen, Ergebnis in `poc/a-tenant-context/README.md`, Vorschlag ADR-0022 (Proposed, Freigabe offen). PoC C (PostgreSQL-Job- und Befehlswarteschlange, Datenbankteil) abgeschlossen, Ergebnis in `poc/c-job-queue/README.md`. Weitere PoCs: noch nicht begonnen.
+**Technische Machbarkeit:** Phase 0 läuft. PoC A (Tenant-Kontext/RLS) abgeschlossen, Ergebnis in `poc/a-tenant-context/README.md`, Vorschlag ADR-0022 (Proposed, Freigabe offen). PoC C (PostgreSQL-Job- und Befehlswarteschlange, Datenbankteil) abgeschlossen, Ergebnis in `poc/c-job-queue/README.md`. PoC B (Agent-Kommunikation Go ↔ Rust, gRPC + WebSocket-Fallback, mTLS, Enrollment) abgeschlossen, Ergebnis in `poc/b-agent-comm/README.md`. Weitere PoCs: noch nicht begonnen.
 
 **Offene Architekturentscheidungen:** Siehe OPEN_DECISIONS.md.
 

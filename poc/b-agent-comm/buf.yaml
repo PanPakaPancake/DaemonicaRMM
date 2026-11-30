@@ -1,0 +1,15 @@
+version: v2
+modules:
+  - path: proto
+lint:
+  use:
+    - STANDARD
+  except:
+    # Bewusste Ausnahme: Beide Transporte (gRPC und WebSocket) nutzen dieselben
+    # Nachrichten AgentMessage/ServerMessage. Eigene Connect*-Hüllen würden das
+    # gemeinsame Nachrichtenmodell aufweichen (CLAUDE.md, ADR-0008).
+    - RPC_REQUEST_STANDARD_NAME
+    - RPC_RESPONSE_STANDARD_NAME
+breaking:
+  use:
+    - WIRE_JSON
