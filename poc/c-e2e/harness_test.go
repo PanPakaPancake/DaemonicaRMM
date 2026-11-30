@@ -95,6 +95,7 @@ func TestMain(m *testing.M) {
 		// Rollen sind clusterweit; Datenbanken der anderen PoCs würden DROP ROLE blockieren.
 		"DROP DATABASE IF EXISTS poc_tenant_ctx WITH (FORCE)",
 		"DROP DATABASE IF EXISTS poc_job_queue WITH (FORCE)",
+		"DROP DATABASE IF EXISTS poc_f_load WITH (FORCE)",
 		"DROP ROLE IF EXISTS daemonica_app", "DROP ROLE IF EXISTS daemonica_worker",
 		"DROP ROLE IF EXISTS daemonica_migrator", "DROP ROLE IF EXISTS daemonica_owner",
 		"DROP ROLE IF EXISTS daemonica_ctx", "DROP ROLE IF EXISTS daemonica_queue",

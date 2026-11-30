@@ -38,6 +38,6 @@
 
 Repository-Bestandsaufnahme abgeschlossen (Stand 2026-11-30): Lizenz, Statusdokumente und `FILE_MANIFEST.json` wurden geprüft und korrigiert.
 
-Phase 0 – Technische Machbarkeit und Architekturvalidierung läuft. PoC A (manipulationsresistenter Tenant-Kontext) ist abgeschlossen; der daraus abgeleitete Vorschlag ADR-0022 wartet auf Freigabe. PoC C (Job- und Befehlswarteschlange in PostgreSQL, Datenbankteil) und PoC B (Agent-Kommunikation Go ↔ Rust) sind abgeschlossen. PoC C Ende-zu-Ende (Befehle aus PostgreSQL über den Agent-Transport bis zum Rust-Agent) ist abgeschlossen.
+Phase 0 – Technische Machbarkeit und Architekturvalidierung läuft. PoC A (manipulationsresistenter Tenant-Kontext) ist abgeschlossen; der daraus abgeleitete Vorschlag ADR-0022 wartet auf Freigabe. PoC C (Job- und Befehlswarteschlange in PostgreSQL, Datenbankteil) und PoC B (Agent-Kommunikation Go ↔ Rust) sind abgeschlossen. PoC C Ende-zu-Ende (Befehle aus PostgreSQL über den Agent-Transport bis zum Rust-Agent) ist abgeschlossen. PoC F (Lastmodell und Simulator, Messungen mit bis zu 10.000 simulierten Agents auf einem Einzelhost) hat einen ersten Durchlauf; Ergebnis: Speicherbedarf der Messwerte ist der erste Engpass. Das ist kein Kapazitätsnachweis.
 
 Dieses Repository enthält die verbindliche Konzeptions- und Spezifikationsgrundlage des Projekts.

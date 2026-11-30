@@ -3,7 +3,6 @@ package gateway
 import (
 	"crypto/rand"
 	"crypto/sha256"
-	"crypto/subtle"
 	"encoding/hex"
 	"errors"
 	"sync"
@@ -48,16 +47,13 @@ func (e *Enroller) NewToken(tenant string, ttl time.Duration) string {
 var errEnroll = errors.New("enrollment rejected")
 
 func (e *Enroller) Enroll(r *pb.EnrollRequest) (*pb.EnrollResponse, error) {
+	// Direkter Zugriff über den Hash: Die Laufzeit hängt nicht vom Klartext-Token ab,
+	// und ein Angreifer kann den SHA-256-Wert nicht gezielt annähern. Die frühere
+	// lineare Suche mit konstantem Vergleich war O(Anzahl offener Tokens) (PoC F).
 	h := sha256.Sum256([]byte(r.GetToken()))
 	e.mu.Lock()
-	var info tokenInfo
-	found := false
-	for k, v := range e.tokens {
-		if subtle.ConstantTimeCompare(k[:], h[:]) == 1 {
-			info, found = v, true
-			delete(e.tokens, k) // Einmal-Token: auch bei späterem Fehler verbraucht
-		}
-	}
+	info, found := e.tokens[h]
+	delete(e.tokens, h) // Einmal-Token: auch bei späterem Fehler verbraucht
 	e.mu.Unlock()
 	if !found || time.Now().After(info.expires) {
 		return nil, errEnroll // keine Unterscheidung nach außen
