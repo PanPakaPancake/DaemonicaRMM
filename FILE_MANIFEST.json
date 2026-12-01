@@ -40,8 +40,8 @@
     },
     {
       "path": "PROJECT_STATUS.md",
-      "size": 3317,
-      "sha256": "4528831e2ec4a01b33f62a65080e29732963480ee537d2ec2bc71a1903db99f5"
+      "size": 3582,
+      "sha256": "8bf1a2dcb682a8c53d8a003551168f1218e97c304a6c8440f86b100e5b08007f"
     },
     {
       "path": "README.md",
@@ -205,8 +205,8 @@
     },
     {
       "path": "docs/adr/WORKSPACE_STATUS.md",
-      "size": 3134,
-      "sha256": "6703d49f3441812b48c8ad9afb91b02bd95197b8c13cee161f47db575b849ded"
+      "size": 3273,
+      "sha256": "4885496fb67bc570dc6c82bee93bcf713c76695ecdb51504f6bca2994e9e07a9"
     },
     {
       "path": "docs/architecture/AGENT_ARCHITECTURE.md",
@@ -355,8 +355,8 @@
     },
     {
       "path": "docs/security/RISK_REGISTER.md",
-      "size": 8138,
-      "sha256": "c6da5ff9570eae95f6ddbd1cf0aa924005a8a87f6737231dc15cfb33c447a359"
+      "size": 8602,
+      "sha256": "8eff01f7c28da5912b86ed19ec175b8bbefe31e7c5886ea08b0bedd23b30ecad"
     },
     {
       "path": "docs/security/SECURITY_BASELINE.md",
@@ -720,13 +720,18 @@
     },
     {
       "path": "poc/f-load/README.md",
-      "size": 10285,
-      "sha256": "e72027426a8ce7078528525719f9f5379e7c99bc109f023555a75e229eef806c"
+      "size": 17922,
+      "sha256": "a34012d4c91185307e06565e3b1daf0be4869bd12b966b1db5f725a7c30fc654"
     },
     {
       "path": "poc/f-load/agents_test.go",
       "size": 10114,
       "sha256": "5831d1aaa51df0bd6f000f43bea420034d5b310224ba6c143c926cff1fc2afd7"
+    },
+    {
+      "path": "poc/f-load/capacity_test.go",
+      "size": 21451,
+      "sha256": "2adb0474ba1d7a6dd7e524a0e0c3a7b51cd814a1b2bdce2b9143aa0251d9eceb"
     },
     {
       "path": "poc/f-load/cmd/loadsim/main.go",
@@ -752,6 +757,11 @@
       "path": "poc/f-load/migrations/00004_telemetry.sql",
       "size": 1185,
       "sha256": "8323927414210c94212eee3b70a9c20b995a74fef884e881af6ffeb876198c5a"
+    },
+    {
+      "path": "poc/f-load/migrations/00005_telemetry_compact.sql",
+      "size": 2887,
+      "sha256": "b7ccb10dec71bc96093339d3eab1ae5c46dc40932391f3bf31eed84340f4bb02"
     },
     {
       "path": "poc/f-load/telemetry_test.go",

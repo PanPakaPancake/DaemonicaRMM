@@ -135,3 +135,94 @@ Unter Windows wird das Limit für offene Dateien nicht angepasst; sehr große L�
 ## 8. Abhängigkeiten
 
 Keine neuen gegenüber PoC B und C: grpc-go v1.85.0 (Apache-2.0), protobuf-go v1.36.12 (BSD-3-Clause), pgx v5.13.0 (MIT), Goose v3.30.2 (MIT, nur Test-Harness). Alle kostenlos und mit AGPL-3.0-only kompatibel.
+
+## 9. Kapazitätsmessung für die Referenz-VM (Phase-1-Vorarbeit, E-02/E-04)
+
+Ziel: Wie viel CPU, Arbeitsspeicher und Plattenplatz braucht der **Normalbetrieb** mit N Geräten auf der Referenz-VM (4 Kerne, 16 GB RAM, 500 GB SSD), wenn die Messwerte im kompakten Format aus E-02 gespeichert werden?
+
+### Aufbau (`capacity_test.go`, Migration `00005_telemetry_compact.sql`)
+
+- **Kompaktes Format:** eine Zeile je Gerät und Minute mit allen 20 Sensorwerten als Array (`tm.samples_raw`).
+  - Dazu verdichtete Werte je 5 Minuten (`tm.samples_5m`) und je Stunde (`tm.samples_1h`), jeweils mit Minimum, Maximum, Mittelwert und Anzahl.
+  - Alle drei Tabellen haben `tenant_id`, RLS mit `ENABLE` und `FORCE`, Policies mit `USING` und `WITH CHECK`, einen Composite-FK auf `q.devices` und sind nach Zeit partitioniert.
+  - Die Anwendungsrolle darf nur lesen und einfügen. Gelöscht wird durch Entfernen ganzer Partitionen.
+- **Normalbetrieb:**
+  - Alle N Geräte sind gleichzeitig online. Das ist strenger als die angenommenen 80 %.
+  - Heartbeat alle 30 s, Sicherheits-Polling der Befehlsqueue alle 60 s.
+  - Jedes Gerät meldet einmal pro Minute. Das Gateway bündelt alle 5 s je Mandant und schreibt im signierten Mandantenkontext (ADR-0022) mit 4 parallelen Schreibern. Das Messfenster dauert 5 Minuten, nach 60 s Anlauf.
+- **Verdichtung:** Eine volle Stunde Rohwerte wird für alle Geräte nachgetragen. Danach laufen die 5-Minuten- und die Stundenverdichtung je Mandant. Ein zweiter Lauf prüft die Idempotenz: Er fügt nichts hinzu.
+- **CPU-Messung über `/proc`:**
+  - Server = Testprozess (Gateway, Messwert-Schreiber) + alle PostgreSQL-Prozesse.
+  - Der Simulator wird getrennt gezählt. Er gehört im Betrieb nicht zum Server.
+- **PostgreSQL 16:** eigener Cluster mit einer Konfiguration für 16 GB (`shared_buffers` 4 GB, `effective_cache_size` 12 GB, `work_mem` 16 MB, `max_wal_size` 8 GB, `random_page_cost` 1.1, `synchronous_commit` an).
+- **Mandantentrennung** (`TestCompactTelemetryIsolation`), für alle drei Tabellen:
+  - Eine Zeile eines fremden Mandanten wird per RLS abgelehnt.
+  - Ein fremdes Gerät im eigenen Mandanten wird per FK abgelehnt.
+  - Mandant A sieht keine Zeilen von Mandant B.
+  - `UPDATE` und `DELETE` sind für die Anwendung verboten.
+
+### Ergebnisse (2026-11-30, Cloud-Container mit 4 Kernen und 15 GiB RAM, Kernel 6.18)
+
+| Geräte | Server-CPU gesamt | davon Gateway + Schreiber | davon PostgreSQL | Simulator-CPU | Gateway-RSS | PostgreSQL-PSS | Messwertzeilen/s | Schreiblatenz p95 | Verdichtung 5 min | Verdichtung 1 h |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| 2.500 | 0,09 Kerne | 0,06 | 0,03 | 0,04 | 280 MiB | 244 MiB | 42 | 2 ms | 0,3 s | 0,6 s |
+| 5.000 | 0,16 Kerne | 0,11 | 0,05 | 0,07 | 544 MiB | 308 MiB | 83 | 3 ms | 0,6 s | 1,4 s |
+| 10.000 | 0,28 Kerne | 0,19 | 0,08 | 0,12 | 1.060 MiB | 422 MiB | 167 | 4 ms | 1,0 s | 2,0 s |
+| 15.000 | 0,41 Kerne | 0,29 | 0,12 | 0,16 | 1.552 MiB | 646 MiB | 250 | 5 ms | 1,3 s | 3,2 s |
+| 19.000 | 0,50 Kerne | 0,35 | 0,15 | 0,19 | 1.948 MiB | 676 MiB | 317 | 5 ms | 1,8 s | 4,0 s |
+
+In allen Läufen gab es 0 Schreibfehler und 0 Sitzungsabbrüche. Die Soll-Rate an Messwertzeilen wurde jeweils erreicht. Die Verdichtung war vollständig (eine Zeile je Gerät) und idempotent.
+
+Platz je Zeile, inklusive Primärschlüssel-Index, gemessen über alle Läufe:
+- Rohzeile (20 Werte): **≈ 248 Byte**
+- Verdichtungszeile (3 × 20 Werte): **≈ 466 Byte**
+
+### Hochrechnung Plattenplatz nach E-02
+
+Annahmen: 20 Sensoren je Gerät, eine Meldung pro Minute. Für Stundenwerte wird dieselbe Zeilengröße wie für 5-Minuten-Werte angenommen (gleicher Aufbau; nicht separat gemessen).
+
+| Daten | Aufbewahrung | Zeilen bei 10.000 Geräten | Platz bei 10.000 Geräten | Platz bei 19.000 Geräten |
+| --- | --- | --- | --- | --- |
+| Rohwerte | 48 h | 28,8 Mio. | ≈ 7 GB | ≈ 14 GB |
+| 5-Minuten-Werte | 30 Tage | 86,4 Mio. | ≈ 40 GB | ≈ 77 GB |
+| Stundenwerte | 13 Monate (≈ 395 Tage) | 94,8 Mio. | ≈ 44 GB | ≈ 84 GB |
+| **Summe** | | | **≈ 92 GB** | **≈ 175 GB** |
+
+Zum Vergleich: Das alte Format (eine Zeile je Sensorwert, PoC F) hätte allein ≈ 38 GB Rohwerte **pro Tag** belegt.
+
+Dazu kommen WAL, Indizes für Abfragen, Sicherungen und die übrigen Produktdaten. Sie sind hier nicht enthalten.
+
+Weil ganze Partitionen gelöscht werden, liegt kurz vor dem Löschen bis zu eine Partition mehr auf der Platte. Bei Monatspartitionen für die 5-Minuten-Werte wären das bis zu 30 Tage zusätzlich, also ≈ +40 GB bei 10.000 Geräten. **Empfehlung:** 5-Minuten-Werte in Tages- oder Wochenpartitionen.
+
+### Bewertung
+
+1. **CPU ist im Normalbetrieb kein Engpass.** 10.000 Geräte brauchen ≈ 0,3 von 4 Kernen. Der Bedarf wächst etwa linear, bei 19.000 Geräten sind es 0,5 Kerne.
+2. **Arbeitsspeicher:** Das Gateway braucht ≈ 100 KiB je Sitzung, also ≈ 1 GiB bei 10.000 Geräten und ≈ 2 GiB bei 19.000. Zusammen mit PostgreSQL (`shared_buffers` 4 GB) bleibt auf 16 GB deutlich Luft.
+3. **Plattenplatz:** Mit E-02 und dem kompakten Format belegen 10.000 Geräte ≈ 92 GB Messwerte. Das passt auf die 500-GB-SSD. Der Engpass aus PoC F (38 GB pro Tag) ist damit behoben.
+4. **Verdichtung:** Bei 10.000 Geräten dauert der 5-Minuten-Lauf ≈ 1 s, der Stundenlauf ≈ 2 s. Das ist unkritisch.
+5. **Grenze dieser Messung bei ≈ 20.000 Geräten:** Der Container erlaubt höchstens 20.000 offene Dateien je Prozess, und dieses Limit ließ sich ohne Root-Rechte auf dem Host nicht anheben. Ein Lauf mit 20.000 Geräten scheiterte deshalb beim Verbinden; mit 19.000 lief er durch. **Befund für das Produkt:** Gateway (und Reverse Proxy) brauchen ein Limit für offene Dateien deutlich über der Geräteanzahl, z. B. `LimitNOFILE` im systemd-Dienst bzw. `ulimit nofile` im Docker-Compose-File. Das gehört in die Installationsanleitung.
+
+**Das ist kein Kapazitätsnachweis für „10.000 Geräte“ (R-011).** Gemessen ist nur der Normalbetrieb von Gateway, Messwerten und Verdichtung. Nicht enthalten sind:
+- Portal und API mit gleichzeitigen Benutzern, SSE, Berichte und Dashboards über große Partitionen
+- Fernsteuerung (Bandbreite, Relay)
+- Befehls-Schübe und Wiederverbindungs-Stürme (für 10.000 Geräte in PoC F gemessen, hier nicht wiederholt)
+- Autovacuum und Partitionswechsel über Tage
+- Sicherungen
+- echtes Netz mit TLS-Handshakes von außen
+
+Außerdem lief alles in einem Container auf einem Host, nicht auf einer echten VM mit eigener SSD. Simulator und Server teilten sich die 4 Kerne. Die Server-Werte sind deshalb eher zu hoch als zu niedrig.
+
+### Ausführen
+
+```sh
+# PostgreSQL 16 mit Referenz-Konfiguration (siehe Werte oben), dann:
+export POC_ADMIN_URL="postgres://postgres:<Passwort>@127.0.0.1:<Port>/postgres?sslmode=disable"
+POC_CAP_DEVICES=2500,5000,10000 POC_CAP_WINDOW=5m POC_CAP_WARMUP=60s \
+  go test -timeout 120m -count=1 -v -run 'TestCapacity|TestCompactTelemetryIsolation' .
+```
+
+Für mehr als ≈ 15.000 Geräte vorher das Limit für offene Dateien prüfen (`ulimit -n`) und gegebenenfalls `net.ipv4.ip_local_port_range` erweitern. Simulator und Gateway laufen hier über Loopback mit einer Adresse.
+
+Ausgeführte Prüfungen: `go vet` und `gofmt` ohne Befund; `TestCompactTelemetryIsolation` und `TestTelemetryIngest` grün. `NOT RUN`: govulncheck, staticcheck, Lauf auf einer echten VM (siehe Empfehlung unten).
+
+**Empfehlung:** Einen Bestätigungslauf auf einer echten VM mit 4 Kernen, 16 GB RAM und SSD machen, mit Simulator auf einem zweiten Rechner. Dafür muss Timo entscheiden, ob er eine VM bereitstellt (z. B. Hyper-V) oder ob eine gemietete VM in Frage kommt (Kosten).
