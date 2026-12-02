@@ -20,6 +20,8 @@ import (
 func main() {
 	ip := flag.String("ip", "10.0.2.2", "Adresse des Relays")
 	ca := flag.String("ca", "", "Ziel für die Test-CA (PEM)")
+	rcvbuf := flag.Int("relay-rcvbuf", 0, "Empfangspuffer der Relay-Sockets in Byte (0 = Standard)")
+	backbuf := flag.Int("sni-backend-rcvbuf", 0, "Empfangspuffer der SNI-Weiterleitung zum Relay in Byte (0 = Standard)")
 	flag.Parse()
 	dir, err := os.MkdirTemp("", "poc-i-relay-")
 	if err != nil {
@@ -30,12 +32,12 @@ func main() {
 	if err != nil {
 		fail(err)
 	}
-	r, err := latency.StartRelay(*ip, tlsCfg)
+	r, err := latency.StartRelay(*ip, tlsCfg, latency.RelayOptions{RelayReadBuffer: *rcvbuf})
 	if err != nil {
 		fail(err)
 	}
 	defer r.Close()
-	router, err := latency.StartSNIRouter(*ip+":443", map[string]string{latency.TURNHost: "127.0.0.1:5349"})
+	router, err := latency.StartSNIRouterOpts(*ip+":443", map[string]string{latency.TURNHost: "127.0.0.1:5349"}, *backbuf)
 	if err != nil {
 		fail(err)
 	}
@@ -65,7 +67,7 @@ func main() {
 	if err := os.Rename(tmp, *ca); err != nil {
 		fail(err)
 	}
-	fmt.Println("relay bereit auf", *ip)
+	fmt.Println("relay bereit auf", *ip, "(UDP 3478 und 443, TCP 3478, TLS 443)", "relay-rcvbuf", *rcvbuf, "sni-backend-rcvbuf", *backbuf)
 	sig := make(chan os.Signal, 1)
 	signal.Notify(sig, syscall.SIGTERM, syscall.SIGINT)
 	<-sig

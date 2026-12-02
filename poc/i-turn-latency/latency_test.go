@@ -26,6 +26,12 @@ var profiles = []Profile{
 }
 
 var bitrates = map[string][][]byte{}
+var measuredBps = map[string]int{}
+
+// encodeOrder: alle vorab kodierten Stufen. Der adaptive Modus nutzt alle; die Abstände
+// sind kleiner als Faktor 1,5, weil GCC die Schätzung höchstens auf das 1,5-Fache der
+// tatsächlich empfangenen Rate anhebt (sonst bliebe der Sender auf einer Stufe hängen).
+var encodeOrder = []string{"2.5M", "1.7M", "1M", "0.8M", "0.5M", "0.4M", "0.3M"}
 
 // Bitraten-Stufen: Beschriftung, Auflösung, Zielrate für libvpx.
 var bitrateOrder = []string{"2.5M", "1M", "0.5M"}
@@ -34,6 +40,10 @@ var bitrateSpec = map[string][2]string{
 	"2.5M": {"1920x1080", "2500k"},
 	"1M":   {"1920x1080", "1000k"},
 	"0.5M": {"1280x720", "450k"},
+	"1.7M": {"1920x1080", "1600k"},
+	"0.8M": {"1280x720", "700k"},
+	"0.4M": {"960x540", "180k"},
+	"0.3M": {"640x360", "150k"},
 }
 
 func TestMain(m *testing.M) {
@@ -56,11 +66,11 @@ func TestMain(m *testing.M) {
 	defer os.RemoveAll(dir)
 	// Testbild wie PoC E: 1080p, 30 fps, VP8; drei Bitraten (ein Encoder mit
 	// Staukontrolle würde bei schlechter Leitung ebenfalls heruntergehen).
-	for _, br := range bitrateOrder {
+	for _, br := range encodeOrder {
 		ivf := filepath.Join(dir, "screen-"+br+".ivf")
 		spec := bitrateSpec[br]
 		ff := exec.Command("ffmpeg", "-loglevel", "error", "-f", "lavfi", "-i", "testsrc2=size="+spec[0]+":rate=30",
-			"-t", "10", "-c:v", "libvpx", "-b:v", spec[1], "-deadline", "realtime", "-cpu-used", "8", "-g", "60", ivf)
+			"-t", "10", "-c:v", "libvpx", "-b:v", spec[1], "-deadline", "realtime", "-cpu-used", "8", "-g", "60", "-keyint_min", "60", ivf)
 		ff.Stderr = os.Stderr
 		if err := ff.Run(); err != nil {
 			fmt.Println("ffmpeg mit libvpx wird für die Testdaten benötigt:", err)
@@ -86,9 +96,47 @@ func TestMain(m *testing.M) {
 		}
 		f.Close()
 		bitrates[br] = frames
-		fmt.Printf("Testbild %s (%s): %d Bilder, %.2f Mbit/s\n", br, spec[0], len(frames), float64(total*8)/10/1e6)
+		measuredBps[br] = total * 8 / 10
+		var keys []int
+		maxKey := 0
+		for i, fr := range frames {
+			if isKeyframe(fr) {
+				keys = append(keys, i)
+				maxKey = max(maxKey, len(fr))
+			}
+		}
+		fmt.Printf("Testbild %s (%s): %d Bilder, %.2f Mbit/s, Schlüsselbilder bei %v (größtes %d KB)\n",
+			br, spec[0], len(frames), float64(total*8)/10/1e6, keys, maxKey/1024)
+	}
+	// Der adaptive Modus wechselt nur an Schlüsselbildern; die müssen in allen Stufen an
+	// denselben Stellen liegen.
+	ref := fmt.Sprint(keyIdx(bitrates[encodeOrder[0]]))
+	for _, br := range encodeOrder[1:] {
+		if k := fmt.Sprint(keyIdx(bitrates[br])); k != ref || len(bitrates[br]) != len(bitrates[encodeOrder[0]]) {
+			fmt.Println("Schlüsselbilder der Stufen nicht deckungsgleich:", br, k, ref)
+			os.Exit(1)
+		}
 	}
 	os.Exit(m.Run())
+}
+
+func keyIdx(frames [][]byte) []int {
+	var k []int
+	for i, f := range frames {
+		if isKeyframe(f) {
+			k = append(k, i)
+		}
+	}
+	return k
+}
+
+func adaptiveStreams() []Stream {
+	var st []Stream
+	for i := len(encodeOrder) - 1; i >= 0; i-- { // aufsteigend
+		br := encodeOrder[i]
+		st = append(st, Stream{Name: br, Bitrate: measuredBps[br], Frames: bitrates[br]})
+	}
+	return st
 }
 
 func env(k, def string) string {
@@ -117,6 +165,11 @@ func TestLatencyMatrix(t *testing.T) {
 	if v := os.Getenv("POC_I_BITRATES"); v != "" {
 		brs = strings.Split(v, ",")
 	}
+	adaptive := os.Getenv("POC_I_MODE") == "adaptive"
+	if adaptive {
+		brs = []string{"adaptiv"}
+	}
+	warm, _ := time.ParseDuration(env("POC_I_WARMUP", "6s"))
 	var results []*Result
 	for _, p := range profiles {
 		if f := os.Getenv("POC_I_PROFILES"); f != "" && !strings.Contains(","+f+",", ","+p.Name+",") {
@@ -133,15 +186,19 @@ func TestLatencyMatrix(t *testing.T) {
 					im.Set(p)
 					close(done)
 				}()
-				res, err := Measure(ctx, Params{Transport: tr, Profile: p.Name, Bitrate: br, Frames: bitrates[br],
-					FPS: 30, Warmup: 6 * time.Second, Duration: dur})
+				par := Params{Transport: tr, Profile: p.Name, Bitrate: br, Frames: bitrates[br],
+					FPS: 30, Warmup: warm, Duration: dur}
+				if adaptive {
+					par.Adaptive, par.Streams = true, adaptiveStreams()
+				}
+				res, err := Measure(ctx, par)
 				cancel()
 				<-done
 				if err != nil {
 					t.Errorf("%s/%s/%s: %v", p.Name, br, tr, err)
 					continue
 				}
-				want := map[Transport]string{UDP: "relay/udp", TCP: "relay/tcp", TLS443: "relay/tls"}[tr]
+				want := map[Transport]string{UDP: "relay/udp", UDP443: "relay/udp", TCP: "relay/tcp", TLS443: "relay/tls"}[tr]
 				if res.RelayProtocol != want {
 					t.Errorf("%s/%s: Relay-Protokoll %q, erwartet %q", p.Name, tr, res.RelayProtocol, want)
 				}
@@ -153,6 +210,16 @@ func TestLatencyMatrix(t *testing.T) {
 	}
 	im.Set(Profile{})
 	fmt.Println()
+	if adaptive {
+		fmt.Println("| Profil | Transport | Bild p50 | Bild p95 | Bilder/s rechtzeitig (≤ 200 ms) | gesendete Bilder zu spät oder verloren | gesendet | Stufen | Eingabe zuverlässig p50 / p95 | Maus p50 / Verlust |")
+		fmt.Println("| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |")
+		for _, r := range results {
+			fmt.Printf("| %s | %s | %s | %s | %.1f | %.1f %% | %.2f Mbit/s | %s | %s / %s | %s / %.1f %% |\n",
+				r.Profile, r.Transport, fms(r.FrameP50ms), fms(r.FrameP95ms), r.DeliveredFPS, r.SentLatePct, r.SentMbps, r.StreamShare,
+				fms(r.InputReliableP50), fms(r.InputReliableP95), fms(r.InputFastP50), r.InputFastLossPct)
+		}
+		return
+	}
 	fmt.Println("| Profil | Bitrate | Transport | Bild p50 | Bild p95 | Bilder > 200 ms oder fehlend | Eingabe zuverlässig RTT p50 / p95 | Maus (unzuverlässig) RTT p50 / Verlust |")
 	fmt.Println("| --- | --- | --- | --- | --- | --- | --- | --- |")
 	for _, r := range results {
