@@ -226,3 +226,16 @@ Für mehr als ≈ 15.000 Geräte vorher das Limit für offene Dateien prüfen (`
 Ausgeführte Prüfungen: `go vet` und `gofmt` ohne Befund; `TestCompactTelemetryIsolation` und `TestTelemetryIngest` grün. `NOT RUN`: govulncheck, staticcheck, Lauf auf einer echten VM (siehe Empfehlung unten).
 
 **Empfehlung:** Einen Bestätigungslauf auf einer echten VM mit 4 Kernen, 16 GB RAM und SSD machen, mit Simulator auf einem zweiten Rechner. Dafür muss Timo entscheiden, ob er eine VM bereitstellt (z. B. Hyper-V) oder ob eine gemietete VM in Frage kommt (Kosten).
+
+### Bestätigungslauf auf einem VPS (Paket in `vps/`)
+
+Timo stellt dafür einen Hostinger-VPS bereit (2026-12-05). Damit auf dem VPS weder Go noch Rust nötig ist, baut der Workflow `poc-j-vps-paket` ein fertiges Paket (Artifact `daemonica-kapazitaet-linux-amd64`):
+- `bin/f-load.test` (vorkompilierte Tests) und `bin/loadsim` (Simulator), statisch gebaut für Linux x86_64;
+- die Migrationen aus PoC C und PoC J;
+- `messung.sh`: installiert bei Bedarf PostgreSQL 16, legt einen eigenen Cluster nur auf `127.0.0.1:55432` mit zufälligem Passwort an (Konfiguration wie oben, bei weniger als 16 GB RAM anteilig), hebt nur für den Testprozess das Limit für offene Dateien an und schreibt Ergebnisse und Systemdaten nach `results-<Datum>/`;
+- `ANLEITUNG.md`: Schritt-für-Schritt-Anleitung für Windows-PC und SSH.
+
+Der Workflow führt das Skript vor dem Hochladen einmal kurz auf dem Runner aus (500 und 2.000 Geräte, 1 Minute). Der Test nutzt `POC_LOADSIM_BIN`, wenn der Simulator vorgebaut ist; sonst baut er ihn wie bisher mit `go build`.
+
+Grenze: Simulator und Server laufen weiter auf **derselben** Maschine über Loopback. Der Simulator wird getrennt gemessen, belegt aber Kerne und Speicher mit.
+
