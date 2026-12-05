@@ -1,7 +1,7 @@
 # ADR-0023: Prozess-Sandbox für native Plugins (Windows und Linux)
 
-- Status: Proposed
-- Datum: 2026-11-30
+- Status: Accepted (freigegeben von Timo am 2026-12-05, mit Auflagen siehe unten)
+- Datum: 2026-11-30 (vorgeschlagen), 2026-12-05 (freigegeben)
 - Entscheider: Projektverantwortlicher
 - Bezug: ADR-0012 (Plugin-Architektur), E-10 (native Plugins in 1.0), O-007, R-005, PoC G (`poc/g-plugin-sandbox/`), PoC H (`poc/h-native-sandbox/`)
 
@@ -11,7 +11,7 @@ E-10 legt fest: Native Plugins kommen schon in 1.0. Ein natives Plugin ist ein f
 
 PoC H hat das für Windows (GitHub-Actions-Runner) und Linux (Cloud-Container, GitHub-Actions-Runner) mit einem absichtlich bösartigen Test-Plugin geprüft. Ergebnisse: `poc/h-native-sandbox/README.md`.
 
-## Entscheidung (Vorschlag)
+## Entscheidung
 
 ### Gemeinsame Regeln
 
@@ -82,7 +82,7 @@ Im Produkt kommen eine cgroup (systemd-Scope mit `MemoryMax`, `CPUQuota`, `Tasks
 ## Sicherheit / Datenschutz / Kosten
 
 - Alle Mechanismen sind Bordmittel von Windows und Linux. Neue Abhängigkeiten nur im Linux-Starter: `landlock` (MIT/Apache-2.0) und `seccompiler` (Apache-2.0, aus dem Firecracker-Projekt), dazu `windows-sys` (MIT/Apache-2.0) und `libc` (MIT/Apache-2.0). Keine Kosten, keine Netzwerkverbindungen.
-- Restrisiken (nicht akzeptiert, Entscheidung durch Timo):
+- Restrisiken (mit der Freigabe des ADR nicht ausdrücklich akzeptiert; sie bleiben in R-005 offen und brauchen eine eigene Entscheidung durch Timo):
   - **Kernel- oder Windows-Lücken** in den Sandbox-Mechanismen selbst. Gegenmaßnahme: Betriebssystem-Updates; native Plugins nur von freigegebenen Herausgebern.
   - **Linux-seccomp als Verbotsliste**: Ein unbekannter oder neuer Systemaufruf ist erlaubt, bis er auf der Liste steht.
   - **W^X unter Linux unvollständig**: Erst schreiben und später per `mprotect` ausführbar machen wird nicht verhindert (nur gleichzeitiges W+X).
@@ -92,5 +92,6 @@ Im Produkt kommen eine cgroup (systemd-Scope mit `MemoryMax`, `CPUQuota`, `Tasks
 ## Tests / Evidence / Review-Datum
 
 - PoC H: je 17 Tests unter Windows (Server 2025) und Linux (Kernel 6.18 und 7.0) mit bösartigem Test-Plugin, darunter Mutationstests je Schicht; alle grün. Ergebnisse und `NOT RUN`-Liste in `poc/h-native-sandbox/README.md`.
-- Vor der Umsetzung im Produkt: Erlaubnisliste für seccomp bewerten; cgroup-Grenzen und dynamische UID umsetzen und testen; Test auf Windows 10 Pro und Windows Server 2019/2022 als SYSTEM-Dienst (PoC lief als Administrator auf dem Runner).
+- **Auflagen der Freigabe (vor der Umsetzung im Produkt, jeweils mit Tests):** Erlaubnisliste für seccomp bewerten; cgroup-Grenzen und dynamische UID umsetzen und testen; Test auf Windows 10 Pro und Windows Server 2019/2022 als SYSTEM-Dienst (PoC lief als Administrator auf dem Runner).
+- Freigabe: Timo, 2026-12-05.
 - Review: bei jedem neuen Capability-Vorschlag für native Plugins, spätestens vor Release 1.0.

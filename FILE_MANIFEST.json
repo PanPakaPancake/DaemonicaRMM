@@ -40,8 +40,8 @@
     },
     {
       "path": "PROJECT_STATUS.md",
-      "size": 3582,
-      "sha256": "8bf1a2dcb682a8c53d8a003551168f1218e97c304a6c8440f86b100e5b08007f"
+      "size": 3624,
+      "sha256": "23527ec6eebfb0476e7adcd04c42a2bf2961babf9ffcc318ba940baa789aac0d"
     },
     {
       "path": "README.md",
@@ -175,13 +175,13 @@
     },
     {
       "path": "docs/adr/ADR-0023-native-plugin-process-sandbox.md",
-      "size": 9520,
-      "sha256": "4b1848cbb9db59b72523bfed7008797d44c3c4c0a74ec8658ae2dedaad014070"
+      "size": 9781,
+      "sha256": "a88911b0b7a923a6bcc5236117646892ec05616a76ae0a92508599d777dd6bd7"
     },
     {
       "path": "docs/adr/ADR_INDEX.md",
-      "size": 1847,
-      "sha256": "592c6169253d3d7833eed1cda0216a1969d02da4c2465da4b03849412e37fced"
+      "size": 1872,
+      "sha256": "3484d33d3563c8f67fcec6acd6cda904a57d557988d7d612db50e769efa0c675"
     },
     {
       "path": "docs/adr/ADR_TEMPLATE.md",
@@ -190,23 +190,23 @@
     },
     {
       "path": "docs/adr/CHANGELOG_DECISIONS.md",
-      "size": 4048,
-      "sha256": "ad71ac1d8d15551be93c3b4439154b02d7bd684b74754317001df1d59536639c"
+      "size": 4280,
+      "sha256": "c600e39990018704aca24a6b8429fc578315b7bb7e096e413ed4de13ddbfc82d"
     },
     {
       "path": "docs/adr/OPEN_DECISIONS.md",
-      "size": 3666,
-      "sha256": "7ee1c32eff85f8404082a11a9df2a79909afe692b33c43d31dfab07cb96f5765"
+      "size": 3782,
+      "sha256": "5c75e656c2874d0a54145b2fa47368543cf582a5adc48bb63e505dd2e779fec6"
     },
     {
       "path": "docs/adr/PHASE0_DECISIONS.md",
-      "size": 18643,
-      "sha256": "5d8a5a10eacb5497b4f31d3ef3ca5111945b02635b8b9466de01083dc7882254"
+      "size": 18722,
+      "sha256": "d37ac7b45e7f35652b3b8fb04bf0aad396b481328182366d06ae3606fabbb1d2"
     },
     {
       "path": "docs/adr/WORKSPACE_STATUS.md",
-      "size": 3273,
-      "sha256": "4885496fb67bc570dc6c82bee93bcf713c76695ecdb51504f6bca2994e9e07a9"
+      "size": 3472,
+      "sha256": "c53b687ad0d018d9854fb7d48a0f60da7cf672eb8d03a6a9202e78129e8a018e"
     },
     {
       "path": "docs/architecture/AGENT_ARCHITECTURE.md",
@@ -355,8 +355,8 @@
     },
     {
       "path": "docs/security/RISK_REGISTER.md",
-      "size": 8876,
-      "sha256": "b3132090ef37e193e74cb9fe1d46582b690e61b31e95863b4f5c92b95bc064d4"
+      "size": 8924,
+      "sha256": "a3f0029bb31472540197592cc1a00552feb29f428ca3db38ee5442dde2af286b"
     },
     {
       "path": "docs/security/SECURITY_BASELINE.md",

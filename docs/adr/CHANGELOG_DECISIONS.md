@@ -76,3 +76,7 @@ Dieses Dokument fasst den aktuellen Stand aus der Konzeptionsdiskussion zusammen
 - E-14 Datenbankzugang nur für Projektrollen; IDs bleiben in NOTIFY, nie Befehlsinhalt.
 
 Details, Optionen und Begründungen: `docs/adr/PHASE0_DECISIONS.md`.
+
+## Entscheidungen 2026-12-05 (Timo)
+
+- ADR-0023 (Prozess-Sandbox für native Plugins, Windows LPAC + Job Object, Linux Landlock + seccomp) freigegeben, mit Auflagen vor der Umsetzung im Produkt. Restrisiken bleiben in R-005 offen.

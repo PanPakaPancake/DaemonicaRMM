@@ -26,4 +26,4 @@ ADRs dokumentieren Entscheidungen, Kontext, Konsequenzen und spätere Änderunge
 | ADR-0020 | UX/Branding | Accepted |
 | ADR-0021 | Migration und Offboarding | Accepted |
 | ADR-0022 | Signierter, verbindungsgebundener Tenant-Kontext (zu ADR-0006, O-001) | Accepted (2026-11-30, mit Auflagen für Phase 1) |
-| ADR-0023 | Prozess-Sandbox für native Plugins (Windows LPAC + Job Object, Linux Landlock + seccomp; zu ADR-0012, O-007) | Proposed (2026-11-30, PoC H) |
+| ADR-0023 | Prozess-Sandbox für native Plugins (Windows LPAC + Job Object, Linux Landlock + seccomp; zu ADR-0012, O-007) | Accepted (2026-12-05, mit Auflagen vor der Umsetzung) |
