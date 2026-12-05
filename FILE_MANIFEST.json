@@ -24,6 +24,11 @@
       "sha256": "79c0d3afbd4c5e8151d01001ba709af5be963b013034c85251b7775a874a5a2b"
     },
     {
+      "path": ".github/workflows/poc-j-vps-paket.yml",
+      "size": 2412,
+      "sha256": "cbdc0642e3567617e67f10c49dc043389b7ca5d603c043fc2a45becc5dca2fb8"
+    },
+    {
       "path": ".gitignore",
       "size": 310,
       "sha256": "b44062e178d7a7f4b53a7f61156af362a6a1684a47fc9cdd98512e56d3860f07"
@@ -720,8 +725,8 @@
     },
     {
       "path": "poc/f-load/README.md",
-      "size": 17922,
-      "sha256": "a34012d4c91185307e06565e3b1daf0be4869bd12b966b1db5f725a7c30fc654"
+      "size": 19127,
+      "sha256": "59675f41c892e1155742eb9fa7efe28c2f42ba84404063483029f1aa5c607da8"
     },
     {
       "path": "poc/f-load/agents_test.go",
@@ -750,8 +755,8 @@
     },
     {
       "path": "poc/f-load/harness_test.go",
-      "size": 5253,
-      "sha256": "1bdbecb36083e48fc19da0873b8c288ffae58cefb589f52a4874256b45809343"
+      "size": 5506,
+      "sha256": "db429632654ad07672dd1b632e669abc5b8b6a48769d2d2bb36ac37ba6efb88f"
     },
     {
       "path": "poc/f-load/migrations/00004_telemetry.sql",
@@ -767,6 +772,21 @@
       "path": "poc/f-load/telemetry_test.go",
       "size": 5945,
       "sha256": "cc6c0bdeec985465219fd98e13809c743b08549b7716054e23a772ab1ba6b746"
+    },
+    {
+      "path": "poc/f-load/vps/ANLEITUNG.md",
+      "size": 4284,
+      "sha256": "f4fb6faccef6eec50e0292a5e49e87b757f8df12737afb6d098cda3cf1b13eb5"
+    },
+    {
+      "path": "poc/f-load/vps/build-paket.sh",
+      "size": 1331,
+      "sha256": "c3493412009b43e0e0506f2931593fa60985a84a58e39ab036b4611b3fc51252"
+    },
+    {
+      "path": "poc/f-load/vps/messung.sh",
+      "size": 10104,
+      "sha256": "8efa2a113661ad893a983f408519ef57f76ecf270d90110ea281cf6bf4c67dc5"
     },
     {
       "path": "poc/g-plugin-sandbox/Cargo.lock",

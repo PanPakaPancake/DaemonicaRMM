@@ -1,0 +1,70 @@
+# PoC J: baut das Paket für die Kapazitätsmessung auf einer echten Linux-VM (VPS).
+# Ergebnis ist das Artifact "daemonica-kapazitaet-linux-amd64" (Testprogramm, Simulator,
+# Migrationen, Skript messung.sh, Anleitung). Vorher: go vet, gofmt und ein kurzer
+# Probelauf des Skripts gegen PostgreSQL 16 auf dem Runner.
+# GitHub-gehostete Runner sind für öffentliche Repositories kostenlos. Keine Secrets,
+# nur Leserechte.
+name: poc-j-vps-paket
+
+on:
+  pull_request:
+    paths:
+      - 'poc/f-load/**'
+      - 'poc/b-agent-comm/server/**'
+      - 'poc/c-e2e/**'
+      - 'poc/c-job-queue/**'
+      - 'poc/a-tenant-context/**'
+      - '.github/workflows/poc-j-vps-paket.yml'
+  push:
+    branches: [main]
+    paths:
+      - 'poc/f-load/**'
+      - '.github/workflows/poc-j-vps-paket.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  paket:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    defaults:
+      run:
+        working-directory: poc/f-load
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version-file: poc/f-load/go.mod
+          cache: false
+
+      - name: Formatierung und go vet
+        run: |
+          test -z "$(gofmt -l .)" || { gofmt -l .; exit 1; }
+          go vet ./...
+
+      - name: Paket bauen
+        run: vps/build-paket.sh
+
+      # Der Runner hat ein vorinstalliertes PostgreSQL; es wird nicht gestartet. Das Skript
+      # installiert bei Bedarf PostgreSQL 16 und legt einen eigenen Cluster an.
+      - name: Probelauf des Skripts (500 und 2.000 Geräte, 1 Minute)
+        run: |
+          mkdir -p "$RUNNER_TEMP/probe"
+          tar -xzf vps/dist/daemonica-kapazitaet-linux-amd64.tar.gz -C "$RUNNER_TEMP/probe"
+          cd "$RUNNER_TEMP/probe/daemonica-kapazitaet-linux-amd64"
+          sudo ./messung.sh --geraete 500,2000 --fenster 1m
+          sudo ./messung.sh --aufraeumen
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: daemonica-kapazitaet-linux-amd64
+          path: |
+            poc/f-load/vps/dist/daemonica-kapazitaet-linux-amd64.tar.gz
+            poc/f-load/vps/dist/daemonica-kapazitaet-linux-amd64.tar.gz.sha256
+          retention-days: 30
+          if-no-files-found: error
