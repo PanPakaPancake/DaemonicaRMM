@@ -24,7 +24,7 @@ Quellen sind die PoC-Berichte unter `poc/`, `docs/adr/OPEN_DECISIONS.md` und `do
 | E-07 | Fernsteuerung: WebRTC-Bibliothek im Rust-Agent | ✅ | **Entschieden 2026-11-30: webrtc-rs**, libwebrtc als Rückfall nach Reifetest. |
 | E-08 | Fernsteuerung: Video-Codec | ✅ | **Entschieden 2026-11-30: VP9 Standard, VP8 Rückfall**, kein H.264. |
 | E-09 | Fernsteuerung: Ports des Relays | ✅ | **Entschieden 2026-11-30: alles über Port 443** mit SNI-Weiterleitung (Portal, Agent-Gateway, TURN über TLS). TURN über TLS/TCP ist in Phase 1 auf Latenz zu testen. |
-| E-10 | Plugins: Native Plugins in 1.0? | ✅ | **Entschieden 2026-11-30: ja, native Plugins in 1.0.** Voraussetzung: eigener PoC für die Prozess-Sandbox unter Windows (AppContainer/LPAC, Job Object) und Linux sowie ein ADR, bevor native Plugins umgesetzt werden. |
+| E-10 | Plugins: Native Plugins in 1.0? | ✅ | **Entschieden 2026-11-30: ja, native Plugins in 1.0.** Voraussetzung: eigener PoC für die Prozess-Sandbox unter Windows (AppContainer/LPAC, Job Object) und Linux sowie ein ADR, bevor native Plugins umgesetzt werden. Nachtrag 2026-12-05: PoC H erledigt, ADR-0023 von Timo freigegeben (Accepted). |
 | E-11 | Plugins: WASM-Runtime | ✅ | **Entschieden 2026-11-30: wasmtime im Agent/Collector, wazero im Go-Server.** |
 | E-12 | Plugins: Cache für vorkompilierte Module (R-029) | ✅ | **Entschieden 2026-11-30: kein Cache in 1.0.** |
 | E-13 | Plugins: Updates ohne neue Freigabe? | ✅ | **Entschieden 2026-11-30: jede Version braucht Freigabe; Ein-Klick ohne neue Rechte**; Automatik pro Plugin einschaltbar, standardmäßig aus. |
