@@ -11,14 +11,43 @@ import (
 )
 
 type Querier interface {
+	AckOutbox(ctx context.Context, arg AckOutboxParams) (bool, error)
+	// Audit-Log (Migration 00003). Läuft im signierten Tenant-Kontext.
+	// seq, id, occurred_at und Hashes setzt der Datenbank-Trigger.
+	AppendAuditEvent(ctx context.Context, arg AppendAuditEventParams) error
+	ClaimDueSchedules(ctx context.Context, names []string) ([]string, error)
+	ClaimJobs(ctx context.Context, arg ClaimJobsParams) ([]ClaimJobsRow, error)
+	ClaimOutbox(ctx context.Context, arg ClaimOutboxParams) ([]ClaimOutboxRow, error)
+	CompleteJob(ctx context.Context, arg CompleteJobParams) (bool, error)
 	// Abfragen auf core.tenants. Alle laufen im signierten Tenant-Kontext
 	// (tenantctx.Signer.InTx); RLS filtert zusätzlich zur Anwendungsautorisierung.
 	// Bewusst ohne WHERE tenant_id = ... als einziger Schutz: die Datenbank
 	// erzwingt die Trennung selbst.
 	CreateTenant(ctx context.Context, arg CreateTenantParams) (CoreTenant, error)
+	// Interne Jobs und Wartungsplan (Migration 00005).
+	// Mit Idempotenzschlüssel: liefert bei einem Duplikat keine Zeile (pgx.ErrNoRows).
+	EnqueueJob(ctx context.Context, arg EnqueueJobParams) (pgtype.UUID, error)
+	ExtendJobLease(ctx context.Context, arg ExtendJobLeaseParams) (bool, error)
+	// '' = Lease verloren.
+	FailJob(ctx context.Context, arg FailJobParams) (string, error)
+	GetJob(ctx context.Context, arg GetJobParams) (GetJobRow, error)
+	GetJobByIdempotencyKey(ctx context.Context, arg GetJobByIdempotencyKeyParams) (pgtype.UUID, error)
+	// Im Tenant-Kontext des Events (Worker-Rolle).
+	GetOutboxPayload(ctx context.Context, arg GetOutboxPayloadParams) (GetOutboxPayloadRow, error)
 	GetTenant(ctx context.Context, id pgtype.UUID) (CoreTenant, error)
+	// Transactional Outbox (Migration 00004).
+	InsertOutboxEvent(ctx context.Context, arg InsertOutboxEventParams) (pgtype.UUID, error)
+	ListAuditEvents(ctx context.Context, arg ListAuditEventsParams) ([]ListAuditEventsRow, error)
 	ListTenants(ctx context.Context) ([]CoreTenant, error)
+	// 0 Zeilen = dieser Empfänger hat das Event schon verarbeitet.
+	MarkInboxProcessed(ctx context.Context, arg MarkInboxProcessedParams) (int64, error)
+	// '' = Lease verloren.
+	NackOutbox(ctx context.Context, arg NackOutboxParams) (string, error)
+	PurgeFinishedJobs(ctx context.Context, arg PurgeFinishedJobsParams) (int64, error)
+	PurgeOutbox(ctx context.Context, arg PurgeOutboxParams) (int64, error)
+	ReapExpiredJobLeases(ctx context.Context) (int64, error)
 	RenameTenant(ctx context.Context, arg RenameTenantParams) (int64, error)
+	VerifyAuditChain(ctx context.Context, pTenant pgtype.UUID) (VerifyAuditChainRow, error)
 }
 
 var _ Querier = (*Queries)(nil)

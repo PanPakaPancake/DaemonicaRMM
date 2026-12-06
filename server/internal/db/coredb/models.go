@@ -5,8 +5,78 @@
 package coredb
 
 import (
+	"database/sql/driver"
+	"fmt"
+
 	"github.com/jackc/pgx/v5/pgtype"
 )
+
+type JobsJobStatus string
+
+const (
+	JobsJobStatusPending   JobsJobStatus = "pending"
+	JobsJobStatusRunning   JobsJobStatus = "running"
+	JobsJobStatusSucceeded JobsJobStatus = "succeeded"
+	JobsJobStatusDead      JobsJobStatus = "dead"
+)
+
+func (e *JobsJobStatus) Scan(src interface{}) error {
+	switch s := src.(type) {
+	case []byte:
+		*e = JobsJobStatus(s)
+	case string:
+		*e = JobsJobStatus(s)
+	default:
+		return fmt.Errorf("unsupported scan type for JobsJobStatus: %T", src)
+	}
+	return nil
+}
+
+type NullJobsJobStatus struct {
+	JobsJobStatus JobsJobStatus
+	Valid         bool // Valid is true if JobsJobStatus is not NULL
+}
+
+// Scan implements the Scanner interface.
+func (ns *NullJobsJobStatus) Scan(value interface{}) error {
+	if value == nil {
+		ns.JobsJobStatus, ns.Valid = "", false
+		return nil
+	}
+	ns.Valid = true
+	return ns.JobsJobStatus.Scan(value)
+}
+
+// Value implements the driver Valuer interface.
+func (ns NullJobsJobStatus) Value() (driver.Value, error) {
+	if !ns.Valid {
+		return nil, nil
+	}
+	return string(ns.JobsJobStatus), nil
+}
+
+type AuditChainHead struct {
+	TenantID pgtype.UUID
+	LastSeq  int64
+	LastHash []byte
+}
+
+type AuditEvent struct {
+	TenantID   pgtype.UUID
+	Seq        int64
+	ID         pgtype.UUID
+	OccurredAt pgtype.Timestamptz
+	ActorType  string
+	ActorID    pgtype.Text
+	Action     string
+	TargetType pgtype.Text
+	TargetID   pgtype.Text
+	Outcome    string
+	RequestID  pgtype.Text
+	Details    []byte
+	PrevHash   []byte
+	Hash       []byte
+}
 
 type CoreTenant struct {
 	ID        pgtype.UUID
@@ -19,4 +89,51 @@ type CtxHmacKey struct {
 	KeyID     string
 	Secret    []byte
 	CreatedAt pgtype.Timestamptz
+}
+
+type EventsInbox struct {
+	TenantID    pgtype.UUID
+	Consumer    string
+	EventID     pgtype.UUID
+	ProcessedAt pgtype.Timestamptz
+}
+
+type EventsOutbox struct {
+	TenantID    pgtype.UUID
+	ID          pgtype.UUID
+	EventType   string
+	Payload     []byte
+	CreatedAt   pgtype.Timestamptz
+	Attempts    int32
+	LeaseToken  pgtype.UUID
+	LeaseUntil  pgtype.Timestamptz
+	AvailableAt pgtype.Timestamptz
+	LastError   pgtype.Text
+	PublishedAt pgtype.Timestamptz
+	DeadAt      pgtype.Timestamptz
+}
+
+type JobsJob struct {
+	TenantID       pgtype.UUID
+	ID             pgtype.UUID
+	Kind           string
+	Payload        []byte
+	Status         JobsJobStatus
+	Priority       int16
+	RunAt          pgtype.Timestamptz
+	Attempts       int32
+	MaxAttempts    int32
+	LeaseToken     pgtype.UUID
+	LeaseUntil     pgtype.Timestamptz
+	LastError      pgtype.Text
+	IdempotencyKey pgtype.Text
+	CreatedAt      pgtype.Timestamptz
+	FinishedAt     pgtype.Timestamptz
+}
+
+type JobsSchedule struct {
+	Name      string
+	Every     pgtype.Interval
+	NextRunAt pgtype.Timestamptz
+	LastRunAt pgtype.Timestamptz
 }

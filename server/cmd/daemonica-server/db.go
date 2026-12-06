@@ -24,6 +24,7 @@ const (
 	envMigratorURL    = "DAEMONICA_DB_MIGRATOR_URL"
 	envAppPWFile      = "DAEMONICA_DB_APP_PASSWORD_FILE"      // #nosec G101 -- Name einer Variable, kein Passwort
 	envMigratorPWFile = "DAEMONICA_DB_MIGRATOR_PASSWORD_FILE" // #nosec G101 -- Name einer Variable, kein Passwort
+	envWorkerPWFile   = "DAEMONICA_DB_WORKER_PASSWORD_FILE"   // #nosec G101 -- Name einer Variable, kein Passwort
 )
 
 const dbUsage = `Datenbankverwaltung (nicht Teil des normalen Starts):
@@ -40,11 +41,11 @@ const dbUsage = `Datenbankverwaltung (nicht Teil des normalen Starts):
                                         und Ablauf der Kontext-Gültigkeit)
 
 Bei bootstrap werden die Passwörter der Login-Rollen aus Dateien gelesen,
-falls %s bzw. %s gesetzt sind.
+falls %s, %s bzw. %s gesetzt sind.
 `
 
 func runDB(ctx context.Context, args []string, stdout, stderr io.Writer, getenv func(string) string) error {
-	usage := fmt.Sprintf(dbUsage, envSuperURL, envMigratorURL, envAppPWFile, envMigratorPWFile)
+	usage := fmt.Sprintf(dbUsage, envSuperURL, envMigratorURL, envAppPWFile, envMigratorPWFile, envWorkerPWFile)
 	if len(args) == 0 {
 		fmt.Fprint(stderr, usage)
 		return errUsage
@@ -70,7 +71,7 @@ func runDB(ctx context.Context, args []string, stdout, stderr io.Writer, getenv 
 		if err := dbadmin.Bootstrap(ctx, conn); err != nil {
 			return err
 		}
-		for role, env := range map[string]string{dbadmin.RoleApp: envAppPWFile, dbadmin.RoleMigrator: envMigratorPWFile} {
+		for role, env := range map[string]string{dbadmin.RoleApp: envAppPWFile, dbadmin.RoleMigrator: envMigratorPWFile, dbadmin.RoleWorker: envWorkerPWFile} {
 			path := getenv(env)
 			if path == "" {
 				continue

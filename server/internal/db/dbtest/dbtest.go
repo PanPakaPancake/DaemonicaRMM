@@ -30,9 +30,11 @@ type Env struct {
 	SuperURL    string // Superuser, Zieldatenbank (umgeht RLS; nur für Prüfungen)
 	MigratorURL string
 	AppURL      string
+	WorkerURL   string
 	Super       *pgxpool.Pool
 	Migrator    *pgxpool.Pool
 	App         *pgxpool.Pool
+	Worker      *pgxpool.Pool
 	Key         tenantctx.Key
 	Signer      *tenantctx.Signer
 }
@@ -85,7 +87,13 @@ func NewAt(tb testing.TB, version int64) *Env {
 	if _, err := root.Exec(ctx, "CREATE DATABASE "+pgx.Identifier{e.Name}.Sanitize()); err != nil {
 		tb.Fatal(err)
 	}
-	_ = root.Close(ctx)
+	// Rollen sind clusterweit. Testpakete laufen parallel; gleichzeitige
+	// ALTER ROLE/GRANT führen sonst zu "tuple concurrently updated".
+	// Die Sperre gilt bis zum Schließen von root nach dem Bootstrap.
+	if _, err := root.Exec(ctx, "SELECT pg_advisory_lock(7464501)"); err != nil {
+		tb.Fatal(err)
+	}
+	defer func() { _ = root.Close(ctx) }()
 	tb.Cleanup(func() {
 		e.closePools()
 		c, err := pgx.Connect(context.Background(), admin)
@@ -107,7 +115,7 @@ func NewAt(tb testing.TB, version int64) *Env {
 		r.User = url.UserPassword(role, rolePassword(admin, role))
 		return r.String()
 	}
-	e.MigratorURL, e.AppURL = roleURL(dbadmin.RoleMigrator), roleURL(dbadmin.RoleApp)
+	e.MigratorURL, e.AppURL, e.WorkerURL = roleURL(dbadmin.RoleMigrator), roleURL(dbadmin.RoleApp), roleURL(dbadmin.RoleWorker)
 
 	su, err := pgx.Connect(ctx, e.SuperURL)
 	if err != nil {
@@ -116,12 +124,13 @@ func NewAt(tb testing.TB, version int64) *Env {
 	if err := dbadmin.Bootstrap(ctx, su); err != nil {
 		tb.Fatal(err)
 	}
-	for _, role := range []string{dbadmin.RoleMigrator, dbadmin.RoleApp} {
+	for _, role := range []string{dbadmin.RoleMigrator, dbadmin.RoleApp, dbadmin.RoleWorker} {
 		if err := dbadmin.SetPassword(ctx, su, role, rolePassword(admin, role)); err != nil {
 			tb.Fatal(err)
 		}
 	}
 	_ = su.Close(ctx)
+	_ = root.Close(ctx) // gibt die Bootstrap-Sperre frei
 
 	if err := dbadmin.MigrateTo(ctx, e.MigratorURL, version, nil); err != nil {
 		tb.Fatal(err)
@@ -130,6 +139,7 @@ func NewAt(tb testing.TB, version int64) *Env {
 	e.Super = mustPool(tb, e.SuperURL, 4)
 	e.Migrator = mustPool(tb, e.MigratorURL, 4)
 	e.App = mustPool(tb, e.AppURL, 10)
+	e.Worker = mustPool(tb, e.WorkerURL, 12)
 
 	if version == 0 {
 		e.Key, err = tenantctx.GenerateKey("k1")
@@ -160,7 +170,7 @@ func (e *Env) AddKey(tb testing.TB, k tenantctx.Key) {
 }
 
 func (e *Env) closePools() {
-	for _, p := range []*pgxpool.Pool{e.App, e.Migrator, e.Super} {
+	for _, p := range []*pgxpool.Pool{e.App, e.Worker, e.Migrator, e.Super} {
 		if p != nil {
 			p.Close()
 		}
@@ -179,4 +189,19 @@ func mustPool(tb testing.TB, connString string, size int) *pgxpool.Pool {
 		tb.Fatal(fmt.Errorf("pool: %w", err))
 	}
 	return p
+}
+
+// CreateTenants legt Mandanten mit den angegebenen IDs an, jeden in seinem
+// eigenen signierten Kontext.
+func (e *Env) CreateTenants(tb testing.TB, ids ...string) {
+	tb.Helper()
+	for _, id := range ids {
+		err := e.Signer.InTx(context.Background(), e.App, []string{id}, func(tx pgx.Tx) error {
+			_, err := tx.Exec(context.Background(), "INSERT INTO core.tenants (id, name) VALUES ($1, $2)", id, "Mandant "+id[:8])
+			return err
+		})
+		if err != nil {
+			tb.Fatalf("Mandant %s anlegen: %v", id, err)
+		}
+	}
 }
