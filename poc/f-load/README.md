@@ -240,3 +240,54 @@ Der Workflow führt das Skript vor dem Hochladen einmal kurz auf dem Runner aus 
 
 Grenze: Simulator und Server laufen weiter auf **derselben** Maschine über Loopback. Der Simulator wird getrennt gemessen, belegt aber Kerne und Speicher mit.
 
+
+### Ergebnisse auf dem VPS (2026-12-06)
+
+**Umgebung:** Hostinger KVM 2, nur für den Test genutzt
+- **2 Kerne** (AMD EPYC 9354P), **8 GB RAM** (7,7 GiB nutzbar), 100 GB SSD, kein Swap
+- Ubuntu 26.04.1 LTS, Kernel 7.0, PostgreSQL 16.16 aus apt.postgresql.org
+- Konfiguration anteilig: `shared_buffers` 1,9 GB, `effective_cache_size` 5,8 GB (sonst wie oben)
+- Limit offene Dateien für den Testprozess: 1.048.576
+- Simulator auf derselben Maschine (Loopback), Messfenster 5 Minuten je Größe, 60 s Anlauf
+
+| Geräte | Server-CPU gesamt | davon Gateway + Schreiber | davon PostgreSQL | Simulator-CPU | Gateway-RSS | PostgreSQL-PSS | Messwertzeilen/s | Schreiblatenz p95 | Verdichtung 5 min | Verdichtung 1 h |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| 2.500 | 0,10 Kerne | 0,07 | 0,04 | 0,04 | 279 MiB | 145 MiB | 42 | 6 ms | 0,3 s | 0,6 s |
+| 5.000 | 0,19 Kerne | 0,13 | 0,06 | 0,07 | 533 MiB | 210 MiB | 83 | 7 ms | 0,6 s | 1,1 s |
+| 10.000 | 0,34 Kerne | 0,23 | 0,11 | 0,11 | 1.003 MiB | 326 MiB | 167 | 10 ms | 1,0 s | 2,2 s |
+| 20.000 | 0,59 Kerne | 0,41 | 0,18 | 0,17 | 1.985 MiB | 558 MiB | 333 | 15 ms | 2,4 s | 4,4 s |
+
+- In allen Läufen: 0 Schreibfehler, 0 Sitzungsabbrüche, Soll-Rate erreicht, Verdichtung vollständig. `TestCapacity` und `TestCompactTelemetryIsolation` grün.
+- Die Fehler im PostgreSQL-Protokoll (RLS-, FK- und Rechteverletzungen) stammen aus den Negativtests von `TestCompactTelemetryIsolation` und sind erwartet.
+- Platz je Zeile bestätigt: Rohzeile ≈ 245 Byte, Verdichtungszeile ≈ 465 Byte.
+- **20.000 Geräte liefen durch.** Im Container scheiterte diese Größe am Limit von 20.000 offenen Dateien. Das bestätigt den Befund: Mit `LimitNOFILE` deutlich über der Geräteanzahl ist 20.000 kein Problem.
+- **Steal-Zeit:** Während des Laufs (≈ 30 min) gingen ≈ 260 CPU-Sekunden an andere VMs des Hosts, also ≈ 7 % der Rechenzeit. Auf geteilten VPS ist das normal. Die gemessenen CPU-Werte sind trotzdem gültig, weil sie die tatsächlich genutzte Rechenzeit zählen.
+
+**Vergleich mit dem Container (4 Kerne):** Bei 10.000 Geräten 0,34 statt 0,28 Kerne und 1.003 statt 1.060 MiB Gateway. Die Werte passen also auf beiden Maschinen zusammen, und der Bedarf wächst linear mit der Gerätezahl. Gemessen pro 1.000 Geräte:
+- CPU ≈ 0,03 Kerne
+- Gateway-Speicher ≈ 100 MiB
+- PostgreSQL-Speicher ≈ 25 MiB plus Grundbedarf ≈ 90 MiB (ohne `shared_buffers`, die PostgreSQL bei Bedarf füllt)
+- Plattenplatz für Messwerte nach E-02 ≈ 9,2 GB (Hochrechnung oben)
+
+### Größenempfehlung (Vorschlag, noch nicht beschlossen)
+
+Gemessen ist nur der **Normalbetrieb** (siehe Grenzen oben). Die Empfehlung plant deshalb großzügige Reserven ein:
+- CPU: Normalbetrieb höchstens ≈ 25 % der Kerne. Der Rest bleibt für Wiederverbindungs-Stürme, Befehlsschübe, Portal, Berichte, Sicherungen und Fernsteuerungs-Relay.
+- RAM: Gateway + PostgreSQL + 25 % `shared_buffers` + mindestens 2 GB für Betriebssystem, Portal und Puffer.
+- Platte: Messwerte × 1,5 (WAL, Indizes für Abfragen, eine zusätzliche Partition vor dem Löschen) + 20 GB für System und übrige Daten. Sicherungen gehören auf ein anderes Ziel.
+
+| Geräte (bis) | Kerne | RAM | SSD | Begründung |
+| --- | --- | --- | --- | --- |
+| 2.500 | 2 | 4 GB | 60 GB | CPU ≈ 0,1 Kerne, RAM ≈ 0,5 GB, Messwerte ≈ 23 GB |
+| 5.000 | 2 | 8 GB | 100 GB | CPU ≈ 0,2 Kerne, RAM ≈ 0,8 GB, Messwerte ≈ 46 GB. **Entspricht dem getesteten VPS.** |
+| 10.000 | 4 | 16 GB | 200 GB | CPU ≈ 0,35 Kerne, RAM ≈ 1,4 GB, Messwerte ≈ 92 GB. **Referenz-VM.** |
+| 20.000 | 8 | 32 GB | 400 GB | CPU ≈ 0,6 Kerne, RAM ≈ 2,6 GB, Messwerte ≈ 175 GB |
+
+Einordnung:
+- **Platte ist der begrenzende Faktor, nicht CPU oder RAM.** Der getestete VPS mit 2 Kernen und 8 GB hat 20.000 Geräte im Normalbetrieb verkraftet (0,6 Kerne, ≈ 2,5 GB Server-RAM). Seine 100-GB-Platte reicht nach E-02 aber nur für etwa 5.000 Geräte mit Reserve.
+- Die Kern- und RAM-Werte für 10.000 und 20.000 sind bewusst großzügig, weil Lastspitzen und Portal hier nicht gemessen sind. Wer Platte separat erweitern kann, kommt eventuell mit weniger Kernen aus. Das sollte erst nach einem Lauf mit `--mit-lastspitzen` (Befehlsschub und Wiederverbindungs-Sturm) und einem Portal-Lasttest entschieden werden.
+- Bei kürzerer oder längerer Aufbewahrung als in E-02 ändert sich die Plattenspalte entsprechend.
+
+**Das ist weiterhin kein Kapazitätsnachweis im Sinne von R-011.** Es ist eine belegte Grundlage für eine Größenempfehlung im Normalbetrieb. Die Empfehlung ist ein Vorschlag; die Entscheidung liegt bei Timo.
+
+`NOT RUN` auf dem VPS: `--mit-lastspitzen`, Portal/API-Last, Fernsteuerung, Autovacuum und Partitionswechsel über Tage, Sicherung.
