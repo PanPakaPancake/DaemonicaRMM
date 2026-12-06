@@ -1,0 +1,35 @@
+# Sicherheitskritische Pfade (Entscheidung D-07, docs/adr/PHASE1_DECISIONS.md).
+# PRs, die einen dieser Pfade ändern, mergt der Projektverantwortliche selbst.
+# Alle übrigen PRs darf Claude bei grüner CI mergen.
+# Pfade für spätere Module sind schon eingetragen, damit sie ab dem ersten
+# PR geschützt sind.
+
+# Projektregeln, CI und Prüfwerkzeuge
+/CLAUDE.md                          @PanPakaPancake
+/.github/                           @PanPakaPancake
+/tools/licenses/                    @PanPakaPancake
+/agent/deny.toml                    @PanPakaPancake
+
+# Architektur- und Sicherheitsentscheidungen
+/docs/adr/                          @PanPakaPancake
+/docs/security/                     @PanPakaPancake
+
+# Datenbank: Migrationen, Rollen, RLS, Tenant-Kontext (M2)
+/server/migrations/                 @PanPakaPancake
+/server/internal/db/                @PanPakaPancake
+/server/internal/tenant/            @PanPakaPancake
+
+# Anmeldung, Sitzungen, Tokens, Rechte (M5)
+/server/internal/identity/          @PanPakaPancake
+/server/internal/auth/              @PanPakaPancake
+/server/internal/authz/             @PanPakaPancake
+
+# Kryptografie, PKI, Agent-Gateway (M7)
+/server/internal/crypto/            @PanPakaPancake
+/server/internal/pki/               @PanPakaPancake
+/server/internal/gateway/           @PanPakaPancake
+/proto/                             @PanPakaPancake
+/agent/crates/                      @PanPakaPancake
+
+# Auslieferung und Betrieb (M8)
+/deploy/                            @PanPakaPancake

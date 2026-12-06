@@ -1,0 +1,83 @@
+// Package config lädt die Serverkonfiguration aus Umgebungsvariablen.
+//
+// Geheimnisse werden hier bewusst nicht geladen; dafür gibt es in späteren
+// Meilensteinen einen eigenen Weg (Dateien mit restriktiven Rechten).
+package config
+
+import (
+	"errors"
+	"fmt"
+	"log/slog"
+	"net"
+	"strconv"
+	"strings"
+	"time"
+)
+
+// Config enthält alle Einstellungen, die der Server beim Start braucht.
+type Config struct {
+	// HTTPAddr ist die Adresse, auf der die HTTP-API lauscht (host:port).
+	HTTPAddr string
+	// LogLevel steuert die Ausführlichkeit der Logs.
+	LogLevel slog.Level
+	// ShutdownTimeout begrenzt, wie lange laufende Anfragen beim Beenden
+	// noch abgeschlossen werden dürfen.
+	ShutdownTimeout time.Duration
+}
+
+// Defaults sind sichere Standardwerte. Die API lauscht standardmäßig nur
+// lokal; erreichbar von außen wird sie erst über den Reverse Proxy.
+var Defaults = Config{
+	HTTPAddr:        "127.0.0.1:8080",
+	LogLevel:        slog.LevelInfo,
+	ShutdownTimeout: 15 * time.Second,
+}
+
+const (
+	envHTTPAddr        = "DAEMONICA_HTTP_ADDR"
+	envLogLevel        = "DAEMONICA_LOG_LEVEL"
+	envShutdownTimeout = "DAEMONICA_SHUTDOWN_TIMEOUT"
+)
+
+// Load liest die Konfiguration über getenv (in Tests ersetzbar) und prüft sie.
+// Ungültige Werte führen zu einem Fehler statt zu einem stillen Fallback.
+func Load(getenv func(string) string) (Config, error) {
+	cfg := Defaults
+	var errs []error
+
+	if v := strings.TrimSpace(getenv(envHTTPAddr)); v != "" {
+		if _, port, err := net.SplitHostPort(v); err != nil {
+			errs = append(errs, fmt.Errorf("%s: ungültige Adresse %q: %w", envHTTPAddr, v, err))
+		} else if p, err := strconv.Atoi(port); err != nil || p < 1 || p > 65535 {
+			errs = append(errs, fmt.Errorf("%s: ungültiger Port %q", envHTTPAddr, port))
+		} else {
+			cfg.HTTPAddr = v
+		}
+	}
+
+	if v := strings.TrimSpace(getenv(envLogLevel)); v != "" {
+		var lvl slog.Level
+		if err := lvl.UnmarshalText([]byte(v)); err != nil {
+			errs = append(errs, fmt.Errorf("%s: unbekannte Stufe %q", envLogLevel, v))
+		} else {
+			cfg.LogLevel = lvl
+		}
+	}
+
+	if v := strings.TrimSpace(getenv(envShutdownTimeout)); v != "" {
+		d, err := time.ParseDuration(v)
+		switch {
+		case err != nil:
+			errs = append(errs, fmt.Errorf("%s: ungültige Dauer %q", envShutdownTimeout, v))
+		case d < time.Second || d > 5*time.Minute:
+			errs = append(errs, fmt.Errorf("%s: %s liegt außerhalb von 1s bis 5m", envShutdownTimeout, d))
+		default:
+			cfg.ShutdownTimeout = d
+		}
+	}
+
+	if len(errs) > 0 {
+		return Config{}, errors.Join(errs...)
+	}
+	return cfg, nil
+}

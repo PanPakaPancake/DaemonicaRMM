@@ -1,0 +1,26 @@
+# Rust-Workspace für die Agent-Bausteine (Phase 1 / M1).
+# Der echte Windows-Agent (Dienst + Tauri-GUI) folgt in Phase 2.
+[workspace]
+resolver = "3"
+members = ["crates/testagent"]
+
+[workspace.package]
+version = "0.0.0"
+edition = "2024"
+license = "AGPL-3.0-only"
+publish = false
+rust-version = "1.97"
+
+[workspace.lints.rust]
+unsafe_code = "forbid"
+
+[workspace.lints.clippy]
+all = { level = "deny", priority = -1 }
+unwrap_used = "deny"
+expect_used = "deny"
+panic = "deny"
+
+[profile.release]
+lto = true
+codegen-units = 1
+strip = true

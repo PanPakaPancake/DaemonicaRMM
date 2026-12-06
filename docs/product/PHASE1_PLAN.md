@@ -57,6 +57,8 @@ M1 Grundgerüst + CI
 
 ### M1 – Grundgerüst und CI
 
+**Stand 2026-12-06:** umgesetzt im ersten M1-PR; CI-Nachweis in `docs/quality/CI_PIPELINE.md`.
+
 **Inhalt**
 - Ordnerstruktur im Repo: `server/` (Go), `web/` (React/Vite), `agent/` (Rust), `proto/` (Protobuf), `api/` (OpenAPI), `deploy/` (Compose). Die PoCs bleiben unter `poc/` und werden nicht verändert.
 - Go-Server mit `net/http` + Chi v5, Konfiguration, strukturiertes Logging ohne Geheimnisse, Health-Endpunkt.

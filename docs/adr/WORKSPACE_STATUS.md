@@ -14,7 +14,7 @@
 
 **Manifest:** `FILE_MANIFEST.json` wurde neu erzeugt. Die bisherigen Werte (PR #1) stammten aus einer Windows-Arbeitskopie mit CRLF-Zeilenenden und passten deshalb nicht zum Repository-Inhalt (LF). Maßgeblich sind jetzt die Dateien, wie sie im Repository liegen (LF). `.gitattributes` erzwingt LF auch in Windows-Arbeitskopien, damit Hashes und Größen reproduzierbar bleiben. Das Manifest erfasst sich selbst nicht.
 
-**Implementierung:** Noch nicht begonnen.
+**Implementierung:** Phase 1 begonnen (2026-12-06). M1: Grundgerüst für Server (`server/`), Weboberfläche (`web/`), Rust-Workspace (`agent/`) und Produkt-CI (`.github/workflows/ci.yml`, `codeql.yml`); siehe `docs/product/PHASE1_PLAN.md`.
 
 **Tests:** Keine Produkttests. PoC-Integrationstests für PoC A, B, C, C Ende-zu-Ende, PoC E, PoC G, PoC I und Lasttests PoC F vorhanden (nicht in CI). PoC D läuft als GitHub-Actions-Workflow auf einem Windows-Runner (`.github/workflows/poc-d-windows.yml`). PoC H läuft als Workflow auf Windows- und Linux-Runnern (`.github/workflows/poc-h-native-sandbox.yml`).
 
