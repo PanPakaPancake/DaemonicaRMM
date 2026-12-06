@@ -1,6 +1,6 @@
 # Phase-1-Plan – Core und Sicherheitsfundament
 
-**Stand:** 2026-12-06 (Entwurf, Status: Proposed)
+**Stand:** 2026-12-06 (Reihenfolge von Timo bestätigt; Entscheidungen D-01 bis D-08 getroffen)
 **Für:** Timo
 **Bezug:** `docs/product/ROADMAP.md` (Phase 1), `docs/adr/PHASE0_DECISIONS.md`, `docs/adr/PHASE1_DECISIONS.md`, ADR-0022, `docs/security/SECURITY_GATES.md`, `docs/security/RISK_REGISTER.md`
 
@@ -155,7 +155,7 @@ M1 Grundgerüst + CI
 
 ## 5. Wie du beteiligt bist
 
-- **Entscheidungen** in `docs/adr/PHASE1_DECISIONS.md` (D-01 bis D-07). D-01 bis D-04 brauche ich vor bzw. während M1–M3.
+- **Entscheidungen** in `docs/adr/PHASE1_DECISIONS.md` (D-01 bis D-08), am 2026-12-06 getroffen.
 - **Freigaben:** Nach jedem Meilenstein bekommst du eine kurze Zusammenfassung, was fertig ist, was getestet wurde und was offen bleibt.
 - **Ausprobieren:** Ab M6 gibt es fertige Container-Images aus der CI, sodass du nichts selbst bauen musst. Ab M8 installierst du auf einer frischen VM.
 
@@ -173,6 +173,6 @@ M1 Grundgerüst + CI
 
 ## 7. Nicht geprüft / offen
 
-- Die Reihenfolge ist ein Vorschlag. Sie ändert sich nicht ohne deine Zustimmung.
+- Die Reihenfolge ändert sich nicht ohne deine Zustimmung.
 - Werkzeugversionen (Go, Node, Rust, Generatoren) werden in M1 bzw. M3 nach aktueller Lizenz- und Kostenprüfung gepinnt; hier ist noch keine Version festgelegt.
 - OpenAPI 3.2: Unterstützung durch die Generatoren ist zum Zeitpunkt dieses Plans nicht geprüft (siehe D-03).

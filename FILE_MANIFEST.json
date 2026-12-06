@@ -200,8 +200,8 @@
     },
     {
       "path": "docs/adr/OPEN_DECISIONS.md",
-      "size": 4031,
-      "sha256": "cb07fdbdc0a30d5cf2b28dfe6162259675cbe52cba137762c73d952fc8af6e4c"
+      "size": 4004,
+      "sha256": "9648f6d3dc02c5eabc48b9291a490b6051c6b28c739b7923ba346f4fe2d5b73d"
     },
     {
       "path": "docs/adr/PHASE0_DECISIONS.md",
@@ -210,8 +210,8 @@
     },
     {
       "path": "docs/adr/PHASE1_DECISIONS.md",
-      "size": 10391,
-      "sha256": "2a803f7960044c24ed28605bcaeb28a57735c574ef3389a030276939607ac885"
+      "size": 10793,
+      "sha256": "195ebf75d3331dfae9e0e0707a515dc77461368ceb48d630b8c5acffbdd73ff5"
     },
     {
       "path": "docs/adr/WORKSPACE_STATUS.md",
@@ -315,8 +315,8 @@
     },
     {
       "path": "docs/product/PHASE1_PLAN.md",
-      "size": 12601,
-      "sha256": "955b1e4471c2aeff5e16e9acafdf6dc33257d2ffab2dedd487a0ce176a197e1f"
+      "size": 12596,
+      "sha256": "1e81cfee6f5fa39a53bf7aa356b0b91ca77cd06771c45aef31d9cafa4e5986e4"
     },
     {
       "path": "docs/product/PRODUCT_REQUIREMENTS.md",

@@ -1,10 +1,10 @@
 # Offene Entscheidungen für Phase 1
 
-**Stand:** 2026-12-06, alle Punkte offen
+**Stand:** 2026-12-06, alle acht Punkte von Timo entschieden: Empfehlungen übernommen (✅ in der Tabelle). Die Abschnitte unten zeigen die ursprünglichen Optionen.
 **Für:** Timo
 **Bezug:** `docs/product/PHASE1_PLAN.md`, `docs/adr/OPEN_DECISIONS.md`, `docs/security/SECURITY_BASELINE.md`
 
-Pro Punkt: worum es geht, Optionen, meine Empfehlung und wann ich die Antwort brauche. Nichts davon setze ich ohne deine Entscheidung um. Sicherheitsrelevante Punkte bekommen nach deiner Entscheidung einen Eintrag in den ADRs bzw. in `OPEN_DECISIONS.md`.
+Pro Punkt: worum es geht, Optionen, meine Empfehlung und wann ich die Antwort brauche. Nichts davon wurde ohne deine Entscheidung umgesetzt. Sicherheitsrelevante Punkte bekommen nach deiner Entscheidung einen Eintrag in den ADRs bzw. in `OPEN_DECISIONS.md`.
 
 **Dringlichkeit:** 🔴 vor M1–M3 · 🟠 vor M5/M7 · 🟢 später
 
@@ -12,14 +12,14 @@ Pro Punkt: worum es geht, Optionen, meine Empfehlung und wann ich die Antwort br
 
 | Nr. | Thema | Dringlichkeit | Empfehlung in einem Satz |
 | --- | --- | --- | --- |
-| D-01 | Anmeldung und MFA-Verfahren | 🟠 | Lokale Konten, MFA für alle MSP-Konten Pflicht, Passkeys und TOTP-App; Firmen-SSO (OIDC) später als Option. |
-| D-02 | Laufzeiten von Sitzungen und Tokens (O-008) | 🟠 | Browser 30 min Leerlauf / 12 h maximal, Access Token 15 min, API-Tokens max. 1 Jahr, Widerruf sofort. |
-| D-03 | OpenAPI-Version und Generatoren (O-009) | 🔴 | Mit OpenAPI 3.1 starten, auf 3.2 wechseln, sobald die Generatoren es können. |
-| D-04 | Sicherheitswerkzeuge in der CI | 🔴 | Nur Open-Source-Werkzeuge als Pflicht; GitHub CodeQL zusätzlich, solange es für öffentliche Repos kostenlos ist. |
-| D-05 | Ablage des Root-Schlüssels der internen CA | 🟠 | Root wird bei der Einrichtung erzeugt, verschlüsselt exportiert und vom Server gelöscht. |
-| D-06 | Erster Administrator bei der Installation | 🟠 | Einmaliger Einrichtungscode im Server-Log, 60 Minuten gültig. |
-| D-07 | Wer mergt Produktcode? | 🔴 | Du mergst sicherheitskritische PRs und Meilenstein-Abschlüsse; den Rest darf ich bei grüner CI mergen. |
-| D-08 | Beiträge von außen: DCO oder CLA (O-019) | 🟢 | DCO (Unterschriftszeile im Commit), keine CLA. |
+| D-01 | Anmeldung und MFA-Verfahren | ✅ | **Entschieden 2026-12-06: Lokale Konten, MFA Pflicht für MSP-Konten, Passkeys + TOTP; OIDC später als Option.** |
+| D-02 | Laufzeiten von Sitzungen und Tokens (O-008) | ✅ | **Entschieden 2026-12-06: Browser 30 min Leerlauf / 12 h maximal, Access Token 15 min, API-Tokens max. 1 Jahr (Standard 90 Tage), erneute MFA vor kritischen Aktionen nach 15 min.** |
+| D-03 | OpenAPI-Version und Generatoren (O-009) | ✅ | **Entschieden 2026-12-06: OpenAPI 3.1 mit gepinnten Generatoren; Wechsel auf 3.2, sobald unterstützt.** |
+| D-04 | Sicherheitswerkzeuge in der CI | ✅ | **Entschieden 2026-12-06: Freie Sicherheitswerkzeuge Pflicht; CodeQL zusätzlich, kein Release hängt davon ab.** |
+| D-05 | Ablage des Root-Schlüssels der internen CA | ✅ | **Entschieden 2026-12-06: Root-Schlüssel bei der Einrichtung verschlüsselt exportiert und vom Server gelöscht; Intermediate verschlüsselt auf dem Server.** |
+| D-06 | Erster Administrator bei der Installation | ✅ | **Entschieden 2026-12-06: Einmaliger Einrichtungscode (Log + Datei, 60 min), Kommandozeile als Notfallweg.** |
+| D-07 | Wer mergt Produktcode? | ✅ | **Entschieden 2026-12-06: Claude mergt Routine-PRs bei grüner CI; Timo mergt sicherheitskritische Pfade (CODEOWNERS) und Meilenstein-Abschlüsse.** |
+| D-08 | Beiträge von außen: DCO oder CLA (O-019) | ✅ | **Entschieden 2026-12-06: DCO, keine CLA; CONTRIBUTING.md.** |
 
 ---
 
