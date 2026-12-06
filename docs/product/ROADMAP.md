@@ -21,6 +21,8 @@ Zuerst werden die technischen Grundlagen und risikoreichen Machbarkeitsnachweise
 
 ## Phase 1 – Core und Sicherheitsfundament
 
+Detailplan mit Reihenfolge und Meilensteinen: `docs/product/PHASE1_PLAN.md`; offene Entscheidungen: `docs/adr/PHASE1_DECISIONS.md`.
+
 - Go modularer Monolith und React SPA Grundgerüst
 - PostgreSQL, sqlc, pgx, Goose
 - Identity & Access, MFA, RBAC, Service Accounts

@@ -11,8 +11,8 @@ Diese Punkte sind bewusst nicht als abschließend gelöst dargestellt. Sie müss
 | O-005 | Remote P2P | genaue Opt-in-Einstellung, Datenschutz/öffentliche IP-Offenlegung und Fallback |
 | O-006 | WASM Runtime | konkrete freie Runtime, Host ABI, Sandbox und Performance. Stand 2026-11-30: Entschieden (E-11): wasmtime für Agent/Collector, wazero für Go-Server; kein Modul-Cache in 1.0 (E-12); Host-ABI (Component Model/WIT) offen |
 | O-007 | Native Plugin Sandbox | OS-spezifische Process Sandbox für Endpoint/Server/Collector. Stand 2026-11-30: PoC G mit Kindprozess unter Linux (rlimit, NO_NEW_PRIVS, eigener Benutzer); Windows (AppContainer/LPAC, Job Object) nur als Studie. E-10: native Plugins in 1.0, daher eigener PoC und ADR vor der Umsetzung. PoC H (2026-11-30): Windows (LPAC, Job Object, Mitigations) und Linux (Namespaces, Landlock, seccomp) auf GitHub-Runnern gegen ein bösartiges Test-Plugin nachgewiesen; ADR-0023 am 2026-12-05 freigegeben (Accepted); Auflagen (seccomp-Erlaubnisliste, cgroup und eigene UID je Plugin, Test als SYSTEM-Dienst) vor der Umsetzung |
-| O-008 | OAuth Token TTL | konkrete Laufzeit und Revocation Cache Policy |
-| O-009 | OpenAPI Toolchain | Generatoren müssen OpenAPI 3.2.x unterstützen; exakte Version pinnen |
+| O-008 | OAuth Token TTL | konkrete Laufzeit und Revocation Cache Policy. Stand 2026-12-06: entschieden von Timo als D-02 in `PHASE1_DECISIONS.md` |
+| O-009 | OpenAPI Toolchain | Generatoren müssen OpenAPI 3.2.x unterstützen; exakte Version pinnen. Stand 2026-12-06: entschieden von Timo als D-03 in `PHASE1_DECISIONS.md` |
 | O-010 | SLA-/Policy Konflikte | Mehrfachgruppen, Priorität, kombinierte Regeln, Fallback eindeutig festlegen |
 | O-011 | Report Template Inheritance | konkrete Prioritäten zwischen MSP, Regeln, Kunde und Einzelfall |
 | O-012 | TP Recovery | sicherer Offline Recovery-/Deinstallationsprozess |
@@ -22,7 +22,7 @@ Diese Punkte sind bewusst nicht als abschließend gelöst dargestellt. Sie müss
 | O-016 | 10k Agent Capacity | realistisches Lastprofil und Zielhardware bestimmen Stand 2026-11-30 (E-04): Referenz-VM 4 Kerne / 16 GB / 500 GB SSD; Lastprofil aus PoC F. |
 | O-017 | Workflow Execution | Persistenzmodell, Race Conditions, Approval Timeout, Cancellation definieren. Stand 2026-11-30: Queue-Grundlage (Leases, Fencing, Retry, Dead Letter, Offline-Ablauf) in PoC C geprüft; Workflow-Persistenz, Approval Timeout und Cancellation weiter offen |
 | O-018 | External Integrations | konkrete Connectoren priorisieren; Berechtigungsumfang dokumentieren |
-| O-019 | Contributor workflow | DCO/CLA und Governance vor externen Beiträgen festlegen |
+| O-019 | Contributor workflow | DCO/CLA und Governance vor externen Beiträgen festlegen. Stand 2026-12-06: entschieden von Timo als D-08 in `PHASE1_DECISIONS.md` |
 | O-020 | Exact retention profiles | konkrete Fristen je Profil und Datenkategorie rechtlich/operativ bewerten |
 
 Keine dieser Entscheidungen darf durch Claude stillschweigend festgelegt werden, sofern sie sicherheits- oder kostenrelevant ist.
