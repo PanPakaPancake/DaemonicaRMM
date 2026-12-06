@@ -7,7 +7,7 @@ Jeder PR und jeder Push auf `main` startet `.github/workflows/ci.yml`. Ein PR is
 
 | Job | Prüft | Schlägt fehl bei |
 | --- | --- | --- |
-| Server (Go) | gofmt, `go mod tidy`, go vet, staticcheck, Tests mit Race-Detector, gosec, govulncheck, go-licenses | Formatfehler, Linterbefund, Testfehler, SAST-Befund, bekannter Schwachstelle, unerlaubter Lizenz |
+| Server (Go) | gofmt, `go mod tidy`, go vet, staticcheck, sqlc-Code aktuell, Tests mit Race-Detector inklusive Datenbank-Integrationstests gegen PostgreSQL 18 (ab M2: Mandantentrennung, Schema-Schutzprüfung, Migrationen), gosec, govulncheck, go-licenses | Formatfehler, Linterbefund, Testfehler, SAST-Befund, bekannter Schwachstelle, unerlaubter Lizenz |
 | Weboberfläche | Prettier, ESLint (inkl. Verbot von `eval`, `innerHTML`, `dangerouslySetInnerHTML`), Typprüfung, Tests, Build, keine externen Ressourcen im Build, Lizenzen, `npm audit` (ab „high“) | wie oben, zusätzlich bei extern geladenen Skripten/Fonts/Stylesheets |
 | Agent (Rust) | rustfmt, clippy (`-D warnings`, kein `unsafe`, kein `unwrap`/`expect`/`panic`), Tests, cargo-deny (Lizenzen, Herkunft, RustSec) | wie oben, zusätzlich bei Crates aus unbekannten Quellen |
 | Prüfwerkzeuge | Selbsttests der Lizenz- und Ressourcenprüfung (mit Negativtests), Lizenzlisten synchron | Fehler in den Prüfwerkzeugen selbst, abweichende Lizenzlisten |
@@ -16,6 +16,10 @@ Jeder PR und jeder Push auf `main` startet `.github/workflows/ci.yml`. Ein PR is
 | DCO | `Signed-off-by` je Commit, nur bei PRs aus Forks (D-08) | fehlende oder nicht zum Autor passende Zeile |
 
 Zusätzlich läuft `.github/workflows/codeql.yml` (CodeQL für Go, TypeScript, Rust und Workflows; wöchentlich und bei PRs). Es ist eine Ergänzung, kein Pflicht-Gate (D-04).
+
+## Datenbanktests
+
+Der Go-Job startet einen PostgreSQL-Container nur für die Tests. Jeder Test legt eine eigene Wegwerf-Datenbank an, führt Bootstrap und Migrationen aus und löscht sie danach. In der CI ist `DAEMONICA_TEST_REQUIRE_DB=1` gesetzt: Fehlt die Datenbank, schlagen die Tests fehl, statt still übersprungen zu werden. Lokal: siehe `server/README.md`.
 
 ## Lieferkette der CI
 

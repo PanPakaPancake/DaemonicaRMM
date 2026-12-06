@@ -19,14 +19,31 @@ import (
 	"github.com/PanPakaPancake/DaemonicaRMM/server/internal/httpapi"
 )
 
+var errUsage = errors.New("ungültiger Aufruf")
+
 func main() {
-	if err := run(); err != nil {
+	var err error
+	switch {
+	case len(os.Args) > 1 && os.Args[1] == "db":
+		ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
+		err = runDB(ctx, os.Args[2:], os.Stdout, os.Stderr, os.Getenv)
+		stop()
+	case len(os.Args) > 1 && os.Args[1] != "serve":
+		fmt.Fprintln(os.Stderr, "Aufruf: daemonica-server [serve | db ...]")
+		err = errUsage
+	default:
+		err = serve()
+	}
+	if errors.Is(err, errUsage) {
+		os.Exit(2)
+	}
+	if err != nil {
 		fmt.Fprintln(os.Stderr, "daemonica-server:", err)
 		os.Exit(1)
 	}
 }
 
-func run() error {
+func serve() error {
 	cfg, err := config.Load(os.Getenv)
 	if err != nil {
 		return fmt.Errorf("konfiguration: %w", err)

@@ -4,7 +4,7 @@ Diese Punkte sind bewusst nicht als abschließend gelöst dargestellt. Sie müss
 
 | ID | Thema | Klärung erforderlich |
 |---|---|---|
-| O-001 | PostgreSQL Tenant Context | Manipulationsresistentes Verfahren, Pool-Sicherheit und RLS-Policies prototypisieren. Stand 2026-11-30: PoC A durchgeführt, ADR-0022 am 2026-11-30 freigegeben (Accepted); Auflagen (Schlüsselrotation, Systemjobs, Partitionen, sqlc) in Phase 1 |
+| O-001 | PostgreSQL Tenant Context | Manipulationsresistentes Verfahren, Pool-Sicherheit und RLS-Policies prototypisieren. Stand 2026-11-30: PoC A durchgeführt, ADR-0022 am 2026-11-30 freigegeben (Accepted); Auflagen (Schlüsselrotation, Systemjobs, Partitionen, sqlc) in Phase 1. Stand 2026-12-06: Auflagen in M2 umgesetzt (`docs/architecture/TENANT_CONTEXT.md`), Review durch Timo offen |
 | O-002 | SignPath Foundation | Schriftliche Eligibility-Klärung wegen Vulnerability-/Network-Management-Funktionen Stand 2026-11-30 (E-05): Antrag kurz vor dem ersten Release. |
 | O-003 | Windows Release Signing | Fallback/Releasepolitik falls kostenlose Signierung nicht genehmigt wird |
 | O-004 | WebRTC/Remote Control | WebRTC Library, Capture APIs, Codecs, Browsermatrix, UAC, TURN und Lasttests Stand 2026-11-30: webrtc-rs mit libwebrtc als Rückfall (E-07), VP9/VP8 (E-08), Zustimmung standardmäßig an (E-06), Relay über Port 443 mit SNI (E-09); Capture-APIs und Browsermatrix offen. |

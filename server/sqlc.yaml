@@ -1,0 +1,15 @@
+# sqlc (ADR-0007): erzeugt typsicheren Go-Code aus SQL-Abfragen für pgx/v5.
+# Schema = Goose-Migrationen. Generierter Code liegt eingecheckt in
+# internal/db/coredb; die CI prüft, dass er aktuell ist.
+version: "2"
+sql:
+  - engine: postgresql
+    schema: internal/db/migrations
+    queries: internal/db/queries
+    gen:
+      go:
+        package: coredb
+        out: internal/db/coredb
+        sql_package: pgx/v5
+        emit_interface: true
+        emit_empty_slices: true

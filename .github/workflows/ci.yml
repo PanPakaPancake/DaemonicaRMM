@@ -25,6 +25,7 @@ env:
   GOSEC_VERSION: v2.30.0
   GOVULNCHECK_VERSION: v1.10.0
   GO_LICENSES_VERSION: v2.0.1
+  SQLC_VERSION: v1.31.1
   GITLEAKS_VERSION: 8.30.1
   GITLEAKS_SHA256: 551f6fc83ea457d62a0d98237cbad105af8d557003051f41f3e7ca7b3f2470eb
   OSV_SCANNER_VERSION: 2.7.1
@@ -40,6 +41,23 @@ jobs:
     defaults:
       run:
         working-directory: server
+    # Wegwerf-PostgreSQL nur für die Integrationstests (Mandantentrennung,
+    # ADR-0022). Version wie in Ubuntu 26.04 LTS. Das Passwort gilt nur für
+    # diesen Container innerhalb des CI-Laufs.
+    services:
+      postgres:
+        image: postgres:18.7
+        env:
+          POSTGRES_PASSWORD: ci-only-throwaway
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres"
+          --health-interval 5s --health-timeout 5s --health-retries 20
+    env:
+      DAEMONICA_TEST_PG_URL: postgres://postgres:ci-only-throwaway@127.0.0.1:5432/postgres?sslmode=disable
+      # Ohne Datenbank schlagen die Integrationstests fehl statt übersprungen zu werden.
+      DAEMONICA_TEST_REQUIRE_DB: "1"
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -62,7 +80,11 @@ jobs:
         run: |
           go install honnef.co/go/tools/cmd/staticcheck@${STATICCHECK_VERSION}
           "$(go env GOPATH)/bin/staticcheck" ./...
-      - name: Tests (mit Race-Detector)
+      - name: Generierter sqlc-Code aktuell
+        run: |
+          go install github.com/sqlc-dev/sqlc/cmd/sqlc@${SQLC_VERSION}
+          "$(go env GOPATH)/bin/sqlc" diff
+      - name: Tests inkl. Datenbank-Integrationstests (mit Race-Detector)
         run: go test -race -count=1 ./...
       - name: SAST (gosec)
         run: |

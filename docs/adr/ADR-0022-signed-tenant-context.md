@@ -42,6 +42,16 @@ ADR-0006 legt Shared Schema mit `tenant_id` und RLS fest und verlangt vor der Im
 - Nur PostgreSQL-Bordmittel (pgcrypto) und Go-Standardbibliothek; keine Kosten, keine neuen Laufzeitabhängigkeiten.
 - **Auflagen der Freigabe (Phase 1, vor der ersten mandantengebundenen Fachtabelle, jeweils mit Tests):** Schlüsselrotation; Konzept für Systemjobs ohne Mandantenbezug (Ansatz aus PoC C: eng begrenzte `SECURITY DEFINER`-Funktionen statt `BYPASSRLS`); Verhalten mit partitionierten Tabellen; zeitkonstanter Signaturvergleich im Security Review; sqlc-Integration.
 
+## Stand der Auflagen
+
+- 2026-12-06 (Phase 1 / M2, umgesetzt im Produktcode unter `server/internal/db/`, Details in `docs/architecture/TENANT_CONTEXT.md`):
+  - Schlüsselrotation: mehrere gleichzeitig gültige Schlüssel, `db ctx-key add/retire`, Test `TestKeyRotation`.
+  - Systemjobs: `SECURITY DEFINER`-Funktionen der Rolle `daemonica_system` mit eigener, enger Policy statt `BYPASSRLS`, Test `TestSystemJobPattern`.
+  - Partitionierte Tabellen: RLS auf Eltern- und jeder Partition, keine App-Rechte auf Partitionen, Tests in `TestCrossTenantOnFixture`.
+  - Zeitkonstanter Signaturvergleich: XOR über alle 32 Byte nach strenger Formatprüfung; Bewertung im Security Review steht aus.
+  - sqlc-Integration: `server/sqlc.yaml`, generierter Code in `internal/db/coredb`, CI-Prüfung mit `sqlc diff`.
+- Die Entscheidung selbst ist unverändert. Das Review nach Erledigung der Auflagen steht aus (Timo).
+
 ## Tests / Evidence / Review-Datum
 
 - Evidence: `poc/a-tenant-context/README.md`, Testlauf 2026-11-30, 13 Tests PASS, Mutationstest bestanden.

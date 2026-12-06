@@ -71,6 +71,8 @@ M1 Grundgerüst + CI
 
 ### M2 – Datenbankfundament
 
+**Stand 2026-12-06:** umgesetzt im M2-PR; Details in `docs/architecture/TENANT_CONTEXT.md`.
+
 **Inhalt**
 - Goose-Migrationen (SQL-first), Start der Migration nur als eigener Befehl, nie automatisch beim App-Start.
 - Datenbankrollen: Eigentümer (Migrationen), Laufzeitrolle (kein Superuser, kein `BYPASSRLS`), Leserolle für Berichte später.
