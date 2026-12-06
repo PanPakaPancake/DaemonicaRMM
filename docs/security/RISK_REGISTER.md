@@ -4,7 +4,7 @@
 
 | ID | Risiko | Startbewertung | erforderliche Maßnahme / Gate |
 |---|---|---|---|
-| R-001 | Manipulierter Tenant Context / Cross-Tenant Data Access | Kritisch | RLS-POC, App AuthZ, Pool-Reuse-/SQLi-/FK-Negativtests |
+| R-001 | Manipulierter Tenant Context / Cross-Tenant Data Access | Kritisch | RLS-POC, App AuthZ, Pool-Reuse-/SQLi-/FK-Negativtests (2026-12-06, M2: Produktumsetzung nach ADR-0022 mit automatischer Schutzprüfung jeder Tabelle (`schemacheck`), Cross-Tenant-, Partitions-, Systemjob-, Rotations- und Injection-Tests sowie Mutationstests; App-Autorisierung folgt in M5; Restrisiken siehe `docs/architecture/TENANT_CONTEXT.md` Abschnitt 9, nicht akzeptiert) |
 | R-002 | Überprivilegierter Agent oder IPC-Missbrauch | Hoch | Prozess-/Token-/ACL-Trennung, minimale Rechte, IPC AuthZ Tests |
 | R-003 | Missbrauch privilegierter Remote Actions | Kritisch | Session AuthZ, Consent/Policy, Job-scoped Auth, Audit, negative tests |
 | R-004 | Remote Control Performance/Relay Bottleneck | Hoch | WebRTC POC, Last- und Netzwerkprofile (PoC E: 1080p/VP8 nur über eigenes TURN-Relay im Browser nachgewiesen, ca. 2 Mbit/s je Sitzung; Relay-CPU gering, bei 50 Sitzungen 0,3 Kerne und 0,01 % Verlust; Bandbreite ist der Kostentreiber; echtes WAN und echte Bildschirmaufnahme offen; PoC I: TURN über TLS/443 bei guter Leitung gleichwertig zu UDP, ab ca. 1 % Verlust deutlich schlechter, ab 3 % Sekunden Verzögerung. UDP bleibt bevorzugt, Bitratenanpassung und harte Begrenzung über TCP nötig; Folgeuntersuchung: mit TURN über UDP 443, Bitratenanpassung (GCC) mit Frame-Dropping, kleinen Sendepuffern und BBR auf dem Relay ist TLS/443 bei 1 % Verlust gleichwertig zu UDP und bei 3 % mit ca. 170 ms bedienbar; webrtc-rs-Bandbreitenschätzung und Windows-Sender offen) |

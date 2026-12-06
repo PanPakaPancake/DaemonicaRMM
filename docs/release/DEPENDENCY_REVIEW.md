@@ -17,6 +17,10 @@
 | Abhängigkeit | Version | Lizenz | Art | Kosten / Telemetrie |
 | --- | --- | --- | --- | --- |
 | github.com/go-chi/chi/v5 | v5.5.0 | MIT | Laufzeit (Router, ADR-0004) | kostenlos, keine Telemetrie, keine transitiven Abhängigkeiten |
+| github.com/jackc/pgx/v5 | v5.13.0 | MIT | Laufzeit (PostgreSQL-Treiber, ADR-0007; M2) | kostenlos, keine Telemetrie; transitiv: jackc/pgpassfile, jackc/pgservicefile, jackc/puddle/v2 (MIT), golang.org/x/text, golang.org/x/sync (BSD-3-Clause) |
+| github.com/pressly/goose/v3 | v3.30.2 | MIT | Laufzeit (Migrationen über `db migrate`, ADR-0007; M2) | kostenlos, keine Telemetrie; transitiv: mfridman/interpolate, go.uber.org/multierr (MIT) |
+
+`go-licenses report` (2026-12-06): alle 10 eingebundenen Module MIT oder BSD-3-Clause.
 
 ### Weboberfläche (npm)
 
@@ -52,6 +56,8 @@ Noch keine externen Crates.
 | gosec | v2.30.0 | Apache-2.0 | Go-SAST | `go install` |
 | govulncheck (golang.org/x/vuln) | v1.10.0 | BSD-3-Clause | bekannte Schwachstellen Go | `go install` |
 | go-licenses | v2.0.1 | Apache-2.0 | Lizenzprüfung Go | `go install` |
+| sqlc | v1.31.1 | MIT | Codegenerator für Datenbankabfragen (ADR-0007); erzeugter Code hat keine Laufzeitabhängigkeit außer pgx | `go install` |
+| PostgreSQL (Container `postgres:18.7`) | 18.7 | PostgreSQL License | Wegwerf-Datenbank für Integrationstests in der CI | Docker Hub (offizielles Image) |
 | cargo-deny | 0.22.3 | MIT OR Apache-2.0 | Lizenzen, Herkunft, RustSec Rust | Release-Binary, SHA-256 gepinnt |
 | gitleaks | 8.30.1 | MIT | Geheimnisse in der Git-Historie | Release-Binary, SHA-256 gepinnt |
 | OSV-Scanner | 2.7.1 | Apache-2.0 | bekannte Schwachstellen aller Lockfiles | Release-Binary, SHA-256 gepinnt |

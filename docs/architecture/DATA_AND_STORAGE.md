@@ -18,7 +18,9 @@ Die Tenant-ID aus HTTP-Requests, Agent-Nachrichten, Webhooks oder MCP-Parametern
 
 Der DB-Kontext muss pro Transaktion gesetzt und beim Connection-Pooling sicher zurückgesetzt werden. Eine frei setzbare PostgreSQL-Sessionvariable darf nicht als alleiniger Sicherheitsanker gelten.
 
-**Vor Implementierung erforderlich:** ADR/PoC für einen manipulationsresistenten Tenant Context. Dabei sind SQL-Injection, Pool-Reuse, SECURITY DEFINER, Rollenrechte, Signatur-/HMAC-Verifikation und Wartbarkeit zu untersuchen. Nicht vorab eine konkrete kryptografische Lösung als beschlossen implementieren.
+**Stand 2026-12-06:** Umgesetzt nach ADR-0022, siehe `docs/architecture/TENANT_CONTEXT.md`.
+
+**Ursprüngliche Anforderung:** ADR/PoC für einen manipulationsresistenten Tenant Context. Dabei sind SQL-Injection, Pool-Reuse, SECURITY DEFINER, Rollenrechte, Signatur-/HMAC-Verifikation und Wartbarkeit zu untersuchen. Nicht vorab eine konkrete kryptografische Lösung als beschlossen implementieren.
 
 ## 3. Zeitreihen und Monitoring
 
