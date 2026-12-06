@@ -1,0 +1,177 @@
+openapi: 3.1.0
+info:
+  title: DaemonicaRMM API
+  version: 1.0.0-alpha.0
+  summary: REST-API von DaemonicaRMM (Phase 1).
+  description: |
+    Maßgeblicher REST-Vertrag (API-first, ADR-0005, `docs/architecture/API_CONTRACTS.md`).
+    Server- und Client-Code werden daraus erzeugt; Typen werden nicht von Hand dupliziert.
+
+    Konventionen (`docs/architecture/API_CONVENTIONS.md`):
+    - Basis-Pfad `/api/v1`; inkompatible Änderungen nur in einer neuen Hauptversion.
+    - Fehler immer als `application/problem+json` (RFC 9457).
+    - Listen mit Cursor-Seiten (`limit`, `cursor`, `next_cursor`).
+    - Schreibende Aufrufe akzeptieren `Idempotency-Key`.
+    - Mandanten-IDs aus Anfragen sind nie Grundlage einer Berechtigung.
+  license:
+    name: AGPL-3.0-only
+    identifier: AGPL-3.0-only
+servers:
+  - url: /api/v1
+tags:
+  - name: system
+    description: Technische Endpunkte ohne Fachdaten.
+paths:
+  /version:
+    get:
+      operationId: getApiVersion
+      summary: Version des API-Vertrags
+      description: |
+        Liefert nur die Vertragsversion, keine Build-, Server- oder Systeminformationen.
+      tags: [system]
+      security: []
+      responses:
+        "200":
+          description: Vertragsversion.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiVersion"
+              example:
+                api: v1
+        "400":
+          $ref: "#/components/responses/Error"
+        "429":
+          $ref: "#/components/responses/Error"
+        "500":
+          $ref: "#/components/responses/Error"
+        default:
+          $ref: "#/components/responses/Error"
+components:
+  parameters:
+    Limit:
+      name: limit
+      in: query
+      description: Höchstzahl der Einträge je Seite.
+      required: false
+      schema:
+        type: integer
+        format: int32
+        minimum: 1
+        maximum: 200
+        default: 50
+    Cursor:
+      name: cursor
+      in: query
+      description: Undurchsichtiger Cursor aus `next_cursor` der vorigen Seite.
+      required: false
+      schema:
+        type: string
+        maxLength: 512
+        pattern: "^[A-Za-z0-9_-]+$"
+    IdempotencyKey:
+      name: Idempotency-Key
+      in: header
+      description: |
+        Vom Client erzeugter, eindeutiger Schlüssel (z. B. UUID). Wiederholte Aufrufe mit
+        demselben Schlüssel und gleichem Inhalt liefern das ursprüngliche Ergebnis.
+      required: false
+      schema:
+        type: string
+        minLength: 16
+        maxLength: 128
+        pattern: "^[A-Za-z0-9_.:-]+$"
+  schemas:
+    ApiVersion:
+      type: object
+      description: Hauptversion des API-Vertrags.
+      additionalProperties: false
+      required: [api]
+      properties:
+        api:
+          type: string
+          description: Hauptversion des Vertrags.
+          enum: [v1]
+    PageInfo:
+      type: object
+      description: Angaben zur Seitenaufteilung einer Liste.
+      additionalProperties: false
+      required: [next_cursor]
+      properties:
+        next_cursor:
+          description: Cursor für die nächste Seite; `null`, wenn es keine weitere gibt.
+          type: [string, "null"]
+          maxLength: 512
+          pattern: "^[A-Za-z0-9_-]+$"
+    Problem:
+      type: object
+      description: Fehlerbeschreibung nach RFC 9457.
+      required: [type, title, status]
+      properties:
+        type:
+          type: string
+          format: uri-reference
+          description: Fehlerart; `about:blank` oder ein stabiler Bezeichner.
+          default: about:blank
+        title:
+          type: string
+          maxLength: 200
+          pattern: "^[^\\x00-\\x1f]*$"
+        status:
+          type: integer
+          format: int32
+          minimum: 400
+          maximum: 599
+        detail:
+          type: string
+          maxLength: 2000
+          pattern: "^[^\\x00-\\x08\\x0b-\\x1f]*$"
+        code:
+          type: string
+          description: Stabiler, maschinenlesbarer Fehlercode.
+          pattern: "^[a-z][a-z0-9_]{1,63}$"
+        request_id:
+          type: string
+          description: Serverseitige Request-ID zur Zuordnung im Log.
+          pattern: "^[0-9a-f]{32}$"
+        errors:
+          type: array
+          description: Feldbezogene Validierungsfehler.
+          maxItems: 100
+          items:
+            $ref: "#/components/schemas/FieldError"
+    FieldError:
+      type: object
+      description: Validierungsfehler eines einzelnen Felds.
+      additionalProperties: false
+      required: [field, message]
+      properties:
+        field:
+          type: string
+          description: JSON-Pointer oder Parametername des Felds.
+          maxLength: 200
+          pattern: "^[^\\x00-\\x1f]*$"
+        message:
+          type: string
+          maxLength: 500
+          pattern: "^[^\\x00-\\x1f]*$"
+  responses:
+    Error:
+      description: Fehler nach RFC 9457.
+      content:
+        application/problem+json:
+          schema:
+            $ref: "#/components/schemas/Problem"
+  securitySchemes:
+    session:
+      type: apiKey
+      in: cookie
+      name: __Host-daemonica_session
+      description: Browser-Sitzung (ab M5).
+    bearer:
+      type: http
+      scheme: bearer
+      description: Opaque Access Token oder persönliches API-Token (ab M5).
+security:
+  - session: []
+  - bearer: []

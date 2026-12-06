@@ -105,7 +105,7 @@ func recoverer(logger *slog.Logger) func(http.Handler) http.Handler {
 					slog.String("request_id", RequestIDFrom(r.Context())),
 					slog.Any("value", rec),
 				)
-				writeProblem(w, http.StatusInternalServerError, "Interner Fehler")
+				writeProblem(w, r, http.StatusInternalServerError, CodeInternal, "Interner Fehler")
 			}()
 			next.ServeHTTP(w, r)
 		})
@@ -133,7 +133,7 @@ func limitBody(limit int64) func(http.Handler) http.Handler {
 	return func(next http.Handler) http.Handler {
 		return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 			if r.ContentLength > limit {
-				writeProblem(w, http.StatusRequestEntityTooLarge, "Anfrage zu groß")
+				writeProblem(w, r, http.StatusRequestEntityTooLarge, CodePayloadTooLarge, "Anfrage zu groß")
 				return
 			}
 			r.Body = http.MaxBytesReader(w, r.Body, limit)

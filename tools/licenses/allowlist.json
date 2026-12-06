@@ -19,6 +19,10 @@
     "caniuse-lite": {
       "license": "CC-BY-4.0",
       "reason": "Browser-Kompatibilitätsdaten, nur zur Build-Zeit (browserslist); nicht im ausgelieferten Bundle."
+    },
+    "argparse": {
+      "license": "Python-2.0",
+      "reason": "Transitiv über openapi-typescript → @redocly/openapi-core → js-yaml; nur zur Build-Zeit (Typerzeugung aus dem API-Vertrag), nicht im ausgelieferten Bundle. PSF-Lizenz, laut FSF GPL-kompatibel."
     }
   }
 }

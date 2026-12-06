@@ -32,6 +32,13 @@ env:
   OSV_SCANNER_SHA256: fb7dab19a8bd9bbe5c3189f09d4b7ee1820c9553a23bac202648a56efd2f6ee8
   CARGO_DENY_VERSION: 0.22.3
   CARGO_DENY_SHA256: f035cdae94653ba549241b4ef9e442b35649e9f7f5c1ee462381571763a9ff8c
+  OAPI_CODEGEN_VERSION: v2.9.0
+  BUF_VERSION: 1.76.0
+  BUF_SHA256: a5207dc47826c273d84ce310b803e802c44d5de7d00e999ab3f240905696a0b8
+  VACUUM_VERSION: 0.43.0
+  VACUUM_SHA256: dda7f381ad4429b0a788b888e646989554246c0116e93b7cf577b1ed1e8864c5
+  OASDIFF_VERSION: 1.42.0
+  OASDIFF_SHA256: 38e86350eac8a1cb6e0dfe2e87b0fee04ebb44f552e2db693ce7284cbaed9462
 
 jobs:
   go:
@@ -84,6 +91,11 @@ jobs:
         run: |
           go install github.com/sqlc-dev/sqlc/cmd/sqlc@${SQLC_VERSION}
           "$(go env GOPATH)/bin/sqlc" diff
+      - name: Generierter API-Code aktuell (oapi-codegen)
+        run: |
+          go install github.com/oapi-codegen/oapi-codegen/v2/cmd/oapi-codegen@${OAPI_CODEGEN_VERSION}
+          "$(go env GOPATH)/bin/oapi-codegen" -config oapi-codegen.yaml ../api/openapi.yaml
+          git diff --exit-code -- internal/api/apigen
       - name: Tests inkl. Datenbank-Integrationstests (mit Race-Detector)
         run: go test -race -count=1 ./...
       - name: SAST (gosec)
@@ -125,6 +137,8 @@ jobs:
         run: npm ci --ignore-scripts
       - name: Formatierung (Prettier)
         run: npm run format:check
+      - name: Generierte API-Typen aktuell (openapi-typescript)
+        run: npm run api:check
       - name: Linter (ESLint mit Sicherheitsregeln)
         run: npm run lint
       - name: Typprüfung
@@ -139,6 +153,43 @@ jobs:
         run: npm run licenses
       - name: Bekannte Schwachstellen (npm audit)
         run: npm audit --audit-level=high
+
+  contracts:
+    name: API-Verträge (OpenAPI, Protobuf)
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          # Ganze Historie, damit der Basis-Commit für den Vergleich da ist.
+          fetch-depth: 0
+      - name: Werkzeuge (vacuum, oasdiff, buf) mit SHA-256-Prüfung
+        run: |
+          bin="$RUNNER_TEMP/bin"; mkdir -p "$bin"
+          curl -sSfL -o "$RUNNER_TEMP/vacuum.tgz" \
+            "https://github.com/daveshanley/vacuum/releases/download/v${VACUUM_VERSION}/vacuum_${VACUUM_VERSION}_linux_x86_64.tar.gz"
+          echo "${VACUUM_SHA256}  $RUNNER_TEMP/vacuum.tgz" | sha256sum -c -
+          tar xzf "$RUNNER_TEMP/vacuum.tgz" -C "$bin" vacuum
+          curl -sSfL -o "$RUNNER_TEMP/oasdiff.tgz" \
+            "https://github.com/oasdiff/oasdiff/releases/download/v${OASDIFF_VERSION}/oasdiff_${OASDIFF_VERSION}_linux_amd64.tar.gz"
+          echo "${OASDIFF_SHA256}  $RUNNER_TEMP/oasdiff.tgz" | sha256sum -c -
+          tar xzf "$RUNNER_TEMP/oasdiff.tgz" -C "$bin" oasdiff
+          curl -sSfL -o "$bin/buf" \
+            "https://github.com/bufbuild/buf/releases/download/v${BUF_VERSION}/buf-Linux-x86_64"
+          echo "${BUF_SHA256}  $bin/buf" | sha256sum -c -
+          chmod +x "$bin/buf"
+          echo "$bin" >> "$GITHUB_PATH"
+      - name: Lint, Selbsttest und Kompatibilität gegenüber dem Basis-Commit
+        env:
+          PR_BASE: ${{ github.event.pull_request.base.sha }}
+          PUSH_BEFORE: ${{ github.event.before }}
+        run: |
+          base="${PR_BASE:-$PUSH_BEFORE}"
+          if [ -z "$base" ] || ! git cat-file -e "$base^{commit}" 2>/dev/null; then
+            base="$(git rev-parse HEAD~1)"
+          fi
+          tools/api/check-contracts.sh "$base"
 
   rust:
     name: Agent (Rust)

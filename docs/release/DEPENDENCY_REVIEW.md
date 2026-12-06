@@ -8,7 +8,9 @@
 
 0BSD, Apache-2.0, BSD-2-Clause, BSD-3-Clause, BlueOak-1.0.0, CC0-1.0, ISC, MIT, MPL-2.0, Unicode-3.0, Unicode-DFS-2016, Unlicense, Zlib. Alle sind permissiv bzw. (MPL-2.0) dateibezogenes Copyleft mit ausdrücklicher GPL-Kompatibilität und damit mit AGPL-3.0-only kombinierbar.
 
-**Ausnahme je Paket:** `caniuse-lite` (CC-BY-4.0): Browser-Kompatibilitätsdaten, nur zur Build-Zeit über `browserslist`, nicht im ausgelieferten Bundle.
+**Ausnahmen je Paket** (nur Build-Zeit, nicht im ausgelieferten Bundle):
+- `caniuse-lite` (CC-BY-4.0): Browser-Kompatibilitätsdaten über `browserslist`.
+- `argparse` (Python-2.0, ab M3): transitiv über `openapi-typescript` → `@redocly/openapi-core` → `js-yaml`; nur für die Typerzeugung aus dem API-Vertrag. PSF-Lizenz, laut FSF GPL-kompatibel. Ausnahme gilt nur für dieses Paket.
 
 ## Stand 2026-12-06 (Phase 1 / M1)
 
@@ -43,6 +45,37 @@ Laufzeit (im Bundle): 17 Pakete, davon 16 MIT und 1 Unlicense (`isbot`, transiti
 Insgesamt 242 Pakete inklusive Build und Test; Lizenzverteilung: MIT 193, Apache-2.0 18, ISC 11, BSD-2-Clause 8, BlueOak-1.0.0 4, BSD-3-Clause 3, MPL-2.0 2, 0BSD 1, Unlicense 1, CC-BY-4.0 1 (Ausnahme oben). Keine Install-Skripte in der CI (`npm ci --ignore-scripts`).
 
 shadcn/ui, Base UI, Zustand, React Hook Form und Zod (ADR-0005) kommen erst mit M5/M6 dazu und werden dann hier geprüft.
+
+## Ergänzung 2026-12-06 (Phase 1 / M3: API-Vertrag)
+
+### Server (Go)
+
+| Abhängigkeit | Version | Lizenz | Art | Kosten / Telemetrie |
+| --- | --- | --- | --- | --- |
+| github.com/getkin/kin-openapi | v0.153.0 | MIT | Laufzeit: Vertrag laden, jede Anfrage gegen den Vertrag prüfen | kostenlos, keine Telemetrie; lädt nur den eingebetteten Vertrag (kein Netz) |
+| github.com/oapi-codegen/runtime | v1.10.0 | Apache-2.0 | Laufzeit: Hilfsfunktionen des erzeugten Codes | kostenlos, keine Telemetrie |
+
+Transitiv neu: santhosh-tekuri/jsonschema/v6 (Apache-2.0), go-openapi/jsonpointer und go-openapi/swag/jsonname (Apache-2.0), go.yaml.in/yaml/v4 (Apache-2.0/MIT), apapsch/go-jsonmerge/v2 (MIT), google/uuid (BSD-3-Clause). `go-licenses check` mit der Erlaubnisliste: bestanden. Der Router für die Vertragsprüfung ist der eingebaute `routers/legacy` von kin-openapi; `gorilla/mux` wird nicht eingebunden.
+
+### Weboberfläche (npm)
+
+| Abhängigkeit | Version | Lizenz | Art |
+| --- | --- | --- | --- |
+| openapi-fetch | 0.17.0 | MIT | Laufzeit: typisierter `fetch`-Client (transitiv nur `openapi-typescript-helpers`, MIT) |
+| openapi-typescript | 7.13.0 | MIT | Build: erzeugt `web/src/api/schema.gen.ts` aus dem Vertrag |
+
+`openapi-typescript` verlangt als Peer TypeScript 5; das Projekt nutzt 6.0.3. In `web/package.json` ist deshalb per `overrides` die Projektversion eingetragen. Geprüft: Die erzeugte Datei ist mit TypeScript 6 fehlerfrei und wird in der CI byte-genau verglichen. Transitiv neu (nur Build): `@redocly/openapi-core` mit 24 weiteren Paketen (MIT, ISC, Apache-2.0, BlueOak-1.0.0, MIT OR CC0-1.0) und `argparse` (Ausnahme oben). `@redocly/openapi-core` enthält Code für die kostenpflichtige Redocly-Registry und ein Konfigurationsfeld `telemetry`; beides wird nur über eine Redocly-Konfiguration aktiviert, die das Projekt nicht hat. Nachweis: Die Erzeugung läuft ohne Netzwerk (`unshare -n`) und liefert dieselbe Datei. Jetzt 272 Pakete insgesamt, Lizenzprüfung bestanden.
+
+### Prüfwerkzeuge (CI)
+
+| Werkzeug | Version | Lizenz | Zweck | Bezug |
+| --- | --- | --- | --- | --- |
+| oapi-codegen | v2.9.0 | Apache-2.0 | Go-Code aus dem OpenAPI-Vertrag (3.1-Unterstützung) | `go install` |
+| vacuum | 0.43.0 | MIT | OpenAPI-Lint inkl. OWASP-Regeln | Release-Binary, SHA-256 gepinnt |
+| oasdiff | 1.42.0 | Apache-2.0 | inkompatible REST-Änderungen erkennen | Release-Binary, SHA-256 gepinnt |
+| buf | 1.76.0 | Apache-2.0 | Protobuf-Lint und Breaking-Check | Release-Binary, SHA-256 gepinnt; nur lokale Befehle, keine Buf Schema Registry |
+
+Alle drei Release-Binaries laufen lokal ohne Netzwerk (geprüft mit `unshare -n`); in den Quellen von vacuum, oasdiff und buf wurde keine Telemetrie gefunden.
 
 ### Agent (Rust 1.97.0)
 

@@ -33,3 +33,8 @@
 
 # Auslieferung und Betrieb (M8)
 /deploy/                            @PanPakaPancake
+
+# API-Vertrag: öffentliche Operationen, Vertragsprüfung vor jedem Handler (M3)
+/api/                               @PanPakaPancake
+/server/internal/httpapi/           @PanPakaPancake
+/tools/api/                         @PanPakaPancake
