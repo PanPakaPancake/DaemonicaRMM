@@ -10,8 +10,8 @@
     },
     {
       "path": ".github/CODEOWNERS",
-      "size": 1805,
-      "sha256": "e591053ab9ecbf843b205706eaa7e0257cf64a3ec8e6a75244131e63d3165c16"
+      "size": 2007,
+      "sha256": "aee544c9152560bf7109524b659a6d97c50825fd654d87da0c9a338534e95d8b"
     },
     {
       "path": ".github/pull_request_template.md",
@@ -295,8 +295,13 @@
     },
     {
       "path": "docs/architecture/API_CONVENTIONS.md",
-      "size": 7232,
-      "sha256": "629006b9e96440afd0f82d26406118d934349fe515d9f1d371de30a20352cc1b"
+      "size": 7409,
+      "sha256": "74b05b4d6f29689e43b17dd142bd4e1d42b968ef3d452c01fc9f6e501e56ef4f"
+    },
+    {
+      "path": "docs/architecture/AUDIT_JOBS_OUTBOX.md",
+      "size": 8811,
+      "sha256": "aa78d24091cbaa864c340328de1322b7aef1d751453417a64b8dd30ce6abc25c"
     },
     {
       "path": "docs/architecture/COMMUNICATION_PROTOCOLS.md",
@@ -335,8 +340,8 @@
     },
     {
       "path": "docs/architecture/TENANT_CONTEXT.md",
-      "size": 7131,
-      "sha256": "d9cdc20e687d65a5bf30ae29ac1ed4602186ce31d4e2d734bb6086b7f5269fd0"
+      "size": 7363,
+      "sha256": "4cc675871dd6123981f6933221523c51b55cfe268ef849ff8d1171808fc9e590"
     },
     {
       "path": "docs/architecture/WORKFLOW_AND_POLICY_ENGINE.md",
@@ -370,8 +375,8 @@
     },
     {
       "path": "docs/operations/DATA_LIFECYCLE.md",
-      "size": 2171,
-      "sha256": "dbbc47e4edd7b32b27db888a3ad9610334c1e7161330b7d4da625661c5ea163c"
+      "size": 2338,
+      "sha256": "a9849476f91c80e33af3203c04eca39747310f22316e0c04d11d2e0ae98e1e56"
     },
     {
       "path": "docs/operations/MIGRATION_AND_OFFBOARDING.md",
@@ -390,8 +395,8 @@
     },
     {
       "path": "docs/product/PHASE1_PLAN.md",
-      "size": 13156,
-      "sha256": "5aa435c53d267ed0216a1441ee53b5585a1b8a213e68b8e8ed54335a6cba58a5"
+      "size": 13410,
+      "sha256": "ac6138e2c1c9b22c195a6d4ff86985f291503f217de5ea1d84d445853fb4b908"
     },
     {
       "path": "docs/product/PRODUCT_REQUIREMENTS.md",
@@ -455,8 +460,8 @@
     },
     {
       "path": "docs/security/RISK_REGISTER.md",
-      "size": 9776,
-      "sha256": "93cd42a9c4fdcda33f2d674528eb59f850ead9f94b26a25eac4358842a457fa7"
+      "size": 10533,
+      "sha256": "51ac8c261969bc0a355a430cb2e6a4a0acc585302b548fd24ba6f38262fea5a2"
     },
     {
       "path": "docs/security/SECURITY_BASELINE.md",
@@ -470,8 +475,8 @@
     },
     {
       "path": "docs/security/THREAT_MODEL.md",
-      "size": 5008,
-      "sha256": "0613f2ad3626a4dfc485fe648e36a09986bc8f2044427a0c2d63ac9c981721b8"
+      "size": 5697,
+      "sha256": "3d4eb9ba51492d25fdc969817de056bd17b2c49bad10811b26fbc792b67e96ef"
     },
     {
       "path": "poc/a-tenant-context/README.md",
@@ -1025,8 +1030,8 @@
     },
     {
       "path": "server/README.md",
-      "size": 1054,
-      "sha256": "2c930bed2b05e8d31772531018f508a41de923bdf97890e46f42d4bc29708aaf"
+      "size": 1231,
+      "sha256": "dd1b1dcc16a48a576a95f4285be52ddb57a559476e92560347b642b7f01844de"
     },
     {
       "path": "server/cmd/daemonica-server/db.go",

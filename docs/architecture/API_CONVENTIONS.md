@@ -65,7 +65,7 @@ Fehlerantworten wiederholen **nie** vom Client gesendete Werte (keine Reflexion 
 ### Idempotenz
 
 - Schreibende Aufrufe, die etwas anlegen oder einen Auftrag auslösen, akzeptieren den Header `Idempotency-Key` (16–128 Zeichen, `[A-Za-z0-9_.:-]`), über `components/parameters/IdempotencyKey`.
-- Format und Länge prüft der Vertragsvalidator. Speicherung und Wiederholung des ursprünglichen Ergebnisses (je Mandant, Benutzer und Operation, mit Prüfsumme des Körpers) kommen mit M4.
+- Format und Länge prüft der Vertragsvalidator. Speicherung und Wiederholung des ursprünglichen Ergebnisses (je Mandant, Benutzer und Operation, mit Prüfsumme des Körpers) kommen mit dem ersten schreibenden Endpunkt in M5, weil dafür die angemeldete Identität gebraucht wird. Interne Jobs haben schon seit M4 einen Idempotenzschlüssel (`AUDIT_JOBS_OUTBOX.md`).
 
 ### Grenzen
 

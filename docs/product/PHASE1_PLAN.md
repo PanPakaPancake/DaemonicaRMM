@@ -101,6 +101,8 @@ M1 Grundgerüst + CI
 
 ### M4 – Audit, Outbox und interne Jobs
 
+**Stand 2026-12-06:** umgesetzt im M4-PR; Details in `docs/architecture/AUDIT_JOBS_OUTBOX.md`. Die Speicherung von `Idempotency-Key` für die API kommt mit dem ersten schreibenden Endpunkt (M5); globale Audit-Kette ohne Mandantenbezug ebenfalls mit M5.
+
 **Inhalt**
 - Audit-Log: nur anhängen, nie ändern; wer, was, wann, Mandant, Ergebnis; manipulationserkennbar (Hash-Kette); keine Geheimnisse.
 - Outbox für Domain Events, idempotent verarbeitet.

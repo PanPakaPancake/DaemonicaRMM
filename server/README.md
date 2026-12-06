@@ -1,6 +1,6 @@
 # Server (Go)
 
-Modularer Monolith (ADR-0004). Stand: Phase 1, M2.
+Modularer Monolith (ADR-0004). Stand: Phase 1, M4.
 
 ## Tests
 
@@ -20,6 +20,10 @@ Ohne diese Variable werden sie übersprungen; die CI setzt zusätzlich `DAEMONIC
 ## Datenbankbefehle
 
 Siehe `daemonica-server db` und `docs/architecture/TENANT_CONTEXT.md`. Verbindungsdaten kommen aus Umgebungsvariablen (`DAEMONICA_DB_SUPERUSER_URL`, `DAEMONICA_DB_MIGRATOR_URL`), nicht aus Argumenten.
+
+## Hintergrundverarbeitung
+
+`daemonica-server worker` führt interne Jobs, die Outbox und die Wartung aus. Konfiguration und Grenzen: `docs/architecture/AUDIT_JOBS_OUTBOX.md`.
 
 ## sqlc
 
