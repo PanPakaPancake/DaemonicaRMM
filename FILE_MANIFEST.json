@@ -200,13 +200,18 @@
     },
     {
       "path": "docs/adr/OPEN_DECISIONS.md",
-      "size": 3782,
-      "sha256": "5c75e656c2874d0a54145b2fa47368543cf582a5adc48bb63e505dd2e779fec6"
+      "size": 4031,
+      "sha256": "cb07fdbdc0a30d5cf2b28dfe6162259675cbe52cba137762c73d952fc8af6e4c"
     },
     {
       "path": "docs/adr/PHASE0_DECISIONS.md",
       "size": 18722,
       "sha256": "d37ac7b45e7f35652b3b8fb04bf0aad396b481328182366d06ae3606fabbb1d2"
+    },
+    {
+      "path": "docs/adr/PHASE1_DECISIONS.md",
+      "size": 10391,
+      "sha256": "2a803f7960044c24ed28605bcaeb28a57735c574ef3389a030276939607ac885"
     },
     {
       "path": "docs/adr/WORKSPACE_STATUS.md",
@@ -309,14 +314,19 @@
       "sha256": "9e80b95c0f52537856905f30a28caec9b27554d944660e43ab0ef4f42a5a984e"
     },
     {
+      "path": "docs/product/PHASE1_PLAN.md",
+      "size": 12601,
+      "sha256": "955b1e4471c2aeff5e16e9acafdf6dc33257d2ffab2dedd487a0ce176a197e1f"
+    },
+    {
       "path": "docs/product/PRODUCT_REQUIREMENTS.md",
       "size": 7003,
       "sha256": "253a17523f1f5b9b2e27eab220f3da3a8e9f0f917b2559e944c2ef07be4405ad"
     },
     {
       "path": "docs/product/ROADMAP.md",
-      "size": 5411,
-      "sha256": "ecdf3c78652c7fab55443d93df260b78a13abcd78fc2520b2935c3093b67f0e0"
+      "size": 5544,
+      "sha256": "2910f3dbb167fe0235fa65efe0a694764e7f4636b1d36fb2d2ec08dc7adad4d2"
     },
     {
       "path": "docs/product/UX_PRINCIPLES.md",
@@ -360,8 +370,8 @@
     },
     {
       "path": "docs/security/RISK_REGISTER.md",
-      "size": 8924,
-      "sha256": "a3f0029bb31472540197592cc1a00552feb29f428ca3db38ee5442dde2af286b"
+      "size": 9453,
+      "sha256": "45a8fab332704631be8cb87a01d57bc9de1c4a719de983635b22de8905cf54a8"
     },
     {
       "path": "docs/security/SECURITY_BASELINE.md",
