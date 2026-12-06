@@ -2,7 +2,7 @@
 
 ## 1. Grundsatz
 
-REST-Verträge werden vor Backend- und Frontendimplementierung definiert. OpenAPI ist die maßgebliche REST-Schnittstellendefinition. Ein initiales Ziel ist OpenAPI 3.2.x; die genaue Spec- und Generator-Version wird beim Projektstart auf Tool-Unterstützung geprüft und anschließend gepinnt.
+REST-Verträge werden vor Backend- und Frontendimplementierung definiert. OpenAPI ist die maßgebliche REST-Schnittstellendefinition. Nach D-03 (2026-12-06) gilt OpenAPI 3.1.0, bis die Generatoren 3.2 unterstützen; Generatorversionen sind gepinnt. Die verbindlichen Regeln stehen in `API_CONVENTIONS.md`.
 
 ## 2. REST
 

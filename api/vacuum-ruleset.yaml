@@ -1,0 +1,16 @@
+# Lint-Regeln für den API-Vertrag (vacuum, MIT). Basis: empfohlene OpenAPI-
+# Regeln plus OWASP-API-Security-Regeln. Abweichungen sind begründet.
+extends:
+  - [vacuum:oas, recommended]
+  - [vacuum:owasp, all]
+rules:
+  # Felder sind bewusst snake_case (API_CONVENTIONS.md).
+  camel-case-properties: off
+  # Gemeinsame Bausteine (Seiten, Idempotency-Key) werden vorab definiert.
+  oas3-unused-component: off
+  # Beispiele sind erwünscht, aber kein Fehler.
+  oas3-missing-example: info
+  # Rate Limiting (RateLimit-Header) kommt mit M5 (Identity & Access,
+  # Abuse Controls). Bis dahin als Warnung sichtbar, nicht abgeschaltet.
+  # Vor Abschluss von M5 wieder auf error setzen (Tracking: PHASE1_PLAN.md M5).
+  owasp-rate-limit: warn

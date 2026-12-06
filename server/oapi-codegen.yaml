@@ -1,0 +1,9 @@
+# oapi-codegen (MIT): Go-Servercode aus dem API-Vertrag (D-03).
+# Erzeugen: oapi-codegen -config oapi-codegen.yaml ../api/openapi.yaml
+package: apigen
+output: internal/api/apigen/api.gen.go
+generate:
+  models: true
+  chi-server: true
+  strict-server: true
+  embedded-spec: true

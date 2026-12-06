@@ -15,7 +15,11 @@ func newTestRouter(t *testing.T) (http.Handler, *bytes.Buffer) {
 	t.Helper()
 	var buf bytes.Buffer
 	logger := slog.New(slog.NewJSONHandler(&buf, nil))
-	return NewRouter(logger), &buf
+	h, err := NewRouter(logger)
+	if err != nil {
+		t.Fatal(err)
+	}
+	return h, &buf
 }
 
 func do(h http.Handler, method, target string, body io.Reader, hdr map[string]string) *httptest.ResponseRecorder {
@@ -118,7 +122,10 @@ func TestAccessLogDoesNotContainRawPathOfUnknownRoutes(t *testing.T) {
 func TestPanicIsRecoveredWithoutLeakingDetails(t *testing.T) {
 	var buf bytes.Buffer
 	logger := slog.New(slog.NewJSONHandler(&buf, nil))
-	r := newMux(logger)
+	r, err := newMux(logger)
+	if err != nil {
+		t.Fatal(err)
+	}
 	// Testroute über denselben Middleware-Stack einhängen.
 	r.Get("/panic", func(http.ResponseWriter, *http.Request) { panic("interne Details XYZ") })
 
@@ -136,10 +143,13 @@ func TestPanicIsRecoveredWithoutLeakingDetails(t *testing.T) {
 
 func TestBodyLimit(t *testing.T) {
 	var buf bytes.Buffer
-	r := newMux(slog.New(slog.NewJSONHandler(&buf, nil)))
+	r, err := newMux(slog.New(slog.NewJSONHandler(&buf, nil)))
+	if err != nil {
+		t.Fatal(err)
+	}
 	r.Post("/echo", func(w http.ResponseWriter, req *http.Request) {
 		if _, err := io.ReadAll(req.Body); err != nil {
-			writeProblem(w, http.StatusRequestEntityTooLarge, "Anfrage zu groß")
+			writeProblem(w, req, http.StatusRequestEntityTooLarge, CodePayloadTooLarge, "Anfrage zu groß")
 			return
 		}
 		w.WriteHeader(http.StatusNoContent)

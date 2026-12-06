@@ -89,6 +89,8 @@ M1 Grundgerüst + CI
 
 ### M3 – API-Vertrag
 
+**Stand 2026-12-06:** umgesetzt im M3-PR; Regeln in `docs/architecture/API_CONVENTIONS.md`.
+
 **Inhalt**
 - OpenAPI-Datei unter `api/` als einzige Quelle für REST-Typen; Version und Generatoren gepinnt (siehe D-03).
 - Gemeinsames Fehlerformat (Problem Details, RFC 9457), Seitenaufteilung, Idempotency-Key für schreibende Aufrufe, API-Versionierung.
@@ -117,6 +119,8 @@ M1 Grundgerüst + CI
 - Service Accounts mit OAuth 2.0 Client Credentials (`private_key_jwt` bevorzugt), kurzlebige opaque Access Tokens.
 - Persönliche API-Tokens: an den Benutzer gebunden, mit Scopes, Ablauf und Widerruf.
 - Erste Einrichtung: sicherer Weg zum ersten Administrator (siehe D-06).
+
+**Offener Punkt aus M3:** Die Lint-Regel `owasp-rate-limit` in `api/vacuum-ruleset.yaml` steht bis M5 auf „warn“. Mit dem Rate Limiting in M5 kommen die RateLimit-Header in den Vertrag; danach wird die Regel wieder auf „error“ gesetzt. M5 ist erst damit abgeschlossen.
 
 **Prüfkriterium:** Auth- und Sessiontests (Login, MFA, Sperre, Ablauf, Widerruf, CSRF, IDOR/BOLA, Rechteausweitung), ASVS-5.0-Abschnitte für Authentifizierung, Sitzungen und Autorisierung in `docs/security/ASVS_MAPPING.md` mit Testnachweis.
 
