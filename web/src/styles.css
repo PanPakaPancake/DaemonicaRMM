@@ -1,0 +1,50 @@
+@import "tailwindcss";
+
+/* Design-Tokens aus docs/design/DESIGN_GUIDE.md, Abschnitt 3. Dark Theme ist Standard. */
+@theme {
+  --color-dr-bg: #080812;
+  --color-dr-bg-deep: #05050b;
+  --color-dr-surface: #11111f;
+  --color-dr-surface-raised: #19182a;
+  --color-dr-surface-hover: #211d33;
+  --color-dr-border: #302840;
+  --color-dr-border-strong: #55416e;
+  --color-dr-text: #f5f2fa;
+  --color-dr-text-secondary: #b9b2c7;
+  --color-dr-text-muted: #91879f;
+  --color-dr-magenta: #f01090;
+  --color-dr-violet: #a65ff7;
+  --color-dr-cyan: #00e6f2;
+  --color-dr-success: #22c55e;
+  --color-dr-warning: #f59e0b;
+  --color-dr-danger: #f04458;
+  --color-dr-info: #38bdf8;
+  /* Systemschriften, keine extern geladenen Fonts (DESIGN_GUIDE.md). */
+  --font-sans:
+    system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial,
+    sans-serif;
+}
+
+html {
+  color-scheme: dark;
+}
+
+body {
+  @apply bg-dr-bg text-dr-text font-sans antialiased;
+}
+
+:focus-visible {
+  outline: 2px solid var(--color-dr-cyan);
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

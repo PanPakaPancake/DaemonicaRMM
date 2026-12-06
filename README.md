@@ -66,6 +66,26 @@ Für die initiale Entwicklung sind vorgesehen:
 
 Die konkrete VPS-Größe, Domain und DNS-Namen sind noch nicht in dieser Dokumentation festgelegt. Keine Zugangsdaten oder privaten Schlüssel in dieses Repository einchecken.
 
+## Code-Struktur (ab Phase 1)
+
+| Ordner | Inhalt |
+| --- | --- |
+| `server/` | Go-Server (modularer Monolith, Chi v5) |
+| `web/` | Weboberfläche (React, TypeScript, Vite) |
+| `agent/` | Rust-Workspace für Agent-Bausteine; zurzeit nur ein Test-Agent |
+| `tools/` | Prüfwerkzeuge der CI (Lizenzen, externe Ressourcen) |
+| `poc/` | Prototypen aus Phase 0; kein Produktcode |
+
+Lokale Prüfung (Go 1.27, Node.js 24, Rust laut `agent/rust-toolchain.toml`):
+
+```bash
+cd server && go test -race ./...
+cd web && npm ci && npm run lint && npm test && npm run build
+cd agent && cargo clippy --all-targets -- -D warnings && cargo test
+```
+
+Welche Prüfungen die CI ausführt, steht in `docs/quality/CI_PIPELINE.md`. Beiträge: `CONTRIBUTING.md`.
+
 ## Wichtiger Statushinweis
 
 Dieses Repository ist eine **Spezifikationsbasis**, keine Behauptung, dass Funktionen bereits implementiert, sicherheitstechnisch verifiziert oder für 10.000 Geräte leistungsgetestet sind. Das Ziel von 10.000 verwalteten Endgeräten pro Installation ist ein Architektur- und Lasttestziel, keine Kapazitätsgarantie für die vorhandene VPS.

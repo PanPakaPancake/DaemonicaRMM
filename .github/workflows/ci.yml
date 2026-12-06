@@ -1,0 +1,225 @@
+# Produkt-CI (Phase 1 / M1): Build, Tests, Linter, Formatierung, Sicherheits-
+# und Lizenzprüfungen für jeden PR und für main (Security Gates 3 und 4,
+# Entscheidung D-04). Nur freie Werkzeuge; GitHub-gehostete Runner sind für
+# öffentliche Repositories kostenlos. Keine Secrets, nur Leserechte.
+#
+# Werkzeugversionen sind gepinnt; heruntergeladene Binärdateien werden per
+# SHA-256 geprüft. Aktualisierungen nur per PR nach Lizenz- und Kostenprüfung.
+name: ci
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  STATICCHECK_VERSION: v0.8.2
+  GOSEC_VERSION: v2.30.0
+  GOVULNCHECK_VERSION: v1.10.0
+  GO_LICENSES_VERSION: v2.0.1
+  GITLEAKS_VERSION: 8.30.1
+  GITLEAKS_SHA256: 551f6fc83ea457d62a0d98237cbad105af8d557003051f41f3e7ca7b3f2470eb
+  OSV_SCANNER_VERSION: 2.7.1
+  OSV_SCANNER_SHA256: fb7dab19a8bd9bbe5c3189f09d4b7ee1820c9553a23bac202648a56efd2f6ee8
+  CARGO_DENY_VERSION: 0.22.3
+  CARGO_DENY_SHA256: f035cdae94653ba549241b4ef9e442b35649e9f7f5c1ee462381571763a9ff8c
+
+jobs:
+  go:
+    name: Server (Go)
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    defaults:
+      run:
+        working-directory: server
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version-file: server/go.mod
+          cache-dependency-path: server/go.sum
+      - name: Formatierung (gofmt)
+        run: |
+          out=$(gofmt -l .)
+          if [ -n "$out" ]; then echo "Nicht formatiert:"; echo "$out"; exit 1; fi
+      - name: go mod tidy unverändert
+        run: |
+          go mod tidy
+          git diff --exit-code -- go.mod go.sum
+      - name: go vet
+        run: go vet ./...
+      - name: staticcheck
+        run: |
+          go install honnef.co/go/tools/cmd/staticcheck@${STATICCHECK_VERSION}
+          "$(go env GOPATH)/bin/staticcheck" ./...
+      - name: Tests (mit Race-Detector)
+        run: go test -race -count=1 ./...
+      - name: SAST (gosec)
+        run: |
+          go install github.com/securego/gosec/v2/cmd/gosec@${GOSEC_VERSION}
+          "$(go env GOPATH)/bin/gosec" -quiet ./...
+      - name: Bekannte Schwachstellen (govulncheck)
+        # Binärmodus: govulncheck v1.10.0 kann Quellcode mit Go 1.27 noch nicht
+        # laden. Geprüft wird das gebaute Server-Binary mit allen Abhängigkeiten.
+        run: |
+          go install golang.org/x/vuln/cmd/govulncheck@${GOVULNCHECK_VERSION}
+          go build -o "$RUNNER_TEMP/daemonica-server" ./cmd/daemonica-server
+          "$(go env GOPATH)/bin/govulncheck" -mode=binary "$RUNNER_TEMP/daemonica-server"
+      - name: Lizenzen (go-licenses)
+        run: |
+          go install github.com/google/go-licenses/v2@${GO_LICENSES_VERSION}
+          allowed=$(jq -r '.allowed | join(",")' ../tools/licenses/allowlist.json)
+          "$(go env GOPATH)/bin/go-licenses" check ./... \
+            --ignore github.com/PanPakaPancake/DaemonicaRMM \
+            --allowed_licenses="$allowed"
+
+  web:
+    name: Weboberfläche (TypeScript)
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    defaults:
+      run:
+        working-directory: web
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: web/.nvmrc
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+      - name: Abhängigkeiten (npm ci, ohne Install-Skripte)
+        run: npm ci --ignore-scripts
+      - name: Formatierung (Prettier)
+        run: npm run format:check
+      - name: Linter (ESLint mit Sicherheitsregeln)
+        run: npm run lint
+      - name: Typprüfung
+        run: npm run typecheck
+      - name: Tests
+        run: npm test
+      - name: Build
+        run: npm run build
+      - name: Keine externen Ressourcen im Build
+        run: npm run check:no-external
+      - name: Lizenzen
+        run: npm run licenses
+      - name: Bekannte Schwachstellen (npm audit)
+        run: npm audit --audit-level=high
+
+  rust:
+    name: Agent (Rust)
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    defaults:
+      run:
+        working-directory: agent
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Rust-Toolchain (aus rust-toolchain.toml)
+        run: |
+          rustup toolchain install
+          rustc --version
+      - name: Formatierung (rustfmt)
+        run: cargo fmt --check
+      - name: Linter (clippy)
+        run: cargo clippy --all-targets --locked -- -D warnings
+      - name: Tests
+        run: cargo test --locked
+      - name: Lizenzen, Herkunft und Schwachstellen (cargo-deny)
+        run: |
+          url="https://github.com/EmbarkStudios/cargo-deny/releases/download/${CARGO_DENY_VERSION}/cargo-deny-${CARGO_DENY_VERSION}-x86_64-unknown-linux-musl.tar.gz"
+          curl -sSfL -o "$RUNNER_TEMP/cargo-deny.tgz" "$url"
+          echo "${CARGO_DENY_SHA256}  $RUNNER_TEMP/cargo-deny.tgz" | sha256sum -c -
+          tar xzf "$RUNNER_TEMP/cargo-deny.tgz" -C "$RUNNER_TEMP" --strip-components=1
+          "$RUNNER_TEMP/cargo-deny" check
+
+  tools:
+    name: Prüfwerkzeuge (Selbsttests)
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: web/.nvmrc
+      - name: Selbsttests der Lizenz- und Ressourcenprüfung (inkl. Negativtests)
+        run: node --test tools/licenses/*.test.mjs tools/web/*.test.mjs
+      - name: Lizenzlisten synchron (allowlist.json und agent/deny.toml)
+        run: node tools/licenses/check-allowlist-sync.mjs
+
+  secrets:
+    name: Geheimnisse (gitleaks)
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - name: gitleaks über die gesamte Git-Historie
+        run: |
+          url="https://github.com/gitleaks/gitleaks/releases/download/v${GITLEAKS_VERSION}/gitleaks_${GITLEAKS_VERSION}_linux_x64.tar.gz"
+          curl -sSfL -o "$RUNNER_TEMP/gitleaks.tgz" "$url"
+          echo "${GITLEAKS_SHA256}  $RUNNER_TEMP/gitleaks.tgz" | sha256sum -c -
+          tar xzf "$RUNNER_TEMP/gitleaks.tgz" -C "$RUNNER_TEMP" gitleaks
+          "$RUNNER_TEMP/gitleaks" git --no-banner --redact --exit-code 1 .
+
+  dependencies:
+    name: Abhängigkeiten (OSV-Scanner)
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: OSV-Scanner über alle Lockfiles des Produktcodes
+        run: |
+          url="https://github.com/google/osv-scanner/releases/download/v${OSV_SCANNER_VERSION}/osv-scanner_linux_amd64"
+          curl -sSfL -o "$RUNNER_TEMP/osv-scanner" "$url"
+          echo "${OSV_SCANNER_SHA256}  $RUNNER_TEMP/osv-scanner" | sha256sum -c -
+          chmod +x "$RUNNER_TEMP/osv-scanner"
+          "$RUNNER_TEMP/osv-scanner" scan source \
+            -L server/go.mod -L web/package-lock.json -L agent/Cargo.lock
+
+  dco:
+    name: DCO (Beiträge von außen)
+    # D-08: Commits aus Forks brauchen eine Signed-off-by-Zeile. Branches im
+    # Projekt-Repository selbst stammen vom Projektverantwortlichen.
+    if: github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name != github.repository
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - name: Signed-off-by in jedem Commit
+        env:
+          BASE: ${{ github.event.pull_request.base.sha }}
+          HEAD: ${{ github.event.pull_request.head.sha }}
+        run: |
+          missing=0
+          for c in $(git rev-list --no-merges "$BASE..$HEAD"); do
+            author=$(git show -s --format='%an <%ae>' "$c")
+            if ! git show -s --format=%B "$c" | grep -qiF "Signed-off-by: $author"; then
+              echo "::error::Commit $c hat keine passende Zeile 'Signed-off-by: $author'"
+              missing=1
+            fi
+          done
+          exit $missing
