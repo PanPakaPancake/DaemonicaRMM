@@ -86,13 +86,18 @@ func TestMain(m *testing.M) {
 		_ = syscall.Setrlimit(syscall.RLIMIT_NOFILE, &lim)
 	}
 
-	dir, err := os.MkdirTemp("", "loadsim")
-	must(err)
-	defer os.RemoveAll(dir)
-	simBin = filepath.Join(dir, "loadsim")
-	build := exec.Command("go", "build", "-o", simBin, "./cmd/loadsim")
-	build.Stdout, build.Stderr = os.Stdout, os.Stderr
-	must(build.Run())
+	// POC_LOADSIM_BIN: vorgebauter Simulator (VPS-Paket ohne Go-Toolchain, siehe vps/).
+	if simBin = os.Getenv("POC_LOADSIM_BIN"); simBin == "" {
+		dir, err := os.MkdirTemp("", "loadsim")
+		must(err)
+		defer os.RemoveAll(dir)
+		simBin = filepath.Join(dir, "loadsim")
+		build := exec.Command("go", "build", "-o", simBin, "./cmd/loadsim")
+		build.Stdout, build.Stderr = os.Stdout, os.Stderr
+		must(build.Run())
+	} else if _, err := os.Stat(simBin); err != nil {
+		panic(fmt.Errorf("POC_LOADSIM_BIN: %w", err))
+	}
 
 	ctx := context.Background()
 	root, err := sql.Open("pgx", admin)
