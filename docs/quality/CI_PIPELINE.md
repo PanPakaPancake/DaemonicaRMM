@@ -22,6 +22,10 @@ Zusätzlich läuft `.github/workflows/codeql.yml` (CodeQL für Go, TypeScript, R
 
 Der Go-Job startet einen PostgreSQL-Container nur für die Tests. Jeder Test legt eine eigene Wegwerf-Datenbank an, führt Bootstrap und Migrationen aus und löscht sie danach. In der CI ist `DAEMONICA_TEST_REQUIRE_DB=1` gesetzt: Fehlt die Datenbank, schlagen die Tests fehl, statt still übersprungen zu werden. Lokal: siehe `server/README.md`.
 
+## Fehlalarme von gitleaks
+
+Bestätigte Fehlalarme stehen einzeln (Commit, Datei, Regel, Zeile) mit Begründung in `.gitleaksignore`. Die Regeln selbst werden nicht abgeschwächt. Erster Eintrag (M3): ein harmloser Idempotency-Key-Testwert, der in der Historie bleibt, weil nicht force-gepusht wird.
+
 ## Lieferkette der CI
 
 - Alle GitHub-Actions sind auf einen Commit-SHA gepinnt.

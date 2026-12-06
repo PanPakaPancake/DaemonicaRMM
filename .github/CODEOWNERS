@@ -38,3 +38,4 @@
 /api/                               @PanPakaPancake
 /server/internal/httpapi/           @PanPakaPancake
 /tools/api/                         @PanPakaPancake
+/.gitleaksignore                    @PanPakaPancake

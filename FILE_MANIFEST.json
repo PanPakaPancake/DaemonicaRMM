@@ -10,8 +10,8 @@
     },
     {
       "path": ".github/CODEOWNERS",
-      "size": 1753,
-      "sha256": "ee6fc44af9e7d3efbff9ef6aa8ea3de38047ad42be7835822dca1e923c56ed22"
+      "size": 1805,
+      "sha256": "e591053ab9ecbf843b205706eaa7e0257cf64a3ec8e6a75244131e63d3165c16"
     },
     {
       "path": ".github/pull_request_template.md",
@@ -47,6 +47,11 @@
       "path": ".gitignore",
       "size": 324,
       "sha256": "c8a514722503b4ff924492351d7d2ac6327f36b6d3b39c0df9a65786ac9019f0"
+    },
+    {
+      "path": ".gitleaksignore",
+      "size": 623,
+      "sha256": "5ad373db4992e4da827858450ff234186cd3a5b24e37c4bc1b55c51374be8e14"
     },
     {
       "path": "CLAUDE.md",
@@ -405,8 +410,8 @@
     },
     {
       "path": "docs/quality/CI_PIPELINE.md",
-      "size": 5511,
-      "sha256": "705a91ef55ed37a1b7718d83d585b93630e497a5ad2375a898d8c28e8b52f0b9"
+      "size": 5812,
+      "sha256": "a7cc23e990ac98f2cca9e3d9b884acd25da1eb25c3b14715171d2b28e56caac7"
     },
     {
       "path": "docs/quality/QUALITY_STRATEGY.md",
@@ -1230,8 +1235,8 @@
     },
     {
       "path": "server/internal/httpapi/validator_test.go",
-      "size": 7863,
-      "sha256": "787c53ad78705089d689d998df5b03ed17d67dd4bc237e32847e77733e4e1d0e"
+      "size": 7993,
+      "sha256": "a51ff7667f0446a4a2576ff738637f856579915f6b8d102b093bcdf28657a735"
     },
     {
       "path": "server/oapi-codegen.yaml",

@@ -63,6 +63,9 @@ security:
   - bearer: []
 `
 
+// sampleIdempotency ist ein gültiger Idempotency-Key-Wert (kein Geheimnis).
+const sampleIdempotency = "idempotenz-test-0001"
+
 func newValidatedTestRouter(t *testing.T) http.Handler {
 	t.Helper()
 	spec, err := openapi3.NewLoader().LoadFromData([]byte(testSpec))
@@ -118,7 +121,7 @@ func TestValidatorAcceptsValidRequests(t *testing.T) {
 	body := `{"name":"x"}`
 	rec := do(h, http.MethodPost, "/api/v1/items", strings.NewReader(body), map[string]string{
 		"Content-Type":    "application/json",
-		"Idempotency-Key": "0123456789abcdef",
+		"Idempotency-Key": sampleIdempotency,
 	})
 	if rec.Code != http.StatusCreated {
 		t.Fatalf("POST: %d %s", rec.Code, rec.Body.String())
@@ -145,7 +148,7 @@ func TestValidatorRejectsInvalidRequests(t *testing.T) {
 		{"Idempotency-Key zu kurz", http.MethodPost, "/api/v1/items", `{"name":"x"}`,
 			map[string]string{"Content-Type": "application/json", "Idempotency-Key": "kurz"}, "header:Idempotency-Key"},
 		{"Idempotency-Key mit Leerzeichen", http.MethodPost, "/api/v1/items", `{"name":"x"}`,
-			map[string]string{"Content-Type": "application/json", "Idempotency-Key": "0123456789 abcdef"}, "header:Idempotency-Key"},
+			map[string]string{"Content-Type": "application/json", "Idempotency-Key": "idempotenz test 0001"}, "header:Idempotency-Key"},
 		{"Zusatzfeld im Körper", http.MethodPost, "/api/v1/items", `{"name":"x","tenant_id":"fremd"}`, json, "body"},
 		{"Pflichtfeld fehlt", http.MethodPost, "/api/v1/items", `{}`, json, "body"},
 		{"kein JSON", http.MethodPost, "/api/v1/items", `nicht json`, json, "body"},

@@ -1,0 +1,8 @@
+# Bestätigte Fehlalarme von gitleaks, je Fundstelle (Commit:Datei:Regel:Zeile).
+# Nur Einträge für nachweislich harmlose Testwerte; jede Zeile mit Begründung.
+# Neue Einträge prüft der Projektverantwortliche im Review (CODEOWNERS /.github/ und diese Datei).
+
+# Idempotency-Key-Testwert "0123456789abcdef" in einem Validator-Test (kein Geheimnis,
+# nur Format-Beispiel). Im Folgecommit durch einen Wert mit wenig Entropie ersetzt;
+# der Eintrag ist nötig, weil der Commit in der Historie bleibt (kein Force-Push).
+09e78af03dffbce0b2121d666a6980d08d4b2b89:server/internal/httpapi/validator_test.go:generic-api-key:121
