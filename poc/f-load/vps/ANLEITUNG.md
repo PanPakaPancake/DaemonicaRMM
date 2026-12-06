@@ -3,11 +3,12 @@
 Diese Anleitung gehört zu PoC J (`poc/f-load`, README Abschnitt 9). Sie misst, wie viel CPU, RAM und Platte der Normalbetrieb mit 2.500 bis 20.000 simulierten Geräten auf einer echten Linux-VM braucht.
 
 **Dauer:** etwa 45–60 Minuten für den Standardlauf (vier Größen), mit `--mit-lastspitzen` etwa 15 Minuten mehr.
-**Voraussetzungen:** x86_64-VPS mit Ubuntu 22.04/24.04 oder Debian 12, root-Zugang per SSH, mindestens 15 GB freier Platz. Am besten ein frischer VPS, auf dem sonst nichts läuft.
+**Voraussetzungen:** x86_64-VPS mit Ubuntu 26.04 LTS (empfohlen), 24.04/22.04 oder Debian 12, root-Zugang per SSH, mindestens 15 GB freier Platz. Am besten ein frischer VPS, auf dem sonst nichts läuft.
 
 ## Was das Skript auf dem VPS verändert
 
-- Es installiert **PostgreSQL 16** per `apt` (ohne den Standard-Datenbankcluster). Wenn die Systemquellen kein PostgreSQL 16 haben, bindet es das offizielle Paketarchiv `apt.postgresql.org` ein.
+- Es installiert **PostgreSQL 16** per `apt` (ohne den Standard-Datenbankcluster), dieselbe Version wie beim ersten Messlauf. Ubuntu 26.04 bringt selbst nur PostgreSQL 18 mit; dann bindet das Skript das offizielle Paketarchiv `apt.postgresql.org` ein, das 26.04 unterstützt.
+  - Wenn du kein fremdes Paketarchiv möchtest: `./messung.sh --pg-version 18` nimmt das PostgreSQL aus Ubuntu 26.04. Die Zahlen sind dann nicht ganz 1:1 mit dem ersten Lauf vergleichbar.
 - Es legt den Ordner `/var/lib/daemonica-capacity` an: eigene Testdatenbank, nur auf `127.0.0.1:55432`, mit einem zufälligen Passwort, das nirgends angezeigt wird.
 - Es hebt **nur für den Testprozess** das Limit für offene Dateien an. Systemeinstellungen (sysctl, Firewall, Dienste) werden nicht geändert.
 - Es öffnet **keine Ports nach außen** und sendet keine Daten an Dritte.
