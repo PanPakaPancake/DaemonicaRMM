@@ -7,6 +7,8 @@ import (
 	"log/slog"
 	"net/http"
 	"time"
+
+	"github.com/go-chi/chi/v5"
 )
 
 type ctxKey int
@@ -55,9 +57,11 @@ func (s *statusRecorder) Write(b []byte) (int, error) {
 	return s.ResponseWriter.Write(b)
 }
 
-// accessLog schreibt eine Logzeile je Anfrage. Es wird nur der Pfad geloggt,
-// nie der Query-String, Header oder Körper, weil dort Tokens oder andere
-// Geheimnisse stehen können.
+// accessLog schreibt eine Logzeile je Anfrage. Geloggt wird das Routenmuster
+// des Routers (z. B. "/healthz"), nie der rohe Pfad, der Query-String, Header
+// oder Körper: Dort stehen vom Client bestimmte Werte, die Tokens enthalten
+// oder Logeinträge verfälschen können. Nicht zugeordnete Anfragen erscheinen
+// als "unmatched".
 func accessLog(logger *slog.Logger) func(http.Handler) http.Handler {
 	return func(next http.Handler) http.Handler {
 		return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
@@ -67,12 +71,21 @@ func accessLog(logger *slog.Logger) func(http.Handler) http.Handler {
 			logger.LogAttrs(r.Context(), slog.LevelInfo, "http_request",
 				slog.String("request_id", RequestIDFrom(r.Context())),
 				slog.String("method", r.Method),
-				slog.String("path", r.URL.Path),
+				slog.String("route", routePattern(r)),
 				slog.Int("status", rec.status),
 				slog.Duration("duration", time.Since(start)),
 			)
 		})
 	}
+}
+
+func routePattern(r *http.Request) string {
+	if rc := chi.RouteContext(r.Context()); rc != nil {
+		if p := rc.RoutePattern(); p != "" {
+			return p
+		}
+	}
+	return "unmatched"
 }
 
 // recoverer fängt Panics ab, loggt sie und antwortet mit 500, ohne interne

@@ -99,8 +99,19 @@ func TestAccessLogOmitsQueryAndHeaders(t *testing.T) {
 	if strings.Contains(logs.String(), "GEHEIM") {
 		t.Fatalf("Geheimnis im Log: %s", logs.String())
 	}
-	if !strings.Contains(logs.String(), `"path":"/healthz"`) {
-		t.Fatalf("Pfad fehlt im Log: %s", logs.String())
+	if !strings.Contains(logs.String(), `"route":"/healthz"`) {
+		t.Fatalf("Route fehlt im Log: %s", logs.String())
+	}
+}
+
+func TestAccessLogDoesNotContainRawPathOfUnknownRoutes(t *testing.T) {
+	h, logs := newTestRouter(t)
+	do(h, http.MethodGet, "/x%0A%7B%22level%22:%22ERROR%22%7D/GEHEIM", nil, nil)
+	if strings.Contains(logs.String(), "GEHEIM") || strings.Contains(logs.String(), `"level":"ERROR"`) {
+		t.Fatalf("Client-Pfad im Log: %s", logs.String())
+	}
+	if !strings.Contains(logs.String(), `"route":"unmatched"`) {
+		t.Fatalf("unmatched fehlt im Log: %s", logs.String())
 	}
 }
 

@@ -1015,8 +1015,8 @@
     },
     {
       "path": "server/internal/httpapi/middleware.go",
-      "size": 4171,
-      "sha256": "e4427a5e485caadd6443884b170417f67f646b9fe2c261b521505ea2ded0a904"
+      "size": 4536,
+      "sha256": "607692b9b1741e305fe6b23ee61fa8cda4829c6dd7c74d4e7c0128642854fc62"
     },
     {
       "path": "server/internal/httpapi/router.go",
@@ -1025,8 +1025,8 @@
     },
     {
       "path": "server/internal/httpapi/router_test.go",
-      "size": 5030,
-      "sha256": "461497535c50d2932d08269be6e0288b1e492fe936830bb0a0ad9f3772f0f6da"
+      "size": 5491,
+      "sha256": "84a1cf69f75272ce96c583c90225d3241ebe8bce6d3b4be66bf83c203441a450"
     },
     {
       "path": "tools/licenses/allowlist.json",
