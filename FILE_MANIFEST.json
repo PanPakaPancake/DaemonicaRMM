@@ -725,8 +725,8 @@
     },
     {
       "path": "poc/f-load/README.md",
-      "size": 19127,
-      "sha256": "59675f41c892e1155742eb9fa7efe28c2f42ba84404063483029f1aa5c607da8"
+      "size": 19449,
+      "sha256": "05e9f1fe32755daca53d6b3f85ed456445ae5b1c26e5079c50e1b99406a97af3"
     },
     {
       "path": "poc/f-load/agents_test.go",
@@ -775,8 +775,8 @@
     },
     {
       "path": "poc/f-load/vps/ANLEITUNG.md",
-      "size": 4284,
-      "sha256": "f4fb6faccef6eec50e0292a5e49e87b757f8df12737afb6d098cda3cf1b13eb5"
+      "size": 4576,
+      "sha256": "01086d5779400d8529f51fcd97d9e85aed9787dd9d752ab14b0dee3cc9cf074c"
     },
     {
       "path": "poc/f-load/vps/build-paket.sh",
@@ -785,8 +785,8 @@
     },
     {
       "path": "poc/f-load/vps/messung.sh",
-      "size": 10104,
-      "sha256": "8efa2a113661ad893a983f408519ef57f76ecf270d90110ea281cf6bf4c67dc5"
+      "size": 10727,
+      "sha256": "76df11b1bc05d069113e82d63f372fabae8ef3ca69b064c3313a49103c11f25a"
     },
     {
       "path": "poc/g-plugin-sandbox/Cargo.lock",

@@ -234,6 +234,7 @@ Timo stellt dafür einen Hostinger-VPS bereit (2026-12-05). Damit auf dem VPS we
 - die Migrationen aus PoC C und PoC J;
 - `messung.sh`: installiert bei Bedarf PostgreSQL 16, legt einen eigenen Cluster nur auf `127.0.0.1:55432` mit zufälligem Passwort an (Konfiguration wie oben, bei weniger als 16 GB RAM anteilig), hebt nur für den Testprozess das Limit für offene Dateien an und schreibt Ergebnisse und Systemdaten nach `results-<Datum>/`;
 - `ANLEITUNG.md`: Schritt-für-Schritt-Anleitung für Windows-PC und SSH.
+- `--pg-version 18` nimmt das PostgreSQL aus Ubuntu 26.04 statt PostgreSQL 16 aus apt.postgresql.org. Geprüft 2026-12-06 in einem Ubuntu-26.04-Container (PostgreSQL 18.6, 500 Geräte, beide Tests grün). Der Weg über apt.postgresql.org unter 26.04 ist dort `NOT RUN` (Paketarchiv aus der Testumgebung nicht erreichbar).
 
 Der Workflow führt das Skript vor dem Hochladen einmal kurz auf dem Runner aus (500 und 2.000 Geräte, 1 Minute). Der Test nutzt `POC_LOADSIM_BIN`, wenn der Simulator vorgebaut ist; sonst baut er ihn wie bisher mit `go build`.
 

@@ -5,6 +5,7 @@
 #   ./messung.sh                     # Standard: 2.500, 5.000, 10.000, 20.000 Geräte
 #   ./messung.sh --geraete 10000     # nur eine Größe
 #   ./messung.sh --mit-lastspitzen   # zusätzlich Befehlsschub + Wiederverbindungs-Sturm (10.000)
+#   ./messung.sh --pg-version 18     # anderes PostgreSQL (Standard 16 wie im Container-Lauf)
 #   ./messung.sh --aufraeumen        # Testdatenbank und Arbeitsordner wieder entfernen
 #
 # Was das Skript tut:
@@ -22,7 +23,7 @@
 set -euo pipefail
 
 WORK=/var/lib/daemonica-capacity
-PGBIN=/usr/lib/postgresql/16/bin
+PGVER=16
 PGPORT=55432
 DEVICES="2500,5000,10000,20000"
 WINDOW="5m"
@@ -40,6 +41,7 @@ while [ $# -gt 0 ]; do
     --geraete)          DEVICES="${2:?Zahl fehlt}"; shift 2 ;;
     --fenster)          WINDOW="${2:?Dauer fehlt}"; shift 2 ;;
     --mit-lastspitzen)  SPIKES=1; shift ;;
+    --pg-version)       PGVER="${2:?Version fehlt}"; shift 2 ;;
     --aufraeumen)       CLEANUP=1; shift ;;
     -h|--help)          sed -n '2,21p' "$0"; exit 0 ;;
     *) die "Unbekannte Option: $1 (Hilfe: ./messung.sh --help)" ;;
@@ -47,22 +49,26 @@ while [ $# -gt 0 ]; do
 done
 [[ "$DEVICES" =~ ^[0-9]+(,[0-9]+)*$ ]] || die "--geraete erwartet Zahlen mit Komma, z. B. 5000,10000"
 [[ "$WINDOW" =~ ^[0-9]+[smh]$ ]] || die "--fenster erwartet z. B. 5m"
+[[ "$PGVER" =~ ^1[6-9]$ ]] || die "--pg-version erwartet 16 bis 19"
+PGBIN=/usr/lib/postgresql/$PGVER/bin
 
 [ "$(id -u)" = 0 ] || die "Bitte als root starten (sudo ./messung.sh)."
 [ "$(uname -m)" = x86_64 ] || die "Das Paket ist für x86_64 gebaut, dieser Rechner ist $(uname -m)."
 
 stop_cluster() {
   if [ -f "$WORK/pgdata/postmaster.pid" ]; then
-    runuser -u postgres -- "$PGBIN/pg_ctl" -D "$WORK/pgdata" -m fast stop >/dev/null || true
+    local v; v="$(cat "$WORK/pgdata/PG_VERSION" 2>/dev/null || echo "$PGVER")"
+    runuser -u postgres -- "/usr/lib/postgresql/$v/bin/pg_ctl" -D "$WORK/pgdata" -m fast stop >/dev/null || true
   fi
 }
 
 if [ "$CLEANUP" = 1 ]; then
   say "Räume auf"
+  [ -f "$WORK/pgdata/PG_VERSION" ] && PGVER="$(cat "$WORK/pgdata/PG_VERSION")"
   stop_cluster
   rm -rf "$WORK"
   echo "Arbeitsordner $WORK entfernt. PostgreSQL-Pakete bleiben installiert;"
-  echo "entfernen mit: apt-get purge 'postgresql-16*' postgresql-common"
+  echo "entfernen mit: apt-get purge 'postgresql-$PGVER*' postgresql-common"
   exit 0
 fi
 
@@ -111,18 +117,19 @@ if pgrep -x postgres >/dev/null && ! [ -f "$WORK/pgdata/postmaster.pid" ]; then
   die "Auf diesem Rechner läuft bereits ein PostgreSQL. Die Messung zählt die CPU aller postgres-Prozesse und wäre verfälscht. Bitte vorher stoppen (z. B. systemctl stop postgresql)."
 fi
 
-# --- 2. PostgreSQL 16 --------------------------------------------------------
+# --- 2. PostgreSQL ----------------------------------------------------------
 if [ ! -x "$PGBIN/initdb" ]; then
-  say "Installiere PostgreSQL 16 (ohne Standard-Cluster)"
+  say "Installiere PostgreSQL $PGVER (ohne Standard-Cluster)"
   export DEBIAN_FRONTEND=noninteractive
   apt-get update -q
   apt-get install -y -q postgresql-common
   sed -i 's/^#\?\s*create_main_cluster.*/create_main_cluster = false/' /etc/postgresql-common/createcluster.conf
-  if ! apt-cache show postgresql-16 >/dev/null 2>&1; then
-    say "postgresql-16 nicht in den Systemquellen; binde apt.postgresql.org ein"
+  # Ubuntu 26.04 liefert PostgreSQL 18; 16 kommt dann aus apt.postgresql.org (unterstützt 26.04).
+  if ! apt-cache show "postgresql-$PGVER" >/dev/null 2>&1; then
+    say "postgresql-$PGVER nicht in den Systemquellen; binde apt.postgresql.org ein"
     /usr/share/postgresql-common/pgdg/apt.postgresql.org.sh -y
   fi
-  apt-get install -y -q postgresql-16
+  apt-get install -y -q "postgresql-$PGVER"
 fi
 "$PGBIN/postgres" --version | tee -a "$OUT/system.txt"
 
@@ -131,6 +138,7 @@ stop_cluster
 rm -rf "$WORK"
 install -d -o postgres -g postgres -m 0700 "$WORK" "$WORK/run"
 PW="$(head -c 24 /dev/urandom | od -An -tx1 | tr -d ' \n')"
+[[ "$PW" =~ ^[0-9a-f]{48}$ ]] || die "Zufallspasswort konnte nicht erzeugt werden."
 PWFILE="$WORK/pw"
 ( umask 077; printf '%s\n' "$PW" > "$PWFILE" ); chown postgres:postgres "$PWFILE"
 say "Lege PostgreSQL-Cluster in $WORK/pgdata an (nur 127.0.0.1:$PGPORT)"
