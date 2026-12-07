@@ -1395,8 +1395,8 @@
     },
     {
       "path": "server/internal/identity/password/hash.go",
-      "size": 5011,
-      "sha256": "525a21783d3a428496aea150e833f3040108c3f03559b9e10c11ae2632a08069"
+      "size": 5071,
+      "sha256": "bc35ac78b3558bd3cbfa1e1821c3b7a89c0ead8fab9a6fed8ad559bf400db55e"
     },
     {
       "path": "server/internal/identity/password/password_test.go",

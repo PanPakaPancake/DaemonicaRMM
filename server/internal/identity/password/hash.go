@@ -133,10 +133,10 @@ func parse(s string) (Params, []byte, []byte, error) {
 	m, err1 := parseField(fields[0], "m=", maxMemoryKiB)
 	t, err2 := parseField(fields[1], "t=", maxTime)
 	th, err3 := parseField(fields[2], "p=", maxThreads)
-	if err1 != nil || err2 != nil || err3 != nil {
+	if err1 != nil || err2 != nil || err3 != nil || th < 1 || th > maxThreads {
 		return p, nil, nil, ErrMalformed
 	}
-	p = Params{MemoryKiB: m, Time: t, Threads: uint8(th)} // #nosec G115 -- th <= maxThreads
+	p = Params{MemoryKiB: m, Time: t, Threads: uint8(th)} // #nosec G115 -- 1 <= th <= maxThreads (8), direkt oben geprüft
 	if p.check() != nil {
 		return Params{}, nil, nil, ErrMalformed
 	}
