@@ -53,9 +53,9 @@ Zusammen mit `SameSite=Strict` braucht es dafür kein zusätzliches CSRF-Token i
 
 Solange kein Benutzer existiert, erzeugt der Server einen Einrichtungscode (256 Bit, 60 Minuten gültig, nur einmal nutzbar), schreibt ihn ins Log und optional in eine Datei (0600) und erneuert ihn nach Ablauf. Mit dem Code legt `POST /auth/setup` in einer Transaktion den MSP-Mandanten und den ersten Plattform-Administrator an. Danach ist die Einrichtung dauerhaft geschlossen; die Datei wird gelöscht. Der Notfallweg über die Kommandozeile (D-06, D-14) folgt in M5 Teil 3.
 
-### Nachtrag M5 Teil 2a: TOTP und Wiederherstellungscodes (Proposed, Freigabe durch Timo offen)
+### Nachtrag M5 Teil 2a: TOTP und Wiederherstellungscodes (Accepted, freigegeben von Timo am 2026-12-07)
 
-Umsetzung in Migration `00007_mfa.sql`, `internal/identity/mfa.go`, Endpunkte unter `/auth/mfa`. Neu festgelegt und noch nicht freigegeben:
+Umsetzung in Migration `00007_mfa.sql`, `internal/identity/mfa.go`, Endpunkte unter `/auth/mfa`. Neu festgelegt und von Timo am 2026-12-07 freigegeben (Restrisiken R-035, R-036 bleiben offen):
 
 1. **Schlüsseldatei ist Pflicht.** `daemonica-server serve` startet nur mit `DAEMONICA_SECRETS_KEYS`; erzeugt wird der Schlüssel mit `daemonica-server secrets new-key`. Das TOTP-Geheimnis ist an Tabelle und Benutzer gebunden verschlüsselt (AAD `iam.mfa_totp:<user_id>`).
 2. **Ein gemeinsamer Fehlversuchszähler** für Passwort und zweiten Faktor (D-12 gilt für beides). Während einer Sperre wird auch kein Code geprüft und kein Wiederherstellungscode verbraucht. Die IP-Grenze gilt zusätzlich für `/auth/mfa/verify` und `/auth/mfa/totp/confirm`.

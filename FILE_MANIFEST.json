@@ -255,8 +255,8 @@
     },
     {
       "path": "docs/adr/ADR-0024-identity-and-sessions.md",
-      "size": 7648,
-      "sha256": "61eba0daf5014200afda2848a74625fcfe86c8092ea6f969036c40c099090ff7"
+      "size": 7710,
+      "sha256": "6a7afcddd211c6ddc59b9916cf73d9b7812768f600bda98af8632a0aec58e50f"
     },
     {
       "path": "docs/adr/ADR_INDEX.md",
@@ -270,8 +270,8 @@
     },
     {
       "path": "docs/adr/CHANGELOG_DECISIONS.md",
-      "size": 4859,
-      "sha256": "35617c515b2f4236878cd391db36a195e2ec7cae717e17ea9e51a1e4df60d207"
+      "size": 5178,
+      "sha256": "e1c4f8495a95fc8bcecbd6b619da188ec3bb8eb8adc1401c853e2b022ad083a9"
     },
     {
       "path": "docs/adr/OPEN_DECISIONS.md",
