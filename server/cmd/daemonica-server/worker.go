@@ -65,23 +65,27 @@ func runWorker(ctx context.Context, getenv func(string) string, logger *slog.Log
 }
 
 func openWorkerDB(ctx context.Context, getenv func(string) string) (*pgxpool.Pool, *tenantctx.Signer, error) {
-	raw := getenv(envWorkerURL)
+	return openRuntimeDB(ctx, getenv, envWorkerURL, envWorkerPWFile, dbadmin.RoleWorker)
+}
+
+// openRuntimeDB verbindet als Laufzeitrolle (daemonica_app oder
+// daemonica_worker). Das Passwort kommt nur aus einer Datei; eine URL mit
+// Passwort wird abgewiesen. Danach wird die Rolle geprüft.
+func openRuntimeDB(ctx context.Context, getenv func(string) string, urlEnv, pwEnv, role string) (*pgxpool.Pool, *tenantctx.Signer, error) {
+	raw := getenv(urlEnv)
 	if raw == "" {
-		return nil, nil, fmt.Errorf("%s ist nicht gesetzt", envWorkerURL)
+		return nil, nil, fmt.Errorf("%s ist nicht gesetzt", urlEnv)
 	}
 	u, err := url.Parse(raw)
 	if err != nil {
-		return nil, nil, fmt.Errorf("%s: ungültige URL", envWorkerURL)
+		return nil, nil, fmt.Errorf("%s: ungültige URL", urlEnv)
 	}
-	if _, has := u.User.Password(); has {
-		return nil, nil, fmt.Errorf("%s darf kein Passwort enthalten; Passwort über %s angeben", envWorkerURL, envWorkerPWFile)
+	if _, has := u.User.Password(); has || u.Query().Has("password") {
+		return nil, nil, fmt.Errorf("%s darf kein Passwort enthalten; Passwort über %s angeben", urlEnv, pwEnv)
 	}
-	if u.Query().Has("password") {
-		return nil, nil, fmt.Errorf("%s darf kein Passwort enthalten; Passwort über %s angeben", envWorkerURL, envWorkerPWFile)
-	}
-	pwFile, keyFile := getenv(envWorkerPWFile), getenv(envCtxKeyFile)
+	pwFile, keyFile := getenv(pwEnv), getenv(envCtxKeyFile)
 	if pwFile == "" || keyFile == "" {
-		return nil, nil, fmt.Errorf("%s und %s müssen gesetzt sein", envWorkerPWFile, envCtxKeyFile)
+		return nil, nil, fmt.Errorf("%s und %s müssen gesetzt sein", pwEnv, envCtxKeyFile)
 	}
 	pw, err := readSecretFile(pwFile)
 	if err != nil {
@@ -97,31 +101,31 @@ func openWorkerDB(ctx context.Context, getenv func(string) string) (*pgxpool.Poo
 	}
 	cfg, err := pgxpool.ParseConfig(raw)
 	if err != nil {
-		return nil, nil, fmt.Errorf("%s: %w", envWorkerURL, err)
+		return nil, nil, fmt.Errorf("%s: %w", urlEnv, err)
 	}
 	cfg.ConnConfig.Password = pw
 	pool, err := pgxpool.NewWithConfig(ctx, cfg)
 	if err != nil {
 		return nil, nil, err
 	}
-	if err := checkWorkerRole(ctx, pool); err != nil {
+	if err := checkRuntimeRole(ctx, pool, role); err != nil {
 		pool.Close()
 		return nil, nil, err
 	}
 	return pool, signer, nil
 }
 
-// checkWorkerRole verweigert den Start mit einer anderen oder zu mächtigen
+// checkRuntimeRole verweigert den Start mit einer anderen oder zu mächtigen
 // Rolle (z. B. Superuser): RLS würde dann nicht greifen.
-func checkWorkerRole(ctx context.Context, pool *pgxpool.Pool) error {
+func checkRuntimeRole(ctx context.Context, pool *pgxpool.Pool, role string) error {
 	var user string
 	var super, bypass bool
 	err := pool.QueryRow(ctx, `SELECT current_user::text, rolsuper, rolbypassrls FROM pg_roles WHERE rolname = current_user`).Scan(&user, &super, &bypass)
 	if err != nil {
 		return fmt.Errorf("datenbank: %w", err)
 	}
-	if user != dbadmin.RoleWorker || super || bypass {
-		return errors.New("die Hintergrundverarbeitung muss als " + dbadmin.RoleWorker + " ohne Superuser- oder BYPASSRLS-Recht verbinden")
+	if user != role || super || bypass {
+		return errors.New("die Verbindung muss als " + role + " ohne Superuser- oder BYPASSRLS-Recht erfolgen")
 	}
 	return nil
 }

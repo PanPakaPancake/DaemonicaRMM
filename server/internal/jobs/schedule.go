@@ -43,6 +43,13 @@ func MaintenanceTasks(logger *slog.Logger) map[string]Task {
 			}
 			return err
 		},
+		"iam.purge": func(ctx context.Context, q *coredb.Queries) error {
+			n, err := q.PurgeIdentity(ctx, interval(KeepSucceeded))
+			if err == nil && n > 0 {
+				logger.Info("identity_purged", slog.Int64("count", n))
+			}
+			return err
+		},
 		"events.purge": func(ctx context.Context, q *coredb.Queries) error {
 			n, err := q.PurgeOutbox(ctx, coredb.PurgeOutboxParams{
 				PublishedOlderThan: interval(KeepSucceeded), DeadOlderThan: interval(KeepDead),

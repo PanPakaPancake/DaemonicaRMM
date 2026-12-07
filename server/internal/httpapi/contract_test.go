@@ -19,7 +19,12 @@ import (
 // publicOperations sind die einzigen Operationen, die ohne Anmeldung
 // erreichbar sein dürfen. Jede Erweiterung dieser Liste ist eine
 // Sicherheitsentscheidung und gehört in den Review (CODEOWNERS).
-var publicOperations = []string{"getApiVersion"}
+var publicOperations = []string{
+	"getApiVersion",
+	// M5: Anmeldung und Ersteinrichtung (Schutz: Einrichtungscode D-06,
+	// Sperre D-12, IP-Begrenzung, Herkunftsprüfung).
+	"getSetupStatus", "completeSetup", "login",
+}
 
 func loadSpec(t *testing.T) *openapi3.T {
 	t.Helper()

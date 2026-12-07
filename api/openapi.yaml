@@ -21,6 +21,11 @@ servers:
 tags:
   - name: system
     description: Technische Endpunkte ohne Fachdaten.
+  - name: auth
+    description: |
+      Anmeldung, Einrichtung des ersten Administrators und Browser-Sitzungen (M5).
+      Schreibende Aufrufe aus dem Browser müssen von derselben Herkunft kommen
+      (`Sec-Fetch-Site: same-origin` bzw. passender `Origin`); sonst 403.
 paths:
   /version:
     get:
@@ -40,6 +45,275 @@ paths:
               example:
                 api: v1
         "400":
+          $ref: "#/components/responses/Error"
+        "429":
+          $ref: "#/components/responses/Error"
+        "500":
+          $ref: "#/components/responses/Error"
+        default:
+          $ref: "#/components/responses/Error"
+  /auth/setup:
+    get:
+      operationId: getSetupStatus
+      summary: Ist die Ersteinrichtung offen?
+      description: Liefert nur, ob noch kein Benutzer existiert. Keine weiteren Angaben.
+      tags: [auth]
+      security: []
+      responses:
+        "200":
+          description: Status der Ersteinrichtung.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SetupStatus"
+        "400":
+          $ref: "#/components/responses/Error"
+        "429":
+          $ref: "#/components/responses/Error"
+        "500":
+          $ref: "#/components/responses/Error"
+        default:
+          $ref: "#/components/responses/Error"
+    post:
+      operationId: completeSetup
+      summary: Ersten Administrator anlegen
+      description: |
+        Legt mit dem einmaligen Einrichtungscode (D-06, Server-Log bzw. Datei, 60 Minuten gültig)
+        den MSP und den ersten Plattform-Administrator an und meldet ihn an. Danach ist die
+        Einrichtung geschlossen. MFA muss im nächsten Schritt eingerichtet werden.
+      tags: [auth]
+      security: []
+      requestBody:
+        description: Einrichtungscode, MSP-Name und Daten des ersten Administrators.
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/SetupRequest"
+      responses:
+        "201":
+          description: Administrator angelegt und angemeldet.
+          headers:
+            Set-Cookie:
+              $ref: "#/components/headers/SessionCookie"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/LoginResponse"
+        "400":
+          $ref: "#/components/responses/Error"
+        "403":
+          $ref: "#/components/responses/Error"
+        "409":
+          $ref: "#/components/responses/Error"
+        "422":
+          $ref: "#/components/responses/Error"
+        "429":
+          $ref: "#/components/responses/Error"
+        "500":
+          $ref: "#/components/responses/Error"
+        default:
+          $ref: "#/components/responses/Error"
+  /auth/login:
+    post:
+      operationId: login
+      summary: Mit Benutzername und Passwort anmelden
+      description: |
+        Bei Erfolg setzt der Server das Sitzungs-Cookie. Fehlermeldungen verraten nicht,
+        ob es den Benutzer gibt, ob das Konto gesperrt ist oder welches Feld falsch war.
+      tags: [auth]
+      security: []
+      requestBody:
+        description: Benutzername und Passwort.
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/LoginRequest"
+      responses:
+        "200":
+          description: Angemeldet; `state` sagt, ob noch MFA nötig ist.
+          headers:
+            Set-Cookie:
+              $ref: "#/components/headers/SessionCookie"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/LoginResponse"
+        "400":
+          $ref: "#/components/responses/Error"
+        "401":
+          $ref: "#/components/responses/Error"
+        "403":
+          $ref: "#/components/responses/Error"
+        "429":
+          $ref: "#/components/responses/Error"
+        "500":
+          $ref: "#/components/responses/Error"
+        default:
+          $ref: "#/components/responses/Error"
+  /auth/logout:
+    post:
+      operationId: logout
+      summary: Aktuelle Sitzung beenden
+      description: Beendet die Sitzung dieser Anfrage und löscht das Cookie.
+      tags: [auth]
+      security:
+        - session: []
+      responses:
+        "204":
+          description: Abgemeldet; das Cookie wird gelöscht.
+          headers:
+            Set-Cookie:
+              $ref: "#/components/headers/SessionCookie"
+        "401":
+          $ref: "#/components/responses/Error"
+        "403":
+          $ref: "#/components/responses/Error"
+        "400":
+          $ref: "#/components/responses/Error"
+        "429":
+          $ref: "#/components/responses/Error"
+        "500":
+          $ref: "#/components/responses/Error"
+        default:
+          $ref: "#/components/responses/Error"
+  /auth/session:
+    get:
+      operationId: getCurrentSession
+      summary: Aktuelle Sitzung
+      description: Zustand und Laufzeiten der Sitzung dieser Anfrage.
+      tags: [auth]
+      security:
+        - session: []
+      responses:
+        "200":
+          description: Angaben zur aktuellen Sitzung.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/LoginResponse"
+        "401":
+          $ref: "#/components/responses/Error"
+        "400":
+          $ref: "#/components/responses/Error"
+        "429":
+          $ref: "#/components/responses/Error"
+        "500":
+          $ref: "#/components/responses/Error"
+        default:
+          $ref: "#/components/responses/Error"
+  /auth/sessions:
+    get:
+      operationId: listMySessions
+      summary: Eigene Sitzungen
+      description: Die letzten 200 Sitzungen des angemeldeten Benutzers, neueste zuerst.
+      tags: [auth]
+      security:
+        - session: []
+      responses:
+        "200":
+          description: Sitzungsliste.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SessionList"
+        "401":
+          $ref: "#/components/responses/Error"
+        "400":
+          $ref: "#/components/responses/Error"
+        "429":
+          $ref: "#/components/responses/Error"
+        "500":
+          $ref: "#/components/responses/Error"
+        default:
+          $ref: "#/components/responses/Error"
+  /auth/sessions/{session_id}:
+    delete:
+      operationId: revokeMySession
+      summary: Eine eigene Sitzung beenden
+      description: Beendet eine Sitzung des angemeldeten Benutzers. Fremde, unbekannte und schon beendete Sitzungen liefern einheitlich 404.
+      tags: [auth]
+      security:
+        - session: []
+      parameters:
+        - name: session_id
+          in: path
+          required: true
+          description: ID der Sitzung.
+          schema:
+            type: string
+            format: uuid
+            maxLength: 36
+      responses:
+        "204":
+          description: Sitzung beendet.
+        "401":
+          $ref: "#/components/responses/Error"
+        "403":
+          $ref: "#/components/responses/Error"
+        "404":
+          $ref: "#/components/responses/Error"
+        "400":
+          $ref: "#/components/responses/Error"
+        "429":
+          $ref: "#/components/responses/Error"
+        "500":
+          $ref: "#/components/responses/Error"
+        default:
+          $ref: "#/components/responses/Error"
+  /auth/sessions/revoke-others:
+    post:
+      operationId: revokeOtherSessions
+      summary: Alle anderen eigenen Sitzungen beenden
+      description: Beendet alle Sitzungen des angemeldeten Benutzers außer der aktuellen.
+      tags: [auth]
+      security:
+        - session: []
+      responses:
+        "200":
+          description: Anzahl beendeter Sitzungen.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/RevokeResult"
+        "401":
+          $ref: "#/components/responses/Error"
+        "403":
+          $ref: "#/components/responses/Error"
+        "400":
+          $ref: "#/components/responses/Error"
+        "429":
+          $ref: "#/components/responses/Error"
+        "500":
+          $ref: "#/components/responses/Error"
+        default:
+          $ref: "#/components/responses/Error"
+  /auth/password:
+    post:
+      operationId: changePassword
+      summary: Eigenes Passwort ändern
+      description: Braucht das aktuelle Passwort. Alle anderen Sitzungen werden beendet.
+      tags: [auth]
+      security:
+        - session: []
+      requestBody:
+        description: Aktuelles und neues Passwort.
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ChangePasswordRequest"
+      responses:
+        "204":
+          description: Passwort geändert.
+        "400":
+          $ref: "#/components/responses/Error"
+        "401":
+          $ref: "#/components/responses/Error"
+        "403":
+          $ref: "#/components/responses/Error"
+        "422":
           $ref: "#/components/responses/Error"
         "429":
           $ref: "#/components/responses/Error"
@@ -82,6 +356,209 @@ components:
         maxLength: 128
         pattern: "^[A-Za-z0-9_.:-]+$"
   schemas:
+    SetupStatus:
+      type: object
+      description: Status der Ersteinrichtung.
+      additionalProperties: false
+      required: [setup_required]
+      properties:
+        setup_required:
+          type: boolean
+          description: true, solange noch kein Benutzer existiert.
+    SetupRequest:
+      type: object
+      description: Angaben für den ersten Administrator.
+      additionalProperties: false
+      required: [setup_code, msp_name, login, display_name, password]
+      properties:
+        setup_code:
+          type: string
+          description: Einmaliger Einrichtungscode aus dem Server-Log.
+          maxLength: 64
+          pattern: "^[A-Za-z0-9_-]+$"
+        msp_name:
+          type: string
+          description: Name des MSP (Firma).
+          minLength: 1
+          maxLength: 200
+          pattern: "^[^\\x00-\\x1f]*$"
+        login:
+          $ref: "#/components/schemas/Login"
+        display_name:
+          $ref: "#/components/schemas/DisplayName"
+        password:
+          $ref: "#/components/schemas/NewPassword"
+    LoginRequest:
+      type: object
+      description: Anmeldedaten.
+      additionalProperties: false
+      required: [login, password]
+      properties:
+        login:
+          type: string
+          description: Benutzername (Groß-/Kleinschreibung egal).
+          minLength: 1
+          maxLength: 100
+          pattern: "^[^\\x00-\\x1f]*$"
+        password:
+          type: string
+          format: password
+          description: Passwort.
+          minLength: 1
+          maxLength: 1024
+    ChangePasswordRequest:
+      type: object
+      description: Altes und neues Passwort.
+      additionalProperties: false
+      required: [current_password, new_password]
+      properties:
+        current_password:
+          type: string
+          format: password
+          description: Aktuelles Passwort.
+          minLength: 1
+          maxLength: 1024
+        new_password:
+          $ref: "#/components/schemas/NewPassword"
+    Login:
+      type: string
+      description: Benutzername; wird kleingeschrieben gespeichert.
+      minLength: 3
+      maxLength: 100
+      pattern: "^[A-Za-z0-9][A-Za-z0-9._@+-]*$"
+    DisplayName:
+      type: string
+      description: Anzeigename.
+      minLength: 1
+      maxLength: 200
+      pattern: "^[^\\x00-\\x1f]*$"
+    NewPassword:
+      type: string
+      format: password
+      description: |
+        Neues Passwort (D-13): mindestens 15 und höchstens 256 Zeichen, alle Zeichen erlaubt,
+        keine Pflicht zu Sonderzeichen. Häufige und leicht zu ratende Passwörter werden abgewiesen
+        (422, Code `password_policy`).
+      minLength: 1
+      maxLength: 1024
+    LoginResponse:
+      type: object
+      description: Ergebnis einer Anmeldung bzw. Zustand der aktuellen Sitzung.
+      additionalProperties: false
+      required: [state, session]
+      properties:
+        state:
+          type: string
+          description: |
+            `complete`: voll angemeldet. `mfa_required`: zweiter Faktor fehlt noch.
+            `mfa_enrollment_required`: MFA ist Pflicht, aber noch nicht eingerichtet.
+            Solange nicht `complete`, sind nur Anmelde- und MFA-Endpunkte erlaubt.
+          enum: [complete, mfa_required, mfa_enrollment_required]
+        session:
+          $ref: "#/components/schemas/SessionInfo"
+    SessionInfo:
+      type: object
+      description: Angaben zu einer Sitzung.
+      additionalProperties: false
+      required: [id, user, created_at, expires_at, idle_expires_at]
+      properties:
+        id:
+          type: string
+          format: uuid
+        user:
+          $ref: "#/components/schemas/UserSummary"
+        created_at:
+          type: string
+          format: date-time
+        expires_at:
+          type: string
+          format: date-time
+          description: Spätestes Ende (12 h nach Anmeldung).
+        idle_expires_at:
+          type: string
+          format: date-time
+          description: Ende bei Inaktivität (30 min).
+        mfa_verified_at:
+          type: [string, "null"]
+          format: date-time
+          description: Zeitpunkt der letzten MFA-Bestätigung in dieser Sitzung.
+    UserSummary:
+      type: object
+      description: Kurzangaben zum Benutzer.
+      additionalProperties: false
+      required: [id, login, display_name, kind]
+      properties:
+        id:
+          type: string
+          format: uuid
+        login:
+          type: string
+          maxLength: 100
+          pattern: "^[a-z0-9][a-z0-9._@+-]*$"
+        display_name:
+          type: string
+          maxLength: 200
+          pattern: "^[^\\x00-\\x1f]*$"
+        kind:
+          type: string
+          enum: [msp, customer]
+        msp_role:
+          type: [string, "null"]
+          enum: [platform_admin, msp_admin, technician, technician_readonly, null]
+    SessionList:
+      type: object
+      description: Eigene Sitzungen.
+      additionalProperties: false
+      required: [items]
+      properties:
+        items:
+          type: array
+          maxItems: 200
+          items:
+            $ref: "#/components/schemas/SessionListItem"
+    SessionListItem:
+      type: object
+      description: Eine Sitzung in der Liste.
+      additionalProperties: false
+      required: [id, created_at, last_seen_at, expires_at, active, current]
+      properties:
+        id:
+          type: string
+          format: uuid
+        created_at:
+          type: string
+          format: date-time
+        last_seen_at:
+          type: string
+          format: date-time
+        expires_at:
+          type: string
+          format: date-time
+        active:
+          type: boolean
+          description: Noch gültig (nicht abgelaufen, nicht beendet).
+        current:
+          type: boolean
+          description: Die Sitzung dieser Anfrage.
+        client:
+          type: [string, "null"]
+          maxLength: 200
+          pattern: "^[^\\x00-\\x1f]*$"
+          description: Gekürzter User-Agent beim Anmelden.
+        revoke_reason:
+          type: [string, "null"]
+          enum: [logout, logout_all, password_changed, admin, user_disabled, mfa_reset, null]
+    RevokeResult:
+      type: object
+      description: Anzahl beendeter Sitzungen.
+      additionalProperties: false
+      required: [revoked]
+      properties:
+        revoked:
+          type: integer
+          format: int32
+          minimum: 0
+          maximum: 10000
     ApiVersion:
       type: object
       description: Hauptversion des API-Vertrags.
@@ -155,6 +632,14 @@ components:
           type: string
           maxLength: 500
           pattern: "^[^\\x00-\\x1f]*$"
+  headers:
+    SessionCookie:
+      description: |
+        `__Host-daemonica_session=<Token>; Path=/; Secure; HttpOnly; SameSite=Strict`.
+        Das Token ist nur im Cookie lesbar, nie im Antworttext.
+      schema:
+        type: string
+        pattern: "^__Host-daemonica_session="
   responses:
     Error:
       description: Fehler nach RFC 9457.
@@ -167,7 +652,7 @@ components:
       type: apiKey
       in: cookie
       name: __Host-daemonica_session
-      description: Browser-Sitzung (ab M5).
+      description: Browser-Sitzung (HttpOnly-Cookie, SameSite=Strict).
     bearer:
       type: http
       scheme: bearer

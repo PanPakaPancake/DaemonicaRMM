@@ -92,3 +92,11 @@ Fehlerantworten wiederholen **nie** vom Client gesendete Werte (keine Reflexion 
 | Erzeugter Go- und TypeScript-Code aktuell | oapi-codegen, openapi-typescript | Jobs „Server“ und „Weboberfläche“ |
 | Antworten des echten Servers entsprechen dem Vertrag | `server/internal/httpapi/contract_test.go` | Job „Server“ |
 | Validator lehnt ungültige Anfragen ab, fail closed bei Anmeldung | `server/internal/httpapi/validator_test.go` | Job „Server“ |
+
+## Anmeldung und CSRF (ab M5)
+
+- Browser melden sich über `POST /auth/login` an und erhalten das Cookie `__Host-daemonica_session` (HttpOnly, Secure, SameSite=Strict). Das Token steht nie im Antworttext.
+- Verändernde Aufrufe aus dem Browser müssen von derselben Herkunft kommen (`Sec-Fetch-Site: same-origin` oder passender `Origin`), sonst `403 cross_site_request`. Ein zusätzliches CSRF-Token braucht der Client nicht.
+- Solange eine Sitzung auf MFA wartet (`state` ≠ `complete`), antworten alle anderen Operationen mit `403 mfa_required`.
+- Fehlercodes der Anmeldung: `invalid_credentials` (immer gleich, egal ob Name unbekannt, Passwort falsch oder Konto gesperrt), `password_policy` (422, mit Feldfehlern), `setup_code_invalid`, `setup_closed`, `rate_limited` (429 mit `Retry-After`).
+- Öffentliche Operationen stehen im Vertragstest (`publicOperations`); schreibende öffentliche Operationen zusätzlich mit Begründung in `api/vacuum-ignore.yaml`.

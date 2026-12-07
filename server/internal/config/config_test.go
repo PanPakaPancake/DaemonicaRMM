@@ -2,6 +2,7 @@ package config
 
 import (
 	"log/slog"
+	"reflect"
 	"testing"
 	"time"
 )
@@ -15,7 +16,7 @@ func TestLoadDefaults(t *testing.T) {
 	if err != nil {
 		t.Fatalf("Load: %v", err)
 	}
-	if cfg != Defaults {
+	if !reflect.DeepEqual(cfg, Defaults) {
 		t.Fatalf("got %+v, want defaults %+v", cfg, Defaults)
 	}
 	if cfg.HTTPAddr != "127.0.0.1:8080" {
@@ -53,5 +54,31 @@ func TestLoadRejectsInvalid(t *testing.T) {
 				t.Fatal("ungültiger Wert wurde akzeptiert")
 			}
 		})
+	}
+}
+
+func TestLoadAuthSettings(t *testing.T) {
+	cfg, err := Load(env(map[string]string{
+		"DAEMONICA_PUBLIC_ORIGIN":   "https://RMM.example.com:8443/",
+		"DAEMONICA_TRUSTED_PROXIES": "10.0.0.0/8, 192.168.1.7/32 ,fd00::/8",
+		"DAEMONICA_SETUP_CODE_FILE": "/var/lib/daemonica/setup-code",
+	}))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if cfg.PublicOrigin != "https://rmm.example.com:8443" || len(cfg.TrustedProxies) != 3 || cfg.SetupCodeFile == "" {
+		t.Fatalf("%+v", cfg)
+	}
+	for _, bad := range []map[string]string{
+		{"DAEMONICA_PUBLIC_ORIGIN": "http://rmm.example.com"},
+		{"DAEMONICA_PUBLIC_ORIGIN": "https://rmm.example.com/app"},
+		{"DAEMONICA_PUBLIC_ORIGIN": "https://user@rmm.example.com"},
+		{"DAEMONICA_PUBLIC_ORIGIN": "rmm.example.com"},
+		{"DAEMONICA_TRUSTED_PROXIES": "10.0.0.1"},
+		{"DAEMONICA_TRUSTED_PROXIES": "10.0.0.0/8,,"},
+	} {
+		if _, err := Load(env(bad)); err == nil {
+			t.Errorf("%v accepted", bad)
+		}
 	}
 }

@@ -101,7 +101,7 @@ M1 Grundgerüst + CI
 
 ### M4 – Audit, Outbox und interne Jobs
 
-**Stand 2026-12-06:** umgesetzt im M4-PR; Details in `docs/architecture/AUDIT_JOBS_OUTBOX.md`. Die Speicherung von `Idempotency-Key` für die API kommt mit dem ersten schreibenden Endpunkt (M5); globale Audit-Kette ohne Mandantenbezug ebenfalls mit M5.
+**Stand 2026-12-06:** umgesetzt im M4-PR; Details in `docs/architecture/AUDIT_JOBS_OUTBOX.md`. Die Speicherung von `Idempotency-Key` für die API kommt mit den ersten fachlichen Schreib-Endpunkten (M5 Teil 3). Audit-Einträge ohne Kundenbezug gehen seit M5 Teil 1 in die Kette des MSP-Mandanten (ADR-0024), eine eigene globale Kette ist damit nicht nötig.
 
 **Inhalt**
 - Audit-Log: nur anhängen, nie ändern; wer, was, wann, Mandant, Ergebnis; manipulationserkennbar (Hash-Kette); keine Geheimnisse.
@@ -112,6 +112,15 @@ M1 Grundgerüst + CI
 **Prüfkriterium:** Tests für doppelte Zustellung, Absturz mitten im Job, Lease-Ablauf und Mandantentrennung der Audit-Einträge.
 
 ### M5 – Identity & Access
+
+**Stand 2026-12-07:** D-09 bis D-14 entschieden; Umsetzung in vier Teil-PRs, Technik in ADR-0024 (Proposed).
+
+| Teil | Inhalt | Stand |
+| --- | --- | --- |
+| 1 | Benutzer, Passwörter, Anmeldung, Sitzungen, CSRF-Schutz, Kontosperre und IP-Grenze, Ersteinrichtung mit Code; MSP als Mandant und Heimat der globalen Audit-Einträge | umgesetzt (PR offen) |
+| 2 | MFA: TOTP, Passkeys, Wiederherstellungscodes, erneute MFA vor kritischen Aktionen | offen |
+| 3 | Rollen und Rechte (D-10, D-11), Kunden- und Benutzerverwaltung, Admin-Reset (D-14), Notfallweg per Kommandozeile, `Idempotency-Key`-Speicher für die ersten fachlichen Schreib-Endpunkte | offen |
+| 4 | Persönliche API-Tokens, Service Accounts (Client Credentials), RateLimit-Header im Vertrag, Lint-Regel `owasp-rate-limit` zurück auf „error“ | offen |
 
 **Inhalt** (Details hängen von D-01 und D-02 ab)
 - Benutzer, Passwort-Hashing mit Argon2id, Sperre und Verzögerung bei Fehlversuchen, Rate Limiting.

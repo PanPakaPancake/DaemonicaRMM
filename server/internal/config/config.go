@@ -9,6 +9,8 @@ import (
 	"fmt"
 	"log/slog"
 	"net"
+	"net/netip"
+	"net/url"
 	"strconv"
 	"strings"
 	"time"
@@ -23,6 +25,14 @@ type Config struct {
 	// ShutdownTimeout begrenzt, wie lange laufende Anfragen beim Beenden
 	// noch abgeschlossen werden dürfen.
 	ShutdownTimeout time.Duration
+	// PublicOrigin ist die Herkunft der Weboberfläche (https://host[:port])
+	// für die CSRF-Prüfung. Leer: Vergleich mit dem Host der Anfrage.
+	PublicOrigin string
+	// TrustedProxies sind Netze, deren X-Forwarded-For ausgewertet wird.
+	TrustedProxies []netip.Prefix
+	// SetupCodeFile: Datei für den Einrichtungscode (D-06), zusätzlich zum
+	// Log. Leer: nur Log.
+	SetupCodeFile string
 }
 
 // Defaults sind sichere Standardwerte. Die API lauscht standardmäßig nur
@@ -37,6 +47,9 @@ const (
 	envHTTPAddr        = "DAEMONICA_HTTP_ADDR"
 	envLogLevel        = "DAEMONICA_LOG_LEVEL"
 	envShutdownTimeout = "DAEMONICA_SHUTDOWN_TIMEOUT"
+	envPublicOrigin    = "DAEMONICA_PUBLIC_ORIGIN"
+	envTrustedProxies  = "DAEMONICA_TRUSTED_PROXIES"
+	envSetupCodeFile   = "DAEMONICA_SETUP_CODE_FILE"
 )
 
 // Load liest die Konfiguration über getenv (in Tests ersetzbar) und prüft sie.
@@ -75,6 +88,29 @@ func Load(getenv func(string) string) (Config, error) {
 			cfg.ShutdownTimeout = d
 		}
 	}
+
+	if v := strings.TrimSpace(getenv(envPublicOrigin)); v != "" {
+		u, err := url.Parse(v)
+		if err != nil || u.Scheme != "https" || u.Host == "" || u.User != nil ||
+			(u.Path != "" && u.Path != "/") || u.RawQuery != "" || u.Fragment != "" {
+			errs = append(errs, fmt.Errorf("%s: erwartet https://host[:port] ohne Pfad, erhalten %q", envPublicOrigin, v))
+		} else {
+			cfg.PublicOrigin = "https://" + strings.ToLower(u.Host)
+		}
+	}
+
+	if v := strings.TrimSpace(getenv(envTrustedProxies)); v != "" {
+		for _, part := range strings.Split(v, ",") {
+			p, err := netip.ParsePrefix(strings.TrimSpace(part))
+			if err != nil {
+				errs = append(errs, fmt.Errorf("%s: ungültiges Netz %q (CIDR erwartet)", envTrustedProxies, strings.TrimSpace(part)))
+				continue
+			}
+			cfg.TrustedProxies = append(cfg.TrustedProxies, p.Masked())
+		}
+	}
+
+	cfg.SetupCodeFile = strings.TrimSpace(getenv(envSetupCodeFile))
 
 	if len(errs) > 0 {
 		return Config{}, errors.Join(errs...)

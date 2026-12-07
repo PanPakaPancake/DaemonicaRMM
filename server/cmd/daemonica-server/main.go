@@ -1,8 +1,8 @@
 // Command daemonica-server startet den DaemonicaRMM-Server.
 //
-// Unterbefehle: serve (HTTP-API, Standard), worker (Hintergrundjobs, Outbox,
-// Wartung; ab M4) und db (Verwaltung). Anmeldung und Fachmodule folgen in den
-// nächsten Meilensteinen (docs/product/PHASE1_PLAN.md).
+// Unterbefehle: serve (HTTP-API, Standard; verbindet als daemonica_app),
+// worker (Hintergrundjobs, Outbox, Wartung; ab M4) und db (Verwaltung).
+// Fachmodule folgen in den nächsten Meilensteinen (docs/product/PHASE1_PLAN.md).
 package main
 
 import (
@@ -65,7 +65,19 @@ func serve() error {
 
 	logger := slog.New(slog.NewJSONHandler(os.Stdout, &slog.HandlerOptions{Level: cfg.LogLevel}))
 
-	handler, err := httpapi.NewRouter(logger)
+	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
+	defer stop()
+
+	ident, closeDB, err := openIdentity(ctx, os.Getenv, logger)
+	if err != nil {
+		return fmt.Errorf("datenbank: %w", err)
+	}
+	defer closeDB()
+	go runSetupCodes(ctx, ident, cfg.SetupCodeFile, logger)
+
+	handler, err := httpapi.NewRouter(logger, httpapi.Options{
+		Identity: ident, PublicOrigin: cfg.PublicOrigin, TrustedProxies: cfg.TrustedProxies,
+	})
 	if err != nil {
 		return err
 	}
@@ -80,9 +92,6 @@ func serve() error {
 		MaxHeaderBytes:    64 << 10,
 		ErrorLog:          slog.NewLogLogger(logger.Handler(), slog.LevelWarn),
 	}
-
-	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
-	defer stop()
 
 	errCh := make(chan error, 1)
 	go func() {

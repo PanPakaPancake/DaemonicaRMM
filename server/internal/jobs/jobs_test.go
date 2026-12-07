@@ -449,8 +449,8 @@ func TestSchedulerRunsEachDueTaskOnce(t *testing.T) {
 		}()
 	}
 	wg.Wait()
-	if runs.Load() != 3 {
-		t.Fatalf("erwartet 3 Läufe (je Aufgabe einer), bekam %d", runs.Load())
+	if want := int32(len(tasks)); runs.Load() != want {
+		t.Fatalf("erwartet %d Läufe (je Aufgabe einer), bekam %d", want, runs.Load())
 	}
 	due, err := jobs.NewScheduler(e.Worker, quiet, tasks).RunOnce(bg)
 	if err != nil || len(due) != 0 {

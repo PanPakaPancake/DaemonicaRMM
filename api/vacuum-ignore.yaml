@@ -1,0 +1,12 @@
+# Begründete Ausnahmen für einzelne Lint-Befunde (vacuum --ignore-file).
+# Jede Ausnahme nennt Pfad und Grund; Regeln werden nicht global abgeschaltet.
+#
+# Anmeldung und Ersteinrichtung sind schreibende Aufrufe ohne Anmeldung –
+# das ist ihr Zweck. Schutz stattdessen: Einrichtungscode (D-06), Begrenzung
+# pro IP und pro Konto (D-12), Herkunftsprüfung gegen CSRF (API_CONVENTIONS.md).
+owasp-protection-global-unsafe:
+  - $.paths['/auth/setup'].post
+  - $.paths['/auth/login'].post
+owasp-protection-global-unsafe-strict:
+  - $.paths['/auth/setup'].post
+  - $.paths['/auth/login'].post

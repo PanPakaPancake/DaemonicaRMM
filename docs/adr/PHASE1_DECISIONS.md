@@ -1,6 +1,6 @@
 # Offene Entscheidungen für Phase 1
 
-**Stand:** 2026-12-06, alle acht Punkte von Timo entschieden: Empfehlungen übernommen (✅ in der Tabelle). Die Abschnitte unten zeigen die ursprünglichen Optionen.
+**Stand:** 2026-12-07. D-01 bis D-08 am 2026-12-06, D-09 bis D-14 (vor M5) am 2026-12-07 von Timo entschieden: jeweils alle Empfehlungen übernommen (✅ in der Tabelle). Die Abschnitte unten zeigen die ursprünglichen Optionen; D-09 bis D-14 mit Begründung im Anhang.
 **Für:** Timo
 **Bezug:** `docs/product/PHASE1_PLAN.md`, `docs/adr/OPEN_DECISIONS.md`, `docs/security/SECURITY_BASELINE.md`
 
@@ -20,6 +20,12 @@ Pro Punkt: worum es geht, Optionen, meine Empfehlung und wann ich die Antwort br
 | D-06 | Erster Administrator bei der Installation | ✅ | **Entschieden 2026-12-06: Einmaliger Einrichtungscode (Log + Datei, 60 min), Kommandozeile als Notfallweg.** |
 | D-07 | Wer mergt Produktcode? | ✅ | **Entschieden 2026-12-06: Claude mergt Routine-PRs bei grüner CI; Timo mergt sicherheitskritische Pfade (CODEOWNERS) und Meilenstein-Abschlüsse.** |
 | D-08 | Beiträge von außen: DCO oder CLA (O-019) | ✅ | **Entschieden 2026-12-06: DCO, keine CLA; CONTRIBUTING.md.** |
+| D-09 | Wie viele MSPs pro Installation? | ✅ | **Entschieden 2026-12-07: Eine Installation gehört genau einem MSP.** |
+| D-10 | Feste oder eigene Rollen? | ✅ | **Entschieden 2026-12-07: Feste Rollen in 1.0 (Plattform-Admin, MSP-Admin, Techniker, Techniker nur lesen, Kunden-Admin, Kunden-Benutzer), intern aus Einzelrechten; eigene Rollen später.** |
+| D-11 | Welche Kunden sieht ein Techniker? | ✅ | **Entschieden 2026-12-07: Nur zugewiesene Kunden; MSP-Admin und Plattform-Admin sehen alle.** |
+| D-12 | Was passiert bei falschen Passwörtern? | ✅ | **Entschieden 2026-12-07: Ab dem 5. Fehlversuch wachsende Wartezeit, nach 10 in 15 min Sperre für 15 min, zusätzlich Grenze je IP; keine Dauersperre; Admin kann entsperren; alles im Audit-Log.** |
+| D-13 | Passwortregeln | ✅ | **Entschieden 2026-12-07: Mindestens 15, höchstens 256 Zeichen, keine Zeichenklassen-Pflicht, kein Zwangswechsel, Abgleich mit eingebauter Liste ohne Internetabfrage; Argon2id.** |
+| D-14 | Passwort oder MFA vergessen | ✅ | **Entschieden 2026-12-07: In 1.0 nur über einen Admin (Einmal-Link 24 h, MFA bleibt), MFA-Reset als eigene Aktion mit frischer MFA, 10 Wiederherstellungscodes, Notfallweg per Kommandozeile; Selbstbedienung per E-Mail später optional.** |
 
 ---
 
@@ -156,3 +162,20 @@ Die genauen Werkzeuge und Versionen prüfe ich vor der Aufnahme auf Lizenz und K
 **Empfehlung: A**, mit einer kurzen `CONTRIBUTING.md`.
 
 **Wann:** bevor externe PRs angenommen werden.
+
+---
+
+## Anhang: D-09 bis D-14 (vor M5, entschieden 2026-12-07)
+
+Timo hat am 2026-12-07 per Entscheidungskarte „Alle Empfehlungen übernehmen“ gewählt. Umsetzung: ADR-0024 (Proposed) und M5.
+
+| Nr. | Optionen | Gewählt (Empfehlung) | Begründung |
+| --- | --- | --- | --- |
+| D-09 | A: eine Installation = ein MSP · B: mehrere MSPs je Installation | A | Eine Trennungsebene weniger; passt zu „self-hosted first“; das Modell verbaut B nicht |
+| D-10 | A: feste Rollen · B: eigene Rollen schon in 1.0 | A | Jede Rolle mit eigenen Negativtests prüfbar; intern Einzelrechte, eigene Rollen später ohne Umbau |
+| D-11 | A: Techniker nur zugewiesene Kunden · B: alle Kunden | A | Geringste Rechte; ein gekapertes Technikerkonto erreicht nicht alle Kunden |
+| D-12 | A: Verzögerung + 15-min-Sperre + IP-Grenze · B: Dauersperre bis Admin | A | Raten praktisch unmöglich, absichtliches Aussperren bleibt kurz |
+| D-13 | A: ≥ 15 Zeichen + eingebaute Liste · B: ≥ 12 Zeichen · C: zusätzlich Online-Prüfung (aus) | A | Empfehlung von OWASP ASVS 5.0 (6.2.1); keine Verbindung nach außen; C später als optionale Integration |
+| D-14 | A: Reset nur über Admin, MFA bleibt · B: sofort Selbstbedienung per E-Mail | A | Funktioniert ohne Mailserver; E-Mail ist ein schwacher Kanal (ASVS 6.3.6) |
+
+Ausführliche Fassung mit allen Vor- und Nachteilen: Entscheidungsvorlage vom 2026-12-07 (Projektdatei `phase1/M5_ENTSCHEIDUNGEN.md`).

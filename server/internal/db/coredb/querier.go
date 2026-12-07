@@ -19,34 +19,65 @@ type Querier interface {
 	ClaimJobs(ctx context.Context, arg ClaimJobsParams) ([]ClaimJobsRow, error)
 	ClaimOutbox(ctx context.Context, arg ClaimOutboxParams) ([]ClaimOutboxRow, error)
 	CompleteJob(ctx context.Context, arg CompleteJobParams) (bool, error)
+	CountUsers(ctx context.Context) (int64, error)
+	CreateMSPTenant(ctx context.Context, arg CreateMSPTenantParams) error
+	CreateOneTimeCode(ctx context.Context, arg CreateOneTimeCodeParams) (CreateOneTimeCodeRow, error)
+	// Zeiten nach der Datenbankuhr, damit Anlegen und Prüfen dieselbe Uhr nutzen.
+	CreateSession(ctx context.Context, arg CreateSessionParams) (CreateSessionRow, error)
 	// Abfragen auf core.tenants. Alle laufen im signierten Tenant-Kontext
 	// (tenantctx.Signer.InTx); RLS filtert zusätzlich zur Anwendungsautorisierung.
 	// Bewusst ohne WHERE tenant_id = ... als einziger Schutz: die Datenbank
 	// erzwingt die Trennung selbst.
-	CreateTenant(ctx context.Context, arg CreateTenantParams) (CoreTenant, error)
+	CreateTenant(ctx context.Context, arg CreateTenantParams) (CreateTenantRow, error)
+	CreateUser(ctx context.Context, arg CreateUserParams) (pgtype.UUID, error)
+	DBNow(ctx context.Context) (pgtype.Timestamptz, error)
 	// Interne Jobs und Wartungsplan (Migration 00005).
 	// Mit Idempotenzschlüssel: liefert bei einem Duplikat keine Zeile (pgx.ErrNoRows).
 	EnqueueJob(ctx context.Context, arg EnqueueJobParams) (pgtype.UUID, error)
+	ExpireOpenSetupCodes(ctx context.Context) error
 	ExtendJobLease(ctx context.Context, arg ExtendJobLeaseParams) (bool, error)
 	// '' = Lease verloren.
 	FailJob(ctx context.Context, arg FailJobParams) (string, error)
+	// Nur gültige, nicht widerrufene Sitzungen eines aktiven Benutzers.
+	GetActiveSessionByDigest(ctx context.Context, tokenDigest []byte) (GetActiveSessionByDigestRow, error)
 	GetJob(ctx context.Context, arg GetJobParams) (GetJobRow, error)
 	GetJobByIdempotencyKey(ctx context.Context, arg GetJobByIdempotencyKeyParams) (pgtype.UUID, error)
 	// Im Tenant-Kontext des Events (Worker-Rolle).
 	GetOutboxPayload(ctx context.Context, arg GetOutboxPayloadParams) (GetOutboxPayloadRow, error)
-	GetTenant(ctx context.Context, id pgtype.UUID) (CoreTenant, error)
+	GetTenant(ctx context.Context, id pgtype.UUID) (GetTenantRow, error)
+	GetUserByID(ctx context.Context, id pgtype.UUID) (GetUserByIDRow, error)
+	// Sperrt die Zeile: parallele Anmeldeversuche für dasselbe Konto laufen
+	// nacheinander, der Fehlversuchszähler bleibt korrekt.
+	GetUserForLogin(ctx context.Context, login string) (GetUserForLoginRow, error)
 	// Transactional Outbox (Migration 00004).
 	InsertOutboxEvent(ctx context.Context, arg InsertOutboxEventParams) (pgtype.UUID, error)
 	ListAuditEvents(ctx context.Context, arg ListAuditEventsParams) ([]ListAuditEventsRow, error)
-	ListTenants(ctx context.Context) ([]CoreTenant, error)
+	ListTenants(ctx context.Context) ([]ListTenantsRow, error)
+	ListUserSessions(ctx context.Context, userID pgtype.UUID) ([]ListUserSessionsRow, error)
+	// Identity & Access (Migration 00006). Benutzer, Sitzungen und Einmal-Codes
+	// sind global; Abfragen laufen trotzdem in einer Transaktion mit
+	// Tenant-Kontext (MSP-Mandant), damit Audit-Einträge in derselben
+	// Transaktion geschrieben werden.
+	MSPTenantID(ctx context.Context) (string, error)
 	// 0 Zeilen = dieser Empfänger hat das Event schon verarbeitet.
 	MarkInboxProcessed(ctx context.Context, arg MarkInboxProcessedParams) (int64, error)
 	// '' = Lease verloren.
 	NackOutbox(ctx context.Context, arg NackOutboxParams) (string, error)
 	PurgeFinishedJobs(ctx context.Context, arg PurgeFinishedJobsParams) (int64, error)
+	PurgeIdentity(ctx context.Context, keep pgtype.Interval) (int64, error)
 	PurgeOutbox(ctx context.Context, arg PurgeOutboxParams) (int64, error)
 	ReapExpiredJobLeases(ctx context.Context) (int64, error)
+	RecordLoginFailure(ctx context.Context, arg RecordLoginFailureParams) error
+	RecordLoginSuccess(ctx context.Context, arg RecordLoginSuccessParams) error
 	RenameTenant(ctx context.Context, arg RenameTenantParams) (int64, error)
+	RevokeSession(ctx context.Context, arg RevokeSessionParams) (int64, error)
+	// Alle Sitzungen eines Benutzers widerrufen, optional außer einer.
+	RevokeUserSessions(ctx context.Context, arg RevokeUserSessionsParams) (int64, error)
+	StoreNewHash(ctx context.Context, arg StoreNewHashParams) error
+	// Verlängert den Leerlauf-Ablauf (höchstens bis zum absoluten Ende).
+	TouchSession(ctx context.Context, arg TouchSessionParams) (pgtype.Timestamptz, error)
+	// Verbraucht ein gültiges Token genau einmal.
+	UseOneTimeCode(ctx context.Context, arg UseOneTimeCodeParams) (UseOneTimeCodeRow, error)
 	VerifyAuditChain(ctx context.Context, pTenant pgtype.UUID) (VerifyAuditChainRow, error)
 }
 

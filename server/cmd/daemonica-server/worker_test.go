@@ -52,7 +52,7 @@ func TestWorkerRunsMaintenance(t *testing.T) {
 		if err := e.Super.QueryRow(context.Background(), "SELECT count(*) FROM jobs.schedules WHERE last_run_at IS NOT NULL").Scan(&n); err != nil {
 			t.Fatal(err)
 		}
-		if n == 3 {
+		if n == 4 {
 			break
 		}
 		if time.Now().After(deadline) {

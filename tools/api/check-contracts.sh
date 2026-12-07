@@ -39,7 +39,7 @@ fi
 echo "Selbsttest bestanden."
 
 echo "== Lint: OpenAPI (vacuum)"
-vacuum lint --no-banner --no-style --details --ruleset api/vacuum-ruleset.yaml api/openapi.yaml
+vacuum lint --no-banner --no-style --details --ruleset api/vacuum-ruleset.yaml --ignore-file api/vacuum-ignore.yaml api/openapi.yaml
 
 echo "== Lint: Protobuf (buf)"
 buf lint proto

@@ -27,3 +27,4 @@ ADRs dokumentieren Entscheidungen, Kontext, Konsequenzen und spätere Änderunge
 | ADR-0021 | Migration und Offboarding | Accepted |
 | ADR-0022 | Signierter, verbindungsgebundener Tenant-Kontext (zu ADR-0006, O-001) | Accepted (2026-11-30, mit Auflagen für Phase 1) |
 | ADR-0023 | Prozess-Sandbox für native Plugins (Windows LPAC + Job Object, Linux Landlock + seccomp; zu ADR-0012, O-007) | Accepted (2026-12-05, mit Auflagen vor der Umsetzung) |
+| ADR-0024 | Identity, Anmeldung und Browser-Sitzungen (MSP als Mandant, globale Identity-Tabellen, Cookie-Sitzungen, CSRF über Fetch Metadata/Origin) | Proposed (2026-12-07) |

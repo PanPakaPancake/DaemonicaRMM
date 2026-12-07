@@ -6,15 +6,19 @@ import (
 	"context"
 
 	"github.com/PanPakaPancake/DaemonicaRMM/server/internal/api/apigen"
+	"github.com/PanPakaPancake/DaemonicaRMM/server/internal/identity"
 )
 
 // Server implementiert die vom Vertrag erzeugte StrictServerInterface.
-type Server struct{}
+type Server struct {
+	ident *identity.Service
+}
 
 var _ apigen.StrictServerInterface = (*Server)(nil)
 
-// New liefert den API-Server.
-func New() *Server { return &Server{} }
+// New liefert den API-Server. ident darf nil sein (z. B. in Vertragstests
+// ohne Datenbank); Anmelde-Endpunkte antworten dann mit 500.
+func New(ident *identity.Service) *Server { return &Server{ident: ident} }
 
 // GetApiVersion liefert nur die Hauptversion des Vertrags, keine Build- oder
 // Systeminformationen (Fingerprinting).

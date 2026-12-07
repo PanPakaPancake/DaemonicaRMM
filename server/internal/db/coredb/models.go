@@ -83,6 +83,7 @@ type CoreTenant struct {
 	Name      string
 	CreatedAt pgtype.Timestamptz
 	UpdatedAt pgtype.Timestamptz
+	Kind      string
 }
 
 type CtxHmacKey struct {
@@ -111,6 +112,48 @@ type EventsOutbox struct {
 	LastError   pgtype.Text
 	PublishedAt pgtype.Timestamptz
 	DeadAt      pgtype.Timestamptz
+}
+
+type IamOneTimeToken struct {
+	ID          pgtype.UUID
+	Purpose     string
+	UserID      pgtype.UUID
+	TokenDigest []byte
+	CreatedAt   pgtype.Timestamptz
+	ExpiresAt   pgtype.Timestamptz
+	UsedAt      pgtype.Timestamptz
+}
+
+type IamSession struct {
+	ID            pgtype.UUID
+	UserID        pgtype.UUID
+	TokenDigest   []byte
+	CreatedAt     pgtype.Timestamptz
+	LastSeenAt    pgtype.Timestamptz
+	IdleExpiresAt pgtype.Timestamptz
+	ExpiresAt     pgtype.Timestamptz
+	MfaAt         pgtype.Timestamptz
+	RevokedAt     pgtype.Timestamptz
+	RevokeReason  pgtype.Text
+	Client        pgtype.Text
+}
+
+type IamUser struct {
+	ID                pgtype.UUID
+	Login             string
+	DisplayName       string
+	Kind              string
+	MspRole           pgtype.Text
+	Status            string
+	PasswordHash      pgtype.Text
+	PasswordChangedAt pgtype.Timestamptz
+	MfaRequired       bool
+	FailedCount       int32
+	FailedSince       pgtype.Timestamptz
+	LockedUntil       pgtype.Timestamptz
+	LastLoginAt       pgtype.Timestamptz
+	CreatedAt         pgtype.Timestamptz
+	UpdatedAt         pgtype.Timestamptz
 }
 
 type JobsJob struct {
