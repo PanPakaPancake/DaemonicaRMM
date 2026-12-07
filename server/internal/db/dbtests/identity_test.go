@@ -26,7 +26,6 @@ func TestIdentityGrants(t *testing.T) {
 		"UPDATE iam.users SET login = 'root'",
 		"UPDATE iam.users SET kind = 'customer'",
 		"UPDATE iam.users SET id = gen_random_uuid()",
-		"UPDATE iam.sessions SET token_digest = sha256('y')",
 		"UPDATE iam.sessions SET user_id = user_id",
 		"UPDATE iam.sessions SET expires_at = now() + interval '10 years'",
 		"UPDATE iam.one_time_tokens SET expires_at = now() + interval '10 years'",
@@ -35,6 +34,11 @@ func TestIdentityGrants(t *testing.T) {
 		"SELECT * FROM sys.claim_jobs(ARRAY['x'], 1, interval '1 minute')",
 		"SELECT sys.reap_expired_job_leases()",
 		"CREATE TABLE iam.evil (x int)",
+		// MFA (00007): Benutzer-Bezug und Zeitpunkte nicht änderbar.
+		"UPDATE iam.mfa_totp SET user_id = user_id",
+		"UPDATE iam.recovery_codes SET code_digest = sha256('z')",
+		"UPDATE iam.recovery_codes SET user_id = user_id",
+		"TRUNCATE iam.mfa_totp",
 	}
 	for _, q := range denied {
 		if _, err := e.App.Exec(bg, q); !isPermissionDenied(err) {
@@ -42,7 +46,7 @@ func TestIdentityGrants(t *testing.T) {
 		}
 	}
 	// Worker hat auf iam gar keinen direkten Zugriff, nur sys.purge_identity.
-	for _, q := range []string{"SELECT * FROM iam.users", "SELECT * FROM iam.sessions"} {
+	for _, q := range []string{"SELECT * FROM iam.users", "SELECT * FROM iam.sessions", "SELECT * FROM iam.mfa_totp", "SELECT * FROM iam.recovery_codes"} {
 		if _, err := e.Worker.Exec(bg, q); !isPermissionDenied(err) {
 			t.Errorf("daemonica_worker: %q nicht abgewiesen: %v", q, err)
 		}
@@ -59,6 +63,9 @@ func TestIdentityGrants(t *testing.T) {
 		"UPDATE iam.users SET msp_role = NULL",
 		"INSERT INTO iam.users (login, display_name, kind) VALUES ('Gross', 'G', 'customer')",
 		"INSERT INTO iam.users (login, display_name, kind, msp_role) VALUES ('c1', 'C', 'customer', 'msp_admin')",
+		// TOTP-Geheimnis nur verschlüsselt, Codes nur als 32-Byte-Hash.
+		"INSERT INTO iam.mfa_totp (user_id, secret_sealed) VALUES ('11111111-0000-4000-8000-000000000001', 'klartext')",
+		"INSERT INTO iam.recovery_codes (user_id, code_digest) VALUES ('11111111-0000-4000-8000-000000000001', 'ABCDE')",
 	} {
 		if _, err := e.App.Exec(bg, q); err == nil {
 			t.Errorf("%q accepted", q)

@@ -160,7 +160,8 @@ func (q *Queries) ExpireOpenSetupCodes(ctx context.Context) error {
 
 const getActiveSessionByDigest = `-- name: GetActiveSessionByDigest :one
 SELECT s.id, s.user_id, s.created_at, s.last_seen_at, s.idle_expires_at, s.expires_at, s.mfa_at,
-       u.login, u.display_name, u.kind, u.msp_role, u.mfa_required
+       u.login, u.display_name, u.kind, u.msp_role, u.mfa_required,
+       EXISTS (SELECT 1 FROM iam.mfa_totp t WHERE t.user_id = u.id AND t.confirmed_at IS NOT NULL) AS has_mfa
 FROM iam.sessions s
 JOIN iam.users u ON u.id = s.user_id
 WHERE s.token_digest = $1
@@ -183,6 +184,7 @@ type GetActiveSessionByDigestRow struct {
 	Kind          string
 	MspRole       pgtype.Text
 	MfaRequired   bool
+	HasMfa        bool
 }
 
 // Nur gültige, nicht widerrufene Sitzungen eines aktiven Benutzers.
@@ -202,6 +204,7 @@ func (q *Queries) GetActiveSessionByDigest(ctx context.Context, tokenDigest []by
 		&i.Kind,
 		&i.MspRole,
 		&i.MfaRequired,
+		&i.HasMfa,
 	)
 	return i, err
 }
@@ -244,7 +247,8 @@ func (q *Queries) GetUserByID(ctx context.Context, id pgtype.UUID) (GetUserByIDR
 
 const getUserForLogin = `-- name: GetUserForLogin :one
 SELECT id, login, display_name, kind, msp_role, status, password_hash, mfa_required,
-       failed_count, failed_since, locked_until, clock_timestamp()::timestamptz AS db_now
+       failed_count, failed_since, locked_until, clock_timestamp()::timestamptz AS db_now,
+       EXISTS (SELECT 1 FROM iam.mfa_totp t WHERE t.user_id = iam.users.id AND t.confirmed_at IS NOT NULL) AS has_mfa
 FROM iam.users WHERE login = $1
 FOR NO KEY UPDATE
 `
@@ -262,6 +266,7 @@ type GetUserForLoginRow struct {
 	FailedSince  pgtype.Timestamptz
 	LockedUntil  pgtype.Timestamptz
 	DbNow        pgtype.Timestamptz
+	HasMfa       bool
 }
 
 // Sperrt die Zeile: parallele Anmeldeversuche für dasselbe Konto laufen
@@ -282,6 +287,7 @@ func (q *Queries) GetUserForLogin(ctx context.Context, login string) (GetUserFor
 		&i.FailedSince,
 		&i.LockedUntil,
 		&i.DbNow,
+		&i.HasMfa,
 	)
 	return i, err
 }

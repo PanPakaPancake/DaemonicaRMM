@@ -1,7 +1,8 @@
 // Command daemonica-server startet den DaemonicaRMM-Server.
 //
 // Unterbefehle: serve (HTTP-API, Standard; verbindet als daemonica_app),
-// worker (Hintergrundjobs, Outbox, Wartung; ab M4) und db (Verwaltung).
+// worker (Hintergrundjobs, Outbox, Wartung; ab M4), db (Verwaltung) und
+// secrets (Schlüsseldateien für verschlüsselte Geheimnisse; ab M5).
 // Fachmodule folgen in den nächsten Meilensteinen (docs/product/PHASE1_PLAN.md).
 package main
 
@@ -33,8 +34,10 @@ func main() {
 		ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
 		err = startWorker(ctx)
 		stop()
+	case len(os.Args) > 1 && os.Args[1] == "secrets":
+		err = runSecrets(os.Args[2:], os.Stdout, os.Stderr)
 	case len(os.Args) > 1 && os.Args[1] != "serve":
-		fmt.Fprintln(os.Stderr, "Aufruf: daemonica-server [serve | worker | db ...]")
+		fmt.Fprintln(os.Stderr, "Aufruf: daemonica-server [serve | worker | db ... | secrets ...]")
 		err = errUsage
 	default:
 		err = serve()
@@ -68,7 +71,11 @@ func serve() error {
 	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
 	defer stop()
 
-	ident, closeDB, err := openIdentity(ctx, os.Getenv, logger)
+	keys, err := loadKeyring(cfg.SecretKeys)
+	if err != nil {
+		return err
+	}
+	ident, closeDB, err := openIdentity(ctx, os.Getenv, keys, logger)
 	if err != nil {
 		return fmt.Errorf("datenbank: %w", err)
 	}

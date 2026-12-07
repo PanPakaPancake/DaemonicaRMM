@@ -11,6 +11,8 @@ import (
 	"net"
 	"net/netip"
 	"net/url"
+	"path/filepath"
+	"regexp"
 	"strconv"
 	"strings"
 	"time"
@@ -33,6 +35,16 @@ type Config struct {
 	// SetupCodeFile: Datei für den Einrichtungscode (D-06), zusätzlich zum
 	// Log. Leer: nur Log.
 	SetupCodeFile string
+	// SecretKeys sind die Schlüsseldateien für verschlüsselt gespeicherte
+	// Geheimnisse (z. B. TOTP). Der erste Eintrag verschlüsselt, alle
+	// entschlüsseln (Schlüsselwechsel). Für `serve` Pflicht.
+	SecretKeys []SecretKey
+}
+
+// SecretKey ist eine Schlüsseldatei mit ihrer ID.
+type SecretKey struct {
+	ID   string
+	Path string
 }
 
 // Defaults sind sichere Standardwerte. Die API lauscht standardmäßig nur
@@ -50,7 +62,11 @@ const (
 	envPublicOrigin    = "DAEMONICA_PUBLIC_ORIGIN"
 	envTrustedProxies  = "DAEMONICA_TRUSTED_PROXIES"
 	envSetupCodeFile   = "DAEMONICA_SETUP_CODE_FILE"
+	// EnvSecretKeys: "k2=/run/secrets/k2.key,k1=/run/secrets/k1.key".
+	EnvSecretKeys = "DAEMONICA_SECRETS_KEYS"
 )
+
+var secretKeyIDRe = regexp.MustCompile(`^[a-z0-9][a-z0-9-]{0,31}$`)
 
 // Load liest die Konfiguration über getenv (in Tests ersetzbar) und prüft sie.
 // Ungültige Werte führen zu einem Fehler statt zu einem stillen Fallback.
@@ -111,6 +127,24 @@ func Load(getenv func(string) string) (Config, error) {
 	}
 
 	cfg.SetupCodeFile = strings.TrimSpace(getenv(envSetupCodeFile))
+
+	if v := strings.TrimSpace(getenv(EnvSecretKeys)); v != "" {
+		seen := map[string]bool{}
+		for _, part := range strings.Split(v, ",") {
+			id, path, ok := strings.Cut(strings.TrimSpace(part), "=")
+			switch {
+			case !ok || !secretKeyIDRe.MatchString(id):
+				errs = append(errs, fmt.Errorf("%s: erwartet id=/pfad, ID aus a-z, 0-9 und -", EnvSecretKeys))
+			case !filepath.IsAbs(path):
+				errs = append(errs, fmt.Errorf("%s: Pfad für %q muss absolut sein", EnvSecretKeys, id))
+			case seen[id]:
+				errs = append(errs, fmt.Errorf("%s: ID %q doppelt", EnvSecretKeys, id))
+			default:
+				seen[id] = true
+				cfg.SecretKeys = append(cfg.SecretKeys, SecretKey{ID: id, Path: filepath.Clean(path)})
+			}
+		}
+	}
 
 	if len(errs) > 0 {
 		return Config{}, errors.Join(errs...)

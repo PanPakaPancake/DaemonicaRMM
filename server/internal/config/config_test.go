@@ -82,3 +82,19 @@ func TestLoadAuthSettings(t *testing.T) {
 		}
 	}
 }
+
+func TestLoadSecretKeys(t *testing.T) {
+	cfg, err := Load(env(map[string]string{EnvSecretKeys: "k2=/run/secrets/k2.key, k1=/run/secrets/../secrets/k1.key"}))
+	if err != nil {
+		t.Fatal(err)
+	}
+	want := []SecretKey{{ID: "k2", Path: "/run/secrets/k2.key"}, {ID: "k1", Path: "/run/secrets/k1.key"}}
+	if !reflect.DeepEqual(cfg.SecretKeys, want) {
+		t.Fatalf("got %+v", cfg.SecretKeys)
+	}
+	for _, bad := range []string{"k1", "K1=/a", "k1=relative.key", "k1=/a,k1=/b", "=/a", "k_1=/a"} {
+		if _, err := Load(env(map[string]string{EnvSecretKeys: bad})); err == nil {
+			t.Errorf("accepted %q", bad)
+		}
+	}
+}

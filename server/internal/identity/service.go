@@ -35,6 +35,7 @@ import (
 	"github.com/PanPakaPancake/DaemonicaRMM/server/internal/db/tenantctx"
 	"github.com/PanPakaPancake/DaemonicaRMM/server/internal/identity/opaque"
 	"github.com/PanPakaPancake/DaemonicaRMM/server/internal/identity/password"
+	"github.com/PanPakaPancake/DaemonicaRMM/server/internal/sealed"
 )
 
 // Config enthält Laufzeiten und Kostenparameter.
@@ -43,6 +44,9 @@ type Config struct {
 	MaxSession   time.Duration // D-02: 12 h
 	SetupCodeTTL time.Duration // D-06: 60 min
 	Hash         password.Params
+	// Secrets verschlüsselt TOTP-Geheimnisse. nil: TOTP nicht verfügbar
+	// (der Server startet ohne Schlüssel nicht, siehe cmd/serve.go).
+	Secrets *sealed.Keyring
 }
 
 // DefaultConfig folgt den Entscheidungen D-02 und D-06.
@@ -98,6 +102,7 @@ type Session struct {
 	Kind          string
 	MSPRole       string
 	MFARequired   bool
+	HasMFA        bool // mindestens ein bestätigter Faktor
 	MFAAt         *time.Time
 	CreatedAt     time.Time
 	ExpiresAt     time.Time
@@ -382,6 +387,7 @@ func (s *Service) Login(ctx context.Context, loginName, pw string, meta Meta) (*
 		}
 		res.Session.Login, res.Session.DisplayName, res.Session.Kind = u.Login, u.DisplayName, u.Kind
 		res.Session.MSPRole, res.Session.MFARequired = u.MspRole.String, u.MfaRequired
+		res.Session.HasMFA = u.HasMfa
 		res.Session.State = stateOf(&res.Session)
 		authErr = nil
 		return nil
@@ -460,7 +466,7 @@ func (s *Service) Authenticate(ctx context.Context, token string) (*Session, err
 	sess := &Session{
 		ID: pgid.String(row.ID), UserID: pgid.String(row.UserID), Login: row.Login,
 		DisplayName: row.DisplayName, Kind: row.Kind, MSPRole: row.MspRole.String,
-		MFARequired: row.MfaRequired, CreatedAt: row.CreatedAt.Time,
+		MFARequired: row.MfaRequired, HasMFA: row.HasMfa, CreatedAt: row.CreatedAt.Time,
 		ExpiresAt: row.ExpiresAt.Time, IdleExpiresAt: row.IdleExpiresAt.Time,
 	}
 	if row.MfaAt.Valid {
@@ -650,13 +656,19 @@ func (s *Service) ChangePassword(ctx context.Context, sess *Session, current, ne
 // ---------------------------------------------------------------------------
 // Hilfsfunktionen
 
+// stateOf: Bei MFA-Pflicht ohne Faktor muss zuerst ein Faktor eingerichtet
+// werden (auch wenn die Sitzung schon einmal bestätigt war, z. B. nach dem
+// Entfernen des letzten Faktors). Wer einen Faktor hat, muss ihn in jeder
+// Sitzung einmal bestätigen, auch ohne Pflicht.
 func stateOf(s *Session) State {
-	if !s.MFARequired || s.MFAAt != nil {
+	switch {
+	case s.MFARequired && !s.HasMFA:
+		return StateMFAEnrollmentRequired
+	case s.HasMFA && s.MFAAt == nil:
+		return StateMFARequired
+	default:
 		return StateComplete
 	}
-	// Bis MFA-Faktoren existieren (Teil 2), muss jede Pflicht-MFA erst
-	// eingerichtet werden.
-	return StateMFAEnrollmentRequired
 }
 
 func (s *Service) audit(ctx context.Context, tx pgx.Tx, tenant, actor, action, targetType, targetID string, outcome audit.Outcome, meta Meta, details map[string]any) error {

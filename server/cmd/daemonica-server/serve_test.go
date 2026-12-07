@@ -21,20 +21,25 @@ func TestOpenIdentityRequiresAppRole(t *testing.T) {
 	quiet := slog.New(slog.NewTextHandler(io.Discard, nil))
 	ok := workerEnv(t, e, e.AppURL)
 	env := map[string]string{envAppURL: ok[envWorkerURL], envAppPWFile: ok[envWorkerPWFile], envCtxKeyFile: ok[envCtxKeyFile]}
-	ident, closeDB, err := openIdentity(t.Context(), func(k string) string { return env[k] }, quiet)
+	ident, closeDB, err := openIdentity(t.Context(), func(k string) string { return env[k] }, testKeyring(t), quiet)
 	if err != nil || ident == nil {
 		t.Fatalf("app role: %v", err)
 	}
 	closeDB()
 
+	// Ohne Schlüssel startet die API nicht.
+	if _, _, err := openIdentity(t.Context(), func(k string) string { return env[k] }, nil, quiet); err == nil {
+		t.Fatal("started without secrets keyring")
+	}
+
 	// Falsche Rolle (Worker) und Passwort in der URL werden abgewiesen.
 	w := workerEnv(t, e, e.WorkerURL)
 	wrong := map[string]string{envAppURL: w[envWorkerURL], envAppPWFile: w[envWorkerPWFile], envCtxKeyFile: w[envCtxKeyFile]}
-	if _, _, err := openIdentity(t.Context(), func(k string) string { return wrong[k] }, quiet); err == nil {
+	if _, _, err := openIdentity(t.Context(), func(k string) string { return wrong[k] }, testKeyring(t), quiet); err == nil {
 		t.Fatal("worker role accepted for API")
 	}
 	withPW := map[string]string{envAppURL: e.AppURL, envAppPWFile: env[envAppPWFile], envCtxKeyFile: env[envCtxKeyFile]}
-	if _, _, err := openIdentity(t.Context(), func(k string) string { return withPW[k] }, quiet); err == nil || !strings.Contains(err.Error(), "kein Passwort") {
+	if _, _, err := openIdentity(t.Context(), func(k string) string { return withPW[k] }, testKeyring(t), quiet); err == nil || !strings.Contains(err.Error(), "kein Passwort") {
 		t.Fatalf("password in URL: %v", err)
 	}
 }

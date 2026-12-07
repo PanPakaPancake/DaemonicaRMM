@@ -128,18 +128,23 @@ func authenticate(_ context.Context, in *openapi3filter.AuthenticationInput) err
 	return errNotAuthenticated
 }
 
-// partialSessionOps sind die einzigen Operationen, die eine Sitzung ohne
-// abgeschlossene MFA aufrufen darf.
-var partialSessionOps = map[string]bool{
-	"Logout":            true,
-	"GetCurrentSession": true,
+// partialSessionOps sind je Sitzungszustand die einzigen Operationen, die
+// eine Sitzung ohne abgeschlossene MFA aufrufen darf.
+var partialSessionOps = map[identity.State]map[string]bool{
+	identity.StateMFARequired: {
+		"Logout": true, "GetCurrentSession": true, "GetMfaStatus": true, "VerifyMfa": true,
+	},
+	identity.StateMFAEnrollmentRequired: {
+		"Logout": true, "GetCurrentSession": true, "GetMfaStatus": true,
+		"BeginTotpEnrollment": true, "ConfirmTotpEnrollment": true,
+	},
 }
 
 // requireCompleteSession weist Operationen ab, solange die Sitzung noch auf
 // MFA wartet (D-01: MFA-Pflicht für MSP-Konten).
 func requireCompleteSession(f apigen.StrictHandlerFunc, operationID string) apigen.StrictHandlerFunc {
 	return func(ctx context.Context, w http.ResponseWriter, r *http.Request, req any) (any, error) {
-		if s := identity.SessionFrom(ctx); s != nil && s.State != identity.StateComplete && !partialSessionOps[operationID] {
+		if s := identity.SessionFrom(ctx); s != nil && s.State != identity.StateComplete && !partialSessionOps[s.State][operationID] {
 			return nil, &api.Problem{Status: http.StatusForbidden, Code: CodeMFARequired, Title: "Zweiter Faktor erforderlich"}
 		}
 		return f(ctx, w, r, req)

@@ -114,6 +114,14 @@ type EventsOutbox struct {
 	DeadAt      pgtype.Timestamptz
 }
 
+type IamMfaTotp struct {
+	UserID       pgtype.UUID
+	SecretSealed string
+	ConfirmedAt  pgtype.Timestamptz
+	LastStep     int64
+	CreatedAt    pgtype.Timestamptz
+}
+
 type IamOneTimeToken struct {
 	ID          pgtype.UUID
 	Purpose     string
@@ -122,6 +130,13 @@ type IamOneTimeToken struct {
 	CreatedAt   pgtype.Timestamptz
 	ExpiresAt   pgtype.Timestamptz
 	UsedAt      pgtype.Timestamptz
+}
+
+type IamRecoveryCode struct {
+	UserID     pgtype.UUID
+	CodeDigest []byte
+	CreatedAt  pgtype.Timestamptz
+	UsedAt     pgtype.Timestamptz
 }
 
 type IamSession struct {

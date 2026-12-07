@@ -53,6 +53,21 @@ Zusammen mit `SameSite=Strict` braucht es dafür kein zusätzliches CSRF-Token i
 
 Solange kein Benutzer existiert, erzeugt der Server einen Einrichtungscode (256 Bit, 60 Minuten gültig, nur einmal nutzbar), schreibt ihn ins Log und optional in eine Datei (0600) und erneuert ihn nach Ablauf. Mit dem Code legt `POST /auth/setup` in einer Transaktion den MSP-Mandanten und den ersten Plattform-Administrator an. Danach ist die Einrichtung dauerhaft geschlossen; die Datei wird gelöscht. Der Notfallweg über die Kommandozeile (D-06, D-14) folgt in M5 Teil 3.
 
+### Nachtrag M5 Teil 2a: TOTP und Wiederherstellungscodes (Proposed, Freigabe durch Timo offen)
+
+Umsetzung in Migration `00007_mfa.sql`, `internal/identity/mfa.go`, Endpunkte unter `/auth/mfa`. Neu festgelegt und noch nicht freigegeben:
+
+1. **Schlüsseldatei ist Pflicht.** `daemonica-server serve` startet nur mit `DAEMONICA_SECRETS_KEYS`; erzeugt wird der Schlüssel mit `daemonica-server secrets new-key`. Das TOTP-Geheimnis ist an Tabelle und Benutzer gebunden verschlüsselt (AAD `iam.mfa_totp:<user_id>`).
+2. **Ein gemeinsamer Fehlversuchszähler** für Passwort und zweiten Faktor (D-12 gilt für beides). Während einer Sperre wird auch kein Code geprüft und kein Wiederherstellungscode verbraucht. Die IP-Grenze gilt zusätzlich für `/auth/mfa/verify` und `/auth/mfa/totp/confirm`.
+3. **Step-up 15 Minuten:** Faktoren entfernen, neue Wiederherstellungscodes und einen weiteren Faktor hinzufügen geht nur, wenn die letzte MFA-Bestätigung der Sitzung höchstens 15 Minuten alt ist; sonst `403 step_up_required` und neue Bestätigung über `/auth/mfa/verify`.
+4. **Neues Sitzungstoken nach der MFA** (ASVS 7.2.4): Wechselt eine Sitzung durch die MFA in den Zustand `complete`, bekommt sie ein neues Token; das alte gilt sofort nicht mehr. Beim Step-up bleibt das Token.
+5. **Einrichtung:** Ein neues Geheimnis wird nur einmal angezeigt und muss binnen 10 Minuten mit einem Code bestätigt werden. Beim ersten Faktor entstehen 10 Wiederherstellungscodes (D-14), die ebenfalls nur einmal angezeigt werden.
+6. **Letzten Faktor entfernen:** Wiederherstellungscodes werden gelöscht, alle anderen Sitzungen beendet (`mfa_reset`). Bei MFA-Pflicht muss die aktuelle Sitzung sofort einen neuen Faktor einrichten, bevor sie wieder etwas anderes darf.
+7. **Freiwillige MFA bei Kundenkonten:** Wer einen Faktor eingerichtet hat, muss ihn bei jeder Anmeldung bestätigen, auch ohne Pflicht.
+8. Ein verwendeter TOTP-Code gilt kein zweites Mal, auch nicht in einer anderen Sitzung (gespeicherter Zeitschritt, ASVS 6.5.1).
+
+Neue Restrisiken: R-035 (Einrichtung bei der ersten Anmeldung), R-036 (Schlüsseldatei).
+
 ## Konsequenzen
 
 - Ein Plattform-Administrator kann sich nach der Einrichtung erst voll anmelden, wenn MFA eingerichtet ist (Teil 2).

@@ -13,6 +13,7 @@ import (
 	"github.com/PanPakaPancake/DaemonicaRMM/server/internal/db/dbtest"
 	"github.com/PanPakaPancake/DaemonicaRMM/server/internal/identity"
 	"github.com/PanPakaPancake/DaemonicaRMM/server/internal/identity/password"
+	"github.com/PanPakaPancake/DaemonicaRMM/server/internal/sealed"
 )
 
 const (
@@ -21,9 +22,11 @@ const (
 )
 
 type authEnv struct {
-	h     http.Handler
-	ident *identity.Service
-	e     *dbtest.Env
+	// remote ist die Absenderadresse (Ratenbegrenzung je IP); leer: 192.0.2.10.
+	remote string
+	h      http.Handler
+	ident  *identity.Service
+	e      *dbtest.Env
 }
 
 func newAuthEnv(t *testing.T) *authEnv {
@@ -31,6 +34,12 @@ func newAuthEnv(t *testing.T) *authEnv {
 	e := dbtest.New(t)
 	cfg := identity.DefaultConfig
 	cfg.Hash = password.Params{MemoryKiB: 64, Time: 1, Threads: 1}
+	key, _ := sealed.NewKey()
+	keys, err := sealed.NewKeyring("t1", map[string][]byte{"t1": key})
+	if err != nil {
+		t.Fatal(err)
+	}
+	cfg.Secrets = keys
 	logger := slog.New(slog.NewTextHandler(io.Discard, nil))
 	ident := identity.New(e.App, e.Signer, logger, cfg)
 	h, err := NewRouter(logger, Options{Identity: ident, PublicOrigin: "https://rmm.example.test"})
@@ -48,6 +57,9 @@ func (a *authEnv) call(method, path, body, cookie string, hdr map[string]string)
 	}
 	req.Header.Set("Sec-Fetch-Site", "same-origin")
 	req.RemoteAddr = "192.0.2.10:4000"
+	if a.remote != "" {
+		req.RemoteAddr = a.remote
+	}
 	if cookie != "" {
 		req.AddCookie(&http.Cookie{Name: "__Host-daemonica_session", Value: cookie})
 	}

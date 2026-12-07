@@ -54,9 +54,25 @@ Nur die in Teil 1 umgesetzten Anforderungen; vollständige Bewertung von V6/V7 m
 | 6.2.10 | kein Zwangswechsel | Implemented | (kein Ablauf im Modell) |
 | 6.2.12 | Abgleich mit geleakten Passwörtern | Exception (offen, R-033) | – |
 | 6.3.2 | keine Standardkonten | Implemented | Ersteinrichtung mit Code, `identity.TestSetupFlow` |
-| 6.3.3 | MFA | Designed (Teil 2) | Sitzungszustand `mfa_enrollment_required`, `httpapi.TestAuthFlowHTTP` |
+| 6.3.3 | MFA | Implemented für TOTP (Teil 2a); Passkeys folgen in Teil 2b | `identity.TestMFALogin`, `identity.TestTOTPEnrollment`, `httpapi.TestMFAFlowHTTP` |
 | 6.3.8 | keine Rückschlüsse auf gültige Namen | Implemented (Zeitverhalten nicht gemessen) | `identity.TestEveryFailurePathHashes`, `httpapi.TestAuthFlowHTTP` |
 | 6.4.1 | Einrichtungscode zufällig, kurzlebig, einmalig | Implemented | `identity.TestSetupFlow`, `identity.TestSetupRace` |
 | 6.4.2 | keine Sicherheitsfragen | Implemented | – |
 | 7.x Sitzungen | Zufallstoken, HttpOnly/Secure/SameSite, Leerlauf- und Maximalzeit, Widerruf, Sitzungsliste, Abmelden anderer Sitzungen | Implemented | `identity.TestLoginAndAuthenticate`, `TestIdleExtensionCapped`, `TestSessionsAreOwnerScoped`, `httpapi.TestCompleteSessionHTTP` |
 | 3.5 (CSRF) | Herkunftsprüfung für verändernde Aufrufe | Implemented | `httpapi.TestCrossSiteRequestsRejected` |
+
+## Stand M5 Teil 2a (2026-12-07): TOTP und Wiederherstellungscodes
+
+| ASVS 5.0 | Kurzfassung | Status | Nachweis |
+| --- | --- | --- | --- |
+| 6.5.1 | Einmal-Codes nur einmal gültig (TOTP-Zeitschritt, Wiederherstellungscode) | Implemented | `identity.TestMFALogin` |
+| 6.5.2 | Wiederherstellungscodes ≥ 112 Bit, gespeichert als SHA-256 | Implemented | `recovery` Tests, `identity.TestTOTPEnrollment` |
+| 6.5.3 | Zufall aus CSPRNG | Implemented | `totp.NewSecret`, `recovery.Generate` (`crypto/rand`) |
+| 6.5.5 | TOTP-Gültigkeit 30 s, ±1 Schritt | Implemented | `totp` Tests |
+| 6.5.8 | Serverzeit maßgeblich (Datenbankuhr) | Implemented | `identity/mfa.go` |
+| 6.3.1, 6.3.5 | Schutz gegen Raten auch für den zweiten Faktor; Sperre stoppt Prüfung | Implemented | `identity.TestMFALockout`, `httpapi.TestMFAVerifyRateLimited` |
+| 6.4.3 | Wiederherstellung ohne Umgehung der MFA (Codes; Admin-Reset folgt in Teil 3) | Partially Implemented | `identity.TestMFALogin` |
+| 6.4.5, 7.5.1 | Änderungen an Faktoren nur nach frischer Bestätigung (Step-up 15 min) | Implemented | `identity.TestStepUp`, `httpapi.TestMFAFlowHTTP` |
+| 7.2.4 | Neues Sitzungstoken nach abgeschlossener Authentifizierung | Implemented | `identity.TestTOTPEnrollment`, `httpapi.TestMFAFlowHTTP` |
+| 7.4.3 | Andere Sitzungen enden, wenn der letzte Faktor entfernt wird | Implemented | `identity.TestStepUp` |
+| 11.x / 14.x | TOTP-Geheimnis verschlüsselt (AES-256-GCM, Schlüssel außerhalb der DB, an Benutzer gebunden) | Implemented | `sealed` Tests, `identity.TestTOTPEnrollment`, `dbtests.TestIdentityGrants` |

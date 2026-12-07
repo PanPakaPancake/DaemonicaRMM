@@ -117,8 +117,9 @@ M1 Grundgerüst + CI
 
 | Teil | Inhalt | Stand |
 | --- | --- | --- |
-| 1 | Benutzer, Passwörter, Anmeldung, Sitzungen, CSRF-Schutz, Kontosperre und IP-Grenze, Ersteinrichtung mit Code; MSP als Mandant und Heimat der globalen Audit-Einträge | umgesetzt (PR offen) |
-| 2 | MFA: TOTP, Passkeys, Wiederherstellungscodes, erneute MFA vor kritischen Aktionen | offen |
+| 1 | Benutzer, Passwörter, Anmeldung, Sitzungen, CSRF-Schutz, Kontosperre und IP-Grenze, Ersteinrichtung mit Code; MSP als Mandant und Heimat der globalen Audit-Einträge | umgesetzt (PR 29, gemergt 2026-12-07) |
+| 2a | MFA: TOTP, Wiederherstellungscodes, erneute MFA (Step-up) vor Änderungen an den Faktoren, Schlüsseldatei für verschlüsselte Geheimnisse | umgesetzt (PR offen) |
+| 2b | MFA: Passkeys (WebAuthn, `go-webauthn`) als zweiter Faktor | offen |
 | 3 | Rollen und Rechte (D-10, D-11), Kunden- und Benutzerverwaltung, Admin-Reset (D-14), Notfallweg per Kommandozeile, `Idempotency-Key`-Speicher für die ersten fachlichen Schreib-Endpunkte | offen |
 | 4 | Persönliche API-Tokens, Service Accounts (Client Credentials), RateLimit-Header im Vertrag, Lint-Regel `owasp-rate-limit` zurück auf „error“ | offen |
 
