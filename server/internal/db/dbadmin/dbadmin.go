@@ -35,6 +35,7 @@ const (
 	RoleSystem   = "daemonica_system"
 	RoleMigrator = "daemonica_migrator"
 	RoleApp      = "daemonica_app"
+	RoleWorker   = "daemonica_worker"
 )
 
 // VersionTable ist die Goose-Versionstabelle.
@@ -55,7 +56,7 @@ func Bootstrap(ctx context.Context, conn *pgx.Conn) error {
 // SCRAM-SHA-256-Verifier, nie das Klartextpasswort; es landet damit auch bei
 // aktiviertem Statement-Logging nicht im PostgreSQL-Log.
 func SetPassword(ctx context.Context, conn *pgx.Conn, role, password string) error {
-	if role != RoleApp && role != RoleMigrator {
+	if role != RoleApp && role != RoleMigrator && role != RoleWorker {
 		return fmt.Errorf("SetPassword: Rolle %q hat kein Login", role)
 	}
 	if len(password) < 16 {

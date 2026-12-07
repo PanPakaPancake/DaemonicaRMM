@@ -7,6 +7,7 @@ package schemacheck
 import (
 	"context"
 	"fmt"
+	"slices"
 	"sort"
 	"strings"
 
@@ -29,6 +30,7 @@ func (v Violation) String() string { return fmt.Sprintf("[%s] %s: %s", v.Rule, v
 
 const (
 	appRole    = "daemonica_app"
+	workerRole = "daemonica_worker"
 	systemRole = "daemonica_system"
 	// TenantRoot ist die Mandantentabelle; ihre Mandantenspalte heißt id.
 	TenantRoot = "core.tenants"
@@ -36,6 +38,9 @@ const (
 
 // Schemas, die nicht zur Anwendung gehören.
 const excludedSchemas = `('pg_catalog','information_schema','pg_toast','ext','meta')`
+
+// Laufzeitrollen: ohne Mitgliedschaften, ohne Rechte auf Partitionen und ctx.
+var runtimeRoles = []string{appRole, workerRole}
 
 // Rollen, die SECURITY-DEFINER-Funktionen besitzen dürfen.
 var definerOwners = map[string]bool{"daemonica_ctx": true, "daemonica_system": true, "daemonica_owner": true}
@@ -87,15 +92,17 @@ func Check(ctx context.Context, q Querier) ([]Violation, error) {
 	if err := checkForeignKeys(ctx, q, byOID, add); err != nil {
 		return nil, err
 	}
-	// Regel: Laufzeitrolle hat keine direkten Rechte auf Partitionen und auf ctx.
+	// Regel: Laufzeitrollen haben keine direkten Rechte auf Partitionen und auf ctx.
 	for _, t := range tables {
 		if t.isPartition || strings.HasPrefix(t.name, "ctx.") {
-			ok, err := appHasAnyPrivilege(ctx, q, t.oid)
-			if err != nil {
-				return nil, err
-			}
-			if ok {
-				add("app-privilege", t.name, "%s darf direkt auf diese Tabelle zugreifen", appRole)
+			for _, role := range runtimeRoles {
+				ok, err := hasAnyPrivilege(ctx, q, role, t.oid)
+				if err != nil {
+					return nil, err
+				}
+				if ok {
+					add("app-privilege", t.name, "%s darf direkt auf diese Tabelle zugreifen", role)
+				}
 			}
 		}
 	}
@@ -251,8 +258,11 @@ func checkForeignKeys(ctx context.Context, q Querier, byOID map[uint32]*table, a
 	return nil
 }
 
-func appHasAnyPrivilege(ctx context.Context, q Querier, oid uint32) (bool, error) {
-	rows, err := q.Query(ctx, `SELECT has_table_privilege($1, $2::oid, 'SELECT,INSERT,UPDATE,DELETE,TRUNCATE,REFERENCES,TRIGGER')`, appRole, oid)
+func hasAnyPrivilege(ctx context.Context, q Querier, role string, oid uint32) (bool, error) {
+	// Rollen, die (noch) nicht existieren, haben keine Rechte.
+	rows, err := q.Query(ctx, `SELECT CASE WHEN EXISTS (SELECT 1 FROM pg_roles WHERE rolname = $1)
+		THEN has_table_privilege($1, $2::oid, 'SELECT,INSERT,UPDATE,DELETE,TRUNCATE,REFERENCES,TRIGGER')
+		ELSE false END`, role, oid)
 	if err != nil {
 		return false, err
 	}
@@ -307,7 +317,7 @@ func checkRoles(ctx context.Context, q Querier, add func(string, string, string,
 		if r.super || r.bypass || r.createRole || r.createDB {
 			add("role-attributes", r.name, "zu mächtig: superuser=%v bypassrls=%v createrole=%v createdb=%v", r.super, r.bypass, r.createRole, r.createDB)
 		}
-		if r.name == appRole && r.memberships != 0 {
+		if slices.Contains(runtimeRoles, r.name) && r.memberships != 0 {
 			add("role-membership", r.name, "Laufzeitrolle ist Mitglied von %d Rollen; SET ROLE per SQL-Injection wäre möglich", r.memberships)
 		}
 	}

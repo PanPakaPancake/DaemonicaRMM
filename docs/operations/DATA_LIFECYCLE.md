@@ -27,6 +27,7 @@ Startwerte:
 - detaillierte technische Logs: 90 Tage
 - Incident Evidence: 12 Monate nach Abschluss
 - Monitoring-Messwerte und Operational History: konfigurierbar
+- Interne Jobs und Outbox-Events (technisch, ab M4): erledigt 7 Tage, fehlgeschlagen („dead“) 30 Tage; feste Werte, siehe `docs/architecture/AUDIT_JOBS_OUTBOX.md`
 
 Profile sind keine Rechtsberatung. Gesetzliche/vertragliche Pflichten und rechtliche Aufbewahrungssperren müssen vor Löschung berücksichtigt werden.
 

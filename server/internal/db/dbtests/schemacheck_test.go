@@ -53,6 +53,9 @@ func TestSchemaCheckDetectsViolations(t *testing.T) {
 		{"SECURITY DEFINER für PUBLIC", `CREATE FUNCTION fx.bad() RETURNS int LANGUAGE sql SECURITY DEFINER SET search_path = pg_catalog, pg_temp AS $$ SELECT 1 $$`, "definer-public", "fx.bad()", false},
 		{"Laufzeitrolle mit BYPASSRLS", `ALTER ROLE daemonica_app BYPASSRLS`, "role-attributes", "daemonica_app", true},
 		{"Laufzeitrolle als Mitglied", `GRANT daemonica_owner TO daemonica_app`, "role-membership", "daemonica_app", true},
+		{"Worker-Rolle als Mitglied", `GRANT daemonica_system TO daemonica_worker`, "role-membership", "daemonica_worker", true},
+		{"Worker-Rolle mit BYPASSRLS", `ALTER ROLE daemonica_worker BYPASSRLS`, "role-attributes", "daemonica_worker", true},
+		{"Worker darf Partition direkt lesen", `GRANT USAGE ON SCHEMA fx TO daemonica_worker; GRANT SELECT ON fx.events_2027 TO daemonica_worker`, "app-privilege", "fx.events_2027", false},
 		{"Tabelle gehört dem Superuser", `CREATE TABLE fx.super_owned (x int)`, "owner-bypass", "fx.super_owned", true},
 		{"SECURITY DEFINER des Superusers", `CREATE FUNCTION fx.su() RETURNS int LANGUAGE sql SECURITY DEFINER SET search_path = pg_catalog, pg_temp AS $$ SELECT 1 $$;
 			REVOKE ALL ON FUNCTION fx.su() FROM PUBLIC`, "definer-owner", "fx.su()", true},

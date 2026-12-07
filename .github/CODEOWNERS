@@ -39,3 +39,8 @@
 /server/internal/httpapi/           @PanPakaPancake
 /tools/api/                         @PanPakaPancake
 /.gitleaksignore                    @PanPakaPancake
+
+# Audit-Log und Hintergrundverarbeitung (M4)
+/server/internal/audit/             @PanPakaPancake
+/server/internal/jobs/              @PanPakaPancake
+/server/internal/outbox/            @PanPakaPancake

@@ -16,6 +16,7 @@ Diese Seite beschreibt, wie die Mandantentrennung im Produktcode umgesetzt ist u
 | Rolle | Login | Zweck |
 | --- | --- | --- |
 | `daemonica_app` | ja | Laufzeit. Nur DML auf freigegebene Tabellen, keine Mitgliedschaften, kein BYPASSRLS, kein CREATE, kein TEMP |
+| `daemonica_worker` | ja | Laufzeit der Hintergrundverarbeitung (ab M4, `AUDIT_JOBS_OUTBOX.md`); gleiche Einschränkungen wie `daemonica_app`, Queue-Zugriffe nur über `sys`-Funktionen |
 | `daemonica_migrator` | ja | Migrationen und Schlüsselverwaltung; darf die drei Besitzerrollen annehmen |
 | `daemonica_owner` | nein | Besitzer der Fachtabellen; unterliegt durch `FORCE` selbst RLS |
 | `daemonica_ctx` | nein | Besitzer von HMAC-Schlüsseln und Prüffunktion |
@@ -43,9 +44,9 @@ Die **automatische Schutzprüfung** (`schemacheck`, auch als `daemonica-server d
 | `policy-role` | zusätzliche erweiternde Policy für eine andere Rolle als `daemonica_system` |
 | `fk-composite` | Fremdschlüssel zwischen Mandantentabellen ohne `tenant_id` |
 | `fk-global-to-tenant` | globale Tabelle verweist auf Mandantendaten |
-| `app-privilege` | Laufzeitrolle hat direkte Rechte auf eine Partition oder auf `ctx` |
+| `app-privilege` | eine Laufzeitrolle (`daemonica_app`, `daemonica_worker`) hat direkte Rechte auf eine Partition oder auf `ctx` |
 | `owner-bypass` | Objekt gehört einem Superuser oder einer Rolle mit BYPASSRLS |
-| `role-attributes`, `role-membership` | Projektrolle zu mächtig; Laufzeitrolle ist Mitglied einer Rolle |
+| `role-attributes`, `role-membership` | Projektrolle zu mächtig; eine Laufzeitrolle ist Mitglied einer Rolle |
 | `definer-owner`, `definer-search-path`, `definer-public` | unsichere `SECURITY DEFINER`-Funktion |
 
 ## 4. Partitionierte Tabellen (Auflage ADR-0022)
@@ -62,7 +63,7 @@ Manche Wartungsaufgaben betreffen alle Mandanten (abgelaufene Daten löschen, Le
 1. eine `SECURITY DEFINER`-Funktion im Schema `sys`, Besitzer `daemonica_system`, mit `SET search_path = pg_catalog, pg_temp`, ohne `EXECUTE` für PUBLIC;
 2. eine zusätzliche Policy **nur für `daemonica_system`**, so eng wie möglich (z. B. `USING (expires_at < now())`);
 3. Rechte für `daemonica_system` nur auf die betroffenen Tabellen und Spalten;
-4. `EXECUTE` nur für die Rolle, die den Job ausführt (ab M4 eine eigene Worker-Rolle);
+4. `EXECUTE` nur für die Rolle, die den Job ausführt (seit M4 `daemonica_worker`);
 5. die Funktion gibt keine Zeileninhalte zurück, nur Zähler oder IDs, die der Aufrufer ohnehin im Mandantenkontext weiterverarbeitet.
 
 Beispiel und Test: `TestSystemJobPattern` in `server/internal/db/dbtests/crosstenant_test.go`.

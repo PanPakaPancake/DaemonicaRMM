@@ -10,8 +10,8 @@
     },
     {
       "path": ".github/CODEOWNERS",
-      "size": 1805,
-      "sha256": "e591053ab9ecbf843b205706eaa7e0257cf64a3ec8e6a75244131e63d3165c16"
+      "size": 2007,
+      "sha256": "aee544c9152560bf7109524b659a6d97c50825fd654d87da0c9a338534e95d8b"
     },
     {
       "path": ".github/pull_request_template.md",
@@ -295,8 +295,13 @@
     },
     {
       "path": "docs/architecture/API_CONVENTIONS.md",
-      "size": 7232,
-      "sha256": "629006b9e96440afd0f82d26406118d934349fe515d9f1d371de30a20352cc1b"
+      "size": 7409,
+      "sha256": "74b05b4d6f29689e43b17dd142bd4e1d42b968ef3d452c01fc9f6e501e56ef4f"
+    },
+    {
+      "path": "docs/architecture/AUDIT_JOBS_OUTBOX.md",
+      "size": 8811,
+      "sha256": "aa78d24091cbaa864c340328de1322b7aef1d751453417a64b8dd30ce6abc25c"
     },
     {
       "path": "docs/architecture/COMMUNICATION_PROTOCOLS.md",
@@ -335,8 +340,8 @@
     },
     {
       "path": "docs/architecture/TENANT_CONTEXT.md",
-      "size": 7131,
-      "sha256": "d9cdc20e687d65a5bf30ae29ac1ed4602186ce31d4e2d734bb6086b7f5269fd0"
+      "size": 7363,
+      "sha256": "4cc675871dd6123981f6933221523c51b55cfe268ef849ff8d1171808fc9e590"
     },
     {
       "path": "docs/architecture/WORKFLOW_AND_POLICY_ENGINE.md",
@@ -370,8 +375,8 @@
     },
     {
       "path": "docs/operations/DATA_LIFECYCLE.md",
-      "size": 2171,
-      "sha256": "dbbc47e4edd7b32b27db888a3ad9610334c1e7161330b7d4da625661c5ea163c"
+      "size": 2338,
+      "sha256": "a9849476f91c80e33af3203c04eca39747310f22316e0c04d11d2e0ae98e1e56"
     },
     {
       "path": "docs/operations/MIGRATION_AND_OFFBOARDING.md",
@@ -390,8 +395,8 @@
     },
     {
       "path": "docs/product/PHASE1_PLAN.md",
-      "size": 13156,
-      "sha256": "5aa435c53d267ed0216a1441ee53b5585a1b8a213e68b8e8ed54335a6cba58a5"
+      "size": 13410,
+      "sha256": "ac6138e2c1c9b22c195a6d4ff86985f291503f217de5ea1d84d445853fb4b908"
     },
     {
       "path": "docs/product/PRODUCT_REQUIREMENTS.md",
@@ -455,8 +460,8 @@
     },
     {
       "path": "docs/security/RISK_REGISTER.md",
-      "size": 9776,
-      "sha256": "93cd42a9c4fdcda33f2d674528eb59f850ead9f94b26a25eac4358842a457fa7"
+      "size": 10533,
+      "sha256": "51ac8c261969bc0a355a430cb2e6a4a0acc585302b548fd24ba6f38262fea5a2"
     },
     {
       "path": "docs/security/SECURITY_BASELINE.md",
@@ -470,8 +475,8 @@
     },
     {
       "path": "docs/security/THREAT_MODEL.md",
-      "size": 5008,
-      "sha256": "0613f2ad3626a4dfc485fe648e36a09986bc8f2044427a0c2d63ac9c981721b8"
+      "size": 5697,
+      "sha256": "3d4eb9ba51492d25fdc969817de056bd17b2c49bad10811b26fbc792b67e96ef"
     },
     {
       "path": "poc/a-tenant-context/README.md",
@@ -1025,23 +1030,33 @@
     },
     {
       "path": "server/README.md",
-      "size": 1054,
-      "sha256": "2c930bed2b05e8d31772531018f508a41de923bdf97890e46f42d4bc29708aaf"
+      "size": 1231,
+      "sha256": "dd1b1dcc16a48a576a95f4285be52ddb57a559476e92560347b642b7f01844de"
     },
     {
       "path": "server/cmd/daemonica-server/db.go",
-      "size": 6243,
-      "sha256": "50de23eeff5f0bfae212083229abd9e23b2b3c5b575ba1b8164a7c85f76b1a0b"
+      "size": 6413,
+      "sha256": "0838d07cd87618210e9c3e76f66e46b52c60b38dc08d3d67e9107ce3cd4283e9"
     },
     {
       "path": "server/cmd/daemonica-server/main.go",
-      "size": 2358,
-      "sha256": "b5f80296ca5edf0fd691bab53a83714e5fd2cd74916c3f6871a12ab6a678d7bc"
+      "size": 2904,
+      "sha256": "2fb1fc9537737d5ced40b16aec96821d7dd9e0d38ccbe7b08a5181790a9d48e8"
     },
     {
       "path": "server/cmd/daemonica-server/main_test.go",
       "size": 1062,
       "sha256": "300e59ba1ec9f03e92bbe2c3e564b3cad3af2423ab9ac3b142aee1b6ec59651c"
+    },
+    {
+      "path": "server/cmd/daemonica-server/worker.go",
+      "size": 4116,
+      "sha256": "1000bfe4c0920b3df64afa880258c7b9a9e3d2adecc643b5769129bd9c9c98c2"
+    },
+    {
+      "path": "server/cmd/daemonica-server/worker_test.go",
+      "size": 3096,
+      "sha256": "f59da42720db58aa57c54695f1aff8b0c59ca4b2bcf6ee2f7bae3d6b80940646"
     },
     {
       "path": "server/go.mod",
@@ -1079,6 +1094,16 @@
       "sha256": "2e075644d3ab2aab18738eba3ffaf6da1d865404ea55c65c62642af41faf621d"
     },
     {
+      "path": "server/internal/audit/audit.go",
+      "size": 6991,
+      "sha256": "47e93253ee07c52b0e6d2528c50e9c02e9207752af09dc4d6c45c143c272a639"
+    },
+    {
+      "path": "server/internal/audit/audit_test.go",
+      "size": 9497,
+      "sha256": "d8f1e6cf17bfe7968c0d55db6eda9c67e692b953ac56b7e65ec414a99822521a"
+    },
+    {
       "path": "server/internal/config/config.go",
       "size": 2541,
       "sha256": "7146e299cc3d688e22fd5346b5aac3417b2c029613c09bce090a997dc43746ff"
@@ -1089,19 +1114,34 @@
       "sha256": "01ce34e8bf0a99636983cba0f20d758b3404ad1bafdbf0722a81cffaf9cd230b"
     },
     {
+      "path": "server/internal/db/coredb/audit.sql.go",
+      "size": 3028,
+      "sha256": "0a3493d788510333c3e4277b3983f75046614d6facc1371032abd9235c7660e8"
+    },
+    {
       "path": "server/internal/db/coredb/db.go",
       "size": 568,
       "sha256": "3fe38954396cdb5741c237f10f7b7f84ab5bc680ddfd3a5737fa0fa8696c974d"
     },
     {
+      "path": "server/internal/db/coredb/jobs.sql.go",
+      "size": 6689,
+      "sha256": "73b253bb65503579e564e2a935dbc06a6e62feeb810cbe6da62c93590c3c75a0"
+    },
+    {
       "path": "server/internal/db/coredb/models.go",
-      "size": 356,
-      "sha256": "09d26c21b23f3ff464a969498a46819ffd25cb316a1d2c06be05284b1fa4c302"
+      "size": 2917,
+      "sha256": "a00676e9a8ef5860f561fd9931f832d898db675db83a61f6b31829cc9635bdfd"
+    },
+    {
+      "path": "server/internal/db/coredb/outbox.sql.go",
+      "size": 4436,
+      "sha256": "d577d7e6a1c5b12d9265d68a3d3c419ef21a25933ec83f9c79df5b7446543d55"
     },
     {
       "path": "server/internal/db/coredb/querier.go",
-      "size": 745,
-      "sha256": "d7b3c1e54198895084676aa7d0664b80440cd1013eb527b6bf6230cf614c9981"
+      "size": 2798,
+      "sha256": "6eff8ac5ff855b0cc4dd8c99686324601725ff5ebdd739a385ae2f4cfdcf88e7"
     },
     {
       "path": "server/internal/db/coredb/tenants.sql.go",
@@ -1110,13 +1150,13 @@
     },
     {
       "path": "server/internal/db/dbadmin/bootstrap.sql",
-      "size": 3164,
-      "sha256": "73ca6fb9dc869c5273aa8d74a787b73a62d51e2d5b1e7878ede53772404a9a7f"
+      "size": 3429,
+      "sha256": "e12ca87bee534a9d7c7d52726e4af04d684f758445714da31261eb93173456e1"
     },
     {
       "path": "server/internal/db/dbadmin/dbadmin.go",
-      "size": 6769,
-      "sha256": "ddd85298b09c8c7b0367d05a673edbd77d427059415d21cb4a22efa602f1c6e7"
+      "size": 6826,
+      "sha256": "a2ab63d5289a714f0c8b5ccabbe77a1247c0be45871c63c59d4371df651ac58d"
     },
     {
       "path": "server/internal/db/dbadmin/dbadmin_test.go",
@@ -1125,8 +1165,8 @@
     },
     {
       "path": "server/internal/db/dbtest/dbtest.go",
-      "size": 4956,
-      "sha256": "532bb1812ed9c238e43a39911b4ed2068222695a8cc580563d010225c6680cf5"
+      "size": 6008,
+      "sha256": "cb4e7f5ed9bf012fb00ab5a9d2964234eafdfbf4dbf9114d7f04df9ba7f34a63"
     },
     {
       "path": "server/internal/db/dbtests/crosstenant_test.go",
@@ -1150,8 +1190,8 @@
     },
     {
       "path": "server/internal/db/dbtests/migrations_test.go",
-      "size": 2358,
-      "sha256": "b1f3284c3aa6be328fd1e132f98738a5d25fe181c8e5878032f40df5d1897971"
+      "size": 2603,
+      "sha256": "b04f10b480041607c7b77f80f51e7900f8f70f85d3165eeb0642881258ee5c92"
     },
     {
       "path": "server/internal/db/dbtests/rotation_test.go",
@@ -1160,8 +1200,8 @@
     },
     {
       "path": "server/internal/db/dbtests/schemacheck_test.go",
-      "size": 4951,
-      "sha256": "f390dfde1c6a820d792f3f6dc1fa58a310c8885d231c79ac95822db0f787af10"
+      "size": 5379,
+      "sha256": "d14dc7a99a5716db751e79d2ed4ba68b37e3d3a04ebe0006f4429052ab0afa93"
     },
     {
       "path": "server/internal/db/migrations/00001_tenant_context.sql",
@@ -1174,9 +1214,44 @@
       "sha256": "86eb3d92df524c734cfa7509923540f7f40a6fa4fae61f39089d53d0cdbc6d18"
     },
     {
+      "path": "server/internal/db/migrations/00003_audit.sql",
+      "size": 8612,
+      "sha256": "ce995176de1dde52c546cc62eadd9f4162dc888867caacfb6bb71ce531818e74"
+    },
+    {
+      "path": "server/internal/db/migrations/00004_outbox.sql",
+      "size": 8992,
+      "sha256": "6a22493bf0c9cf49094d16e8639d5b3bf459b80fa9b67e9acb8fe5c6e7ad34ac"
+    },
+    {
+      "path": "server/internal/db/migrations/00005_jobs.sql",
+      "size": 12596,
+      "sha256": "9b0bc42756d2d4db7a7391f7c4aaf7f7d46f3725930fd567c23c317d03b05e61"
+    },
+    {
       "path": "server/internal/db/migrations/migrations.go",
       "size": 492,
       "sha256": "e9fc57c8edd0d9da8d721c3c633c02140d8afb4c453f58889c2051d45fd09604"
+    },
+    {
+      "path": "server/internal/db/pgid/pgid.go",
+      "size": 719,
+      "sha256": "561ccf3f92bb89b4e7b3084e302510cb5254a0baa05fef2394aedaa6af2a4397"
+    },
+    {
+      "path": "server/internal/db/queries/audit.sql",
+      "size": 831,
+      "sha256": "4a0403205a947d67d9b899a8873c4f0a7bae16bc95c36ce511caf2b302b2a0ed"
+    },
+    {
+      "path": "server/internal/db/queries/jobs.sql",
+      "size": 1787,
+      "sha256": "9c1e1afc99a80ca116434318e2c5471abc981c53a51ca315df660d26cb36e584"
+    },
+    {
+      "path": "server/internal/db/queries/outbox.sql",
+      "size": 1227,
+      "sha256": "705dedc5d165583eada8bcf8a8592435b39599732c3021a8369bf454b1d06673"
     },
     {
       "path": "server/internal/db/queries/tenants.sql",
@@ -1185,8 +1260,8 @@
     },
     {
       "path": "server/internal/db/schemacheck/schemacheck.go",
-      "size": 11779,
-      "sha256": "d92da02ee0a8506faa49da568188c5c2699d264408e10bbfa381a83cf1cd4955"
+      "size": 12178,
+      "sha256": "b46d1fc197211dd449f55e571b1650559222db78067ae533dc976110989e5a55"
     },
     {
       "path": "server/internal/db/tenantctx/keyfile.go",
@@ -1237,6 +1312,36 @@
       "path": "server/internal/httpapi/validator_test.go",
       "size": 7993,
       "sha256": "a51ff7667f0446a4a2576ff738637f856579915f6b8d102b093bcdf28657a735"
+    },
+    {
+      "path": "server/internal/jobs/jobs.go",
+      "size": 5108,
+      "sha256": "4cdd24d0bad8bc622173715ed672c12e3801c3fa18dd8e4dcf9509b3222ca6ea"
+    },
+    {
+      "path": "server/internal/jobs/jobs_test.go",
+      "size": 16420,
+      "sha256": "596e79bea4fe40b6a9d72bc888ae6f8c7e8275cab17e6571617d5620a7780835"
+    },
+    {
+      "path": "server/internal/jobs/schedule.go",
+      "size": 3146,
+      "sha256": "4e6ab6fb105332cac7b9057c46feb5bb57844a2f273506d10e58deccd30559a5"
+    },
+    {
+      "path": "server/internal/jobs/worker.go",
+      "size": 5885,
+      "sha256": "ed8f7001e37bc85e9b1e2887c62717a978dc9ccb2ae975d926818e9f54686898"
+    },
+    {
+      "path": "server/internal/outbox/outbox.go",
+      "size": 7263,
+      "sha256": "24b636a47268ebbbaa46dca62742829014652db4a8cd9049cd1bc9b033272d63"
+    },
+    {
+      "path": "server/internal/outbox/outbox_test.go",
+      "size": 9915,
+      "sha256": "cf309ef196d2128301542f72c1086738be853d3f718d15911f33a3c8c970b4b6"
     },
     {
       "path": "server/oapi-codegen.yaml",

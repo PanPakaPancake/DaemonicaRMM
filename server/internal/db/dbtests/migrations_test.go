@@ -10,13 +10,17 @@ import (
 	"github.com/PanPakaPancake/DaemonicaRMM/server/internal/db/schemacheck"
 )
 
-const latestVersion = 2
+const latestVersion = 5
+
+// upgradeFrom ist der Stand des letzten Meilensteins (M2), von dem aus ein
+// Upgrade funktionieren muss.
+const upgradeFrom = 2
 
 func TestMigrationsFromEmptyAndUpgrade(t *testing.T) {
-	// Upgrade-Pfad: Vorversion, dann alle restlichen Migrationen.
-	e := dbtest.NewAt(t, latestVersion-1)
+	// Upgrade-Pfad: Stand des letzten Meilensteins, dann alle restlichen Migrationen.
+	e := dbtest.NewAt(t, upgradeFrom)
 	v, err := dbadmin.CurrentVersion(bg, e.MigratorURL)
-	if err != nil || v != latestVersion-1 {
+	if err != nil || v != upgradeFrom {
 		t.Fatalf("Vorversion: v=%d err=%v", v, err)
 	}
 	if err := dbadmin.Migrate(bg, e.MigratorURL, nil); err != nil {
@@ -48,7 +52,10 @@ func TestBootstrapIsIdempotentAndReHardensRoles(t *testing.T) {
 	defer conn.Close(bg)
 
 	// Jemand hat die Laufzeitrolle aufgeweicht ...
-	for _, q := range []string{"ALTER ROLE daemonica_app BYPASSRLS", "GRANT daemonica_owner TO daemonica_app"} {
+	for _, q := range []string{
+		"ALTER ROLE daemonica_app BYPASSRLS", "GRANT daemonica_owner TO daemonica_app",
+		"ALTER ROLE daemonica_worker BYPASSRLS INHERIT", "GRANT daemonica_system TO daemonica_worker",
+	} {
 		if _, err := conn.Exec(bg, q); err != nil {
 			t.Fatal(err)
 		}

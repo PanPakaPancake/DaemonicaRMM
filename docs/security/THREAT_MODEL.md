@@ -61,6 +61,8 @@
 | Tamper Protection | Umgehung, Missbrauch des TP-Kennworts | Rotation, Einmalverwendung, Rate Limit, lokaler Recovery Test |
 | Plugin Runtime | Sandbox Escape, Capability Abuse, Supply Chain | Signatur + lokales Trust, WASM/OS Sandbox, Resource Limits |
 | Workflow Engine | unautorisierte Action, Replay, Tenant-Confusion | Allowlisted Actions, Versionierung, Approval, Tenant Scope |
+| Audit-Log (M4) | Einträge ändern/löschen, Spuren verwischen, Geheimnisse im Log, Einträge für fremde Mandanten | nur anhängen (Spaltenrechte + Trigger), Hash-Kette je Mandant mit Prüffunktion, Geheimnis-Filter für Details, RLS; Restrisiko Superuser kürzt Kettenende (R-031) |
+| Hintergrundjobs / Outbox (M4) | Doppelausführung, veralteter Worker schreibt nach Lease-Verlust, Job im falschen Mandanten, Lesen fremder Nutzdaten über Queue-Funktionen | Lease + Fencing in derselben Transaktion, Inbox-Deduplizierung, Ausführung im signierten Tenant-Kontext des Jobs, `sys`-Funktionen ohne Nutzdaten, eigene Worker-Rolle ohne Tabellen-Schreibrechte; Tests inkl. Mutationstests |
 | Webhooks | Spoofing, Replay, SSRF | Auth, Timestamp, Dedupe, Egress allowlist, URL/DNS Prüfung |
 | MCP | Tool Misuse, Token Confusion, Privilege Escalation | OAuth Audience, Client Approval, narrow tools, Audit |
 | CI/CD | kompromittierter Runner/Secrets/Build | isolierte Runner, PR separation, provenance, approvals |

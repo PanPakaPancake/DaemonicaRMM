@@ -1,7 +1,8 @@
 // Command daemonica-server startet den DaemonicaRMM-Server.
 //
-// Phase 1 / M1: Grundgerüst. Datenbank, Anmeldung und Fachmodule folgen in
-// den nächsten Meilensteinen (docs/product/PHASE1_PLAN.md).
+// Unterbefehle: serve (HTTP-API, Standard), worker (Hintergrundjobs, Outbox,
+// Wartung; ab M4) und db (Verwaltung). Anmeldung und Fachmodule folgen in den
+// nächsten Meilensteinen (docs/product/PHASE1_PLAN.md).
 package main
 
 import (
@@ -28,8 +29,12 @@ func main() {
 		ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
 		err = runDB(ctx, os.Args[2:], os.Stdout, os.Stderr, os.Getenv)
 		stop()
+	case len(os.Args) > 1 && os.Args[1] == "worker":
+		ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
+		err = startWorker(ctx)
+		stop()
 	case len(os.Args) > 1 && os.Args[1] != "serve":
-		fmt.Fprintln(os.Stderr, "Aufruf: daemonica-server [serve | db ...]")
+		fmt.Fprintln(os.Stderr, "Aufruf: daemonica-server [serve | worker | db ...]")
 		err = errUsage
 	default:
 		err = serve()
@@ -41,6 +46,15 @@ func main() {
 		fmt.Fprintln(os.Stderr, "daemonica-server:", err)
 		os.Exit(1)
 	}
+}
+
+func startWorker(ctx context.Context) error {
+	cfg, err := config.Load(os.Getenv)
+	if err != nil {
+		return fmt.Errorf("konfiguration: %w", err)
+	}
+	logger := slog.New(slog.NewJSONHandler(os.Stdout, &slog.HandlerOptions{Level: cfg.LogLevel}))
+	return runWorker(ctx, os.Getenv, logger)
 }
 
 func serve() error {
