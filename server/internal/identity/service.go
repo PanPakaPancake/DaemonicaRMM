@@ -1,6 +1,6 @@
 // Package identity implementiert Anmeldung, Sitzungen und die
 // Ersteinrichtung (Phase 1 / M5, Teil 1). Entscheidungen: D-01, D-02, D-06,
-// D-09 bis D-14 in docs/adr/PHASE1_DECISIONS.md; Entwurf ADR-0024.
+// D-09 bis D-14 in docs/adr/PHASE1_DECISIONS.md; ADR-0024.
 //
 // Grundsätze:
 //   - Fehlermeldungen nach außen verraten nie, ob ein Benutzer existiert,

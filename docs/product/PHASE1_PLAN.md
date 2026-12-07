@@ -113,7 +113,7 @@ M1 Grundgerüst + CI
 
 ### M5 – Identity & Access
 
-**Stand 2026-12-07:** D-09 bis D-14 entschieden; Umsetzung in vier Teil-PRs, Technik in ADR-0024 (Proposed).
+**Stand 2026-12-07:** D-09 bis D-14 entschieden; Umsetzung in vier Teil-PRs, Technik in ADR-0024 (Accepted 2026-12-07).
 
 | Teil | Inhalt | Stand |
 | --- | --- | --- |

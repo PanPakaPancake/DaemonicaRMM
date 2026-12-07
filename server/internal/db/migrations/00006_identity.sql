@@ -1,7 +1,7 @@
 -- +goose Up
 -- Identity & Access, Teil 1 (Phase 1 / M5): Benutzer, Passwörter, Sitzungen,
 -- Einmal-Codes. Entscheidungen D-01, D-02, D-06, D-09 bis D-14
--- (docs/adr/PHASE1_DECISIONS.md), Entwurf ADR-0024.
+-- (docs/adr/PHASE1_DECISIONS.md), ADR-0024.
 --
 -- * Eine Installation gehört genau einem MSP (D-09). Der MSP ist selbst ein
 --   Mandant (core.tenants.kind = 'msp'); Audit-Einträge ohne Kundenbezug

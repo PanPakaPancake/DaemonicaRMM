@@ -255,13 +255,13 @@
     },
     {
       "path": "docs/adr/ADR-0024-identity-and-sessions.md",
-      "size": 5417,
-      "sha256": "445f68cbf4bb4d25368ef786fdea12b901919490c814ab629fb9d154adf79096"
+      "size": 5539,
+      "sha256": "b667723b0f9e189c13456fe7c188ca529d642954b6ef59bf0241a01c24db2117"
     },
     {
       "path": "docs/adr/ADR_INDEX.md",
       "size": 2050,
-      "sha256": "55383a59d27d4d9580c97bd054b164ca663b4d7fd3869e08bf10f74e0683e2c2"
+      "sha256": "c3636530671bba4579a515f762876e78d3136fef31d079987a1af96d9f3f0f2f"
     },
     {
       "path": "docs/adr/ADR_TEMPLATE.md",
@@ -270,8 +270,8 @@
     },
     {
       "path": "docs/adr/CHANGELOG_DECISIONS.md",
-      "size": 4722,
-      "sha256": "76d86b49ef14c6046563b44ad117d5ab9052571029ac76c38314454d67e109ca"
+      "size": 4859,
+      "sha256": "35617c515b2f4236878cd391db36a195e2ec7cae717e17ea9e51a1e4df60d207"
     },
     {
       "path": "docs/adr/OPEN_DECISIONS.md",
@@ -285,8 +285,8 @@
     },
     {
       "path": "docs/adr/PHASE1_DECISIONS.md",
-      "size": 13600,
-      "sha256": "36455cc0013a40663f539eb9a2e44e0182599e02ffacb7bc52ef0867ade31e6d"
+      "size": 13611,
+      "sha256": "de7968ff327afdcf0c12c82fedc982e7cec97fdc8580a067e08dfd48aa878bfd"
     },
     {
       "path": "docs/adr/WORKSPACE_STATUS.md",
@@ -405,8 +405,8 @@
     },
     {
       "path": "docs/product/PHASE1_PLAN.md",
-      "size": 14332,
-      "sha256": "0974cd576cdc289cd0e6a81359ecd582dd5e22857db2b0bf1b7bece8fc13fe88"
+      "size": 14343,
+      "sha256": "6df14fcaf3a587174c8dcd3281cd3afd40a9920a6360a23deb6e90789197b710"
     },
     {
       "path": "docs/product/PRODUCT_REQUIREMENTS.md",
@@ -1270,8 +1270,8 @@
     },
     {
       "path": "server/internal/db/migrations/00006_identity.sql",
-      "size": 8295,
-      "sha256": "ce689e52ff076facae3640beb660b7c842cd603956c3f1dcdbb00f659351362c"
+      "size": 8287,
+      "sha256": "6c2610647e38c79cd9238fb1486455e11f538c3b0b08bd2a6cc1b7584a900ae2"
     },
     {
       "path": "server/internal/db/migrations/migrations.go",
@@ -1420,8 +1420,8 @@
     },
     {
       "path": "server/internal/identity/service.go",
-      "size": 24494,
-      "sha256": "75098ff7a38d17acbe7f8ca7fcb6ae800bd676cf4355e7d8742032f530f1a804"
+      "size": 24486,
+      "sha256": "e5466bb03ccb42e3db47922929dfc711d10f7419e2189390d7cd2c9c56cdc06d"
     },
     {
       "path": "server/internal/identity/service_test.go",

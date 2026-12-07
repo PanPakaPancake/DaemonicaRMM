@@ -1,7 +1,7 @@
 # ADR-0024: Identity, Anmeldung und Browser-Sitzungen
 
-- Status: Proposed (wartet auf Freigabe durch Timo)
-- Datum: 2026-12-07
+- Status: Accepted (freigegeben von Timo am 2026-12-07)
+- Datum: 2026-12-07 (vorgeschlagen und freigegeben)
 - Entscheider: Projektverantwortlicher
 - Bezug: ADR-0006, ADR-0022, D-01, D-02, D-06, D-09 bis D-14 (`PHASE1_DECISIONS.md`), M5 im Phase-1-Plan, ASVS 5.0 Kapitel V6/V7
 
@@ -57,7 +57,7 @@ Solange kein Benutzer existiert, erzeugt der Server einen Einrichtungscode (256 
 
 - Ein Plattform-Administrator kann sich nach der Einrichtung erst voll anmelden, wenn MFA eingerichtet ist (Teil 2).
 - Die IP-Begrenzung gilt je Prozess. Mehrere API-Prozesse hinter einem Load Balancer (nicht in Phase 1, ADR-0003) bräuchten eine gemeinsame Begrenzung.
-- Neue öffentliche Operationen müssen in `publicOperations` (Vertragstest) und, wenn schreibend, in `api/vacuum-ignore.yaml` mit Begründung eingetragen werden. Beides liegt unter CODEOWNERS.
+- Neue öffentliche Operationen müssen in `publicOperations` (Vertragstest) und, wenn schreibend, in `api/vacuum-ignore.yaml` mit Begründung eingetragen werden. Beides liegt unter CODEOWNERS. Die Ausnahme für `/auth/setup` und `/auth/login` hat Timo am 2026-12-07 freigegeben.
 
 ## Offene Punkte
 

@@ -167,7 +167,7 @@ Die genauen Werkzeuge und Versionen prüfe ich vor der Aufnahme auf Lizenz und K
 
 ## Anhang: D-09 bis D-14 (vor M5, entschieden 2026-12-07)
 
-Timo hat am 2026-12-07 per Entscheidungskarte „Alle Empfehlungen übernehmen“ gewählt. Umsetzung: ADR-0024 (Proposed) und M5.
+Timo hat am 2026-12-07 per Entscheidungskarte „Alle Empfehlungen übernehmen“ gewählt. Umsetzung: ADR-0024 (Accepted 2026-12-07) und M5.
 
 | Nr. | Optionen | Gewählt (Empfehlung) | Begründung |
 | --- | --- | --- | --- |
