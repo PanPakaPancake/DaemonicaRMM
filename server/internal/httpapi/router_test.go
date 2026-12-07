@@ -15,7 +15,7 @@ func newTestRouter(t *testing.T) (http.Handler, *bytes.Buffer) {
 	t.Helper()
 	var buf bytes.Buffer
 	logger := slog.New(slog.NewJSONHandler(&buf, nil))
-	h, err := NewRouter(logger)
+	h, err := NewRouter(logger, Options{})
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -122,7 +122,7 @@ func TestAccessLogDoesNotContainRawPathOfUnknownRoutes(t *testing.T) {
 func TestPanicIsRecoveredWithoutLeakingDetails(t *testing.T) {
 	var buf bytes.Buffer
 	logger := slog.New(slog.NewJSONHandler(&buf, nil))
-	r, err := newMux(logger)
+	r, err := newMux(logger, Options{})
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -143,7 +143,7 @@ func TestPanicIsRecoveredWithoutLeakingDetails(t *testing.T) {
 
 func TestBodyLimit(t *testing.T) {
 	var buf bytes.Buffer
-	r, err := newMux(slog.New(slog.NewJSONHandler(&buf, nil)))
+	r, err := newMux(slog.New(slog.NewJSONHandler(&buf, nil)), Options{})
 	if err != nil {
 		t.Fatal(err)
 	}

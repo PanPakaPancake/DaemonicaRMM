@@ -10,11 +10,11 @@ import (
 	"github.com/PanPakaPancake/DaemonicaRMM/server/internal/db/schemacheck"
 )
 
-const latestVersion = 5
+const latestVersion = 6
 
-// upgradeFrom ist der Stand des letzten Meilensteins (M2), von dem aus ein
+// upgradeFrom ist der Stand des letzten Meilensteins (M4), von dem aus ein
 // Upgrade funktionieren muss.
-const upgradeFrom = 2
+const upgradeFrom = 5
 
 func TestMigrationsFromEmptyAndUpgrade(t *testing.T) {
 	// Upgrade-Pfad: Stand des letzten Meilensteins, dann alle restlichen Migrationen.

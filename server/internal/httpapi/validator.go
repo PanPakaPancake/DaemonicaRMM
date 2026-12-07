@@ -1,7 +1,6 @@
 package httpapi
 
 import (
-	"context"
 	"errors"
 	"fmt"
 	"net/http"
@@ -19,8 +18,8 @@ import (
 // Sicherheitsanforderungen. Ungültige Anfragen enden mit 400 (bzw. 401) als
 // problem+json.
 //
-// Authentifizierung gibt es erst ab M5. Bis dahin lehnt der Validator jede
-// Operation ab, die laut Vertrag eine Anmeldung verlangt (fail closed).
+// Die Anmeldepflicht prüft authenticate (auth.go): Ohne gültige Sitzung
+// wird jede Operation mit Sicherheitsanforderung abgewiesen (fail closed).
 // Unbekannte Pfade und Methoden reicht er an den Router weiter, der mit
 // 404/405 antwortet.
 func requestValidator(spec *openapi3.T, prefix string) (func(http.Handler) http.Handler, error) {
@@ -34,7 +33,7 @@ func requestValidator(spec *openapi3.T, prefix string) (func(http.Handler) http.
 	}
 	opts := &openapi3filter.Options{
 		MultiError:         true,
-		AuthenticationFunc: denyAllAuthentication,
+		AuthenticationFunc: authenticate,
 	}
 	return func(next http.Handler) http.Handler {
 		return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
@@ -68,12 +67,6 @@ func requestValidator(spec *openapi3.T, prefix string) (func(http.Handler) http.
 			next.ServeHTTP(w, r)
 		})
 	}, nil
-}
-
-var errAuthNotImplemented = errors.New("authentifizierung noch nicht verfügbar")
-
-func denyAllAuthentication(_ context.Context, _ *openapi3filter.AuthenticationInput) error {
-	return errAuthNotImplemented
 }
 
 func writeValidationProblem(w http.ResponseWriter, r *http.Request, err error) {

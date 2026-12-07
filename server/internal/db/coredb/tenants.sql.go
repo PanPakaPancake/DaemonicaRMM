@@ -22,13 +22,20 @@ type CreateTenantParams struct {
 	Name string
 }
 
+type CreateTenantRow struct {
+	ID        pgtype.UUID
+	Name      string
+	CreatedAt pgtype.Timestamptz
+	UpdatedAt pgtype.Timestamptz
+}
+
 // Abfragen auf core.tenants. Alle laufen im signierten Tenant-Kontext
 // (tenantctx.Signer.InTx); RLS filtert zusätzlich zur Anwendungsautorisierung.
 // Bewusst ohne WHERE tenant_id = ... als einziger Schutz: die Datenbank
 // erzwingt die Trennung selbst.
-func (q *Queries) CreateTenant(ctx context.Context, arg CreateTenantParams) (CoreTenant, error) {
+func (q *Queries) CreateTenant(ctx context.Context, arg CreateTenantParams) (CreateTenantRow, error) {
 	row := q.db.QueryRow(ctx, createTenant, arg.ID, arg.Name)
-	var i CoreTenant
+	var i CreateTenantRow
 	err := row.Scan(
 		&i.ID,
 		&i.Name,
@@ -42,9 +49,16 @@ const getTenant = `-- name: GetTenant :one
 SELECT id, name, created_at, updated_at FROM core.tenants WHERE id = $1
 `
 
-func (q *Queries) GetTenant(ctx context.Context, id pgtype.UUID) (CoreTenant, error) {
+type GetTenantRow struct {
+	ID        pgtype.UUID
+	Name      string
+	CreatedAt pgtype.Timestamptz
+	UpdatedAt pgtype.Timestamptz
+}
+
+func (q *Queries) GetTenant(ctx context.Context, id pgtype.UUID) (GetTenantRow, error) {
 	row := q.db.QueryRow(ctx, getTenant, id)
-	var i CoreTenant
+	var i GetTenantRow
 	err := row.Scan(
 		&i.ID,
 		&i.Name,
@@ -58,15 +72,22 @@ const listTenants = `-- name: ListTenants :many
 SELECT id, name, created_at, updated_at FROM core.tenants ORDER BY name, id
 `
 
-func (q *Queries) ListTenants(ctx context.Context) ([]CoreTenant, error) {
+type ListTenantsRow struct {
+	ID        pgtype.UUID
+	Name      string
+	CreatedAt pgtype.Timestamptz
+	UpdatedAt pgtype.Timestamptz
+}
+
+func (q *Queries) ListTenants(ctx context.Context) ([]ListTenantsRow, error) {
 	rows, err := q.db.Query(ctx, listTenants)
 	if err != nil {
 		return nil, err
 	}
 	defer rows.Close()
-	items := []CoreTenant{}
+	items := []ListTenantsRow{}
 	for rows.Next() {
-		var i CoreTenant
+		var i ListTenantsRow
 		if err := rows.Scan(
 			&i.ID,
 			&i.Name,

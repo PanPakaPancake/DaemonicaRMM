@@ -44,3 +44,9 @@
 /server/internal/audit/             @PanPakaPancake
 /server/internal/jobs/              @PanPakaPancake
 /server/internal/outbox/            @PanPakaPancake
+
+# Identity & Access: Anmeldung, Sitzungen, MFA, Tokens, Geheimnisspeicher (M5)
+/server/internal/identity/          @PanPakaPancake
+/server/internal/sealed/            @PanPakaPancake
+/server/internal/api/auth.go        @PanPakaPancake
+/server/cmd/daemonica-server/serve.go @PanPakaPancake

@@ -24,10 +24,295 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/auth/setup": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Ist die Ersteinrichtung offen?
+         * @description Liefert nur, ob noch kein Benutzer existiert. Keine weiteren Angaben.
+         */
+        get: operations["getSetupStatus"];
+        put?: never;
+        /**
+         * Ersten Administrator anlegen
+         * @description Legt mit dem einmaligen Einrichtungscode (D-06, Server-Log bzw. Datei, 60 Minuten gültig)
+         *     den MSP und den ersten Plattform-Administrator an und meldet ihn an. Danach ist die
+         *     Einrichtung geschlossen. MFA muss im nächsten Schritt eingerichtet werden.
+         */
+        post: operations["completeSetup"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/auth/login": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Mit Benutzername und Passwort anmelden
+         * @description Bei Erfolg setzt der Server das Sitzungs-Cookie. Fehlermeldungen verraten nicht,
+         *     ob es den Benutzer gibt, ob das Konto gesperrt ist oder welches Feld falsch war.
+         */
+        post: operations["login"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/auth/logout": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Aktuelle Sitzung beenden
+         * @description Beendet die Sitzung dieser Anfrage und löscht das Cookie.
+         */
+        post: operations["logout"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/auth/session": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Aktuelle Sitzung
+         * @description Zustand und Laufzeiten der Sitzung dieser Anfrage.
+         */
+        get: operations["getCurrentSession"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/auth/sessions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Eigene Sitzungen
+         * @description Die letzten 200 Sitzungen des angemeldeten Benutzers, neueste zuerst.
+         */
+        get: operations["listMySessions"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/auth/sessions/{session_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /**
+         * Eine eigene Sitzung beenden
+         * @description Beendet eine Sitzung des angemeldeten Benutzers. Fremde, unbekannte und schon beendete Sitzungen liefern einheitlich 404.
+         */
+        delete: operations["revokeMySession"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/auth/sessions/revoke-others": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Alle anderen eigenen Sitzungen beenden
+         * @description Beendet alle Sitzungen des angemeldeten Benutzers außer der aktuellen.
+         */
+        post: operations["revokeOtherSessions"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/auth/password": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Eigenes Passwort ändern
+         * @description Braucht das aktuelle Passwort. Alle anderen Sitzungen werden beendet.
+         */
+        post: operations["changePassword"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
+        /** @description Status der Ersteinrichtung. */
+        SetupStatus: {
+            /** @description true, solange noch kein Benutzer existiert. */
+            setup_required: boolean;
+        };
+        /** @description Angaben für den ersten Administrator. */
+        SetupRequest: {
+            /** @description Einmaliger Einrichtungscode aus dem Server-Log. */
+            setup_code: string;
+            /** @description Name des MSP (Firma). */
+            msp_name: string;
+            login: components["schemas"]["Login"];
+            display_name: components["schemas"]["DisplayName"];
+            password: components["schemas"]["NewPassword"];
+        };
+        /** @description Anmeldedaten. */
+        LoginRequest: {
+            /** @description Benutzername (Groß-/Kleinschreibung egal). */
+            login: string;
+            /**
+             * Format: password
+             * @description Passwort.
+             */
+            password: string;
+        };
+        /** @description Altes und neues Passwort. */
+        ChangePasswordRequest: {
+            /**
+             * Format: password
+             * @description Aktuelles Passwort.
+             */
+            current_password: string;
+            new_password: components["schemas"]["NewPassword"];
+        };
+        /** @description Benutzername; wird kleingeschrieben gespeichert. */
+        Login: string;
+        /** @description Anzeigename. */
+        DisplayName: string;
+        /**
+         * Format: password
+         * @description Neues Passwort (D-13): mindestens 15 und höchstens 256 Zeichen, alle Zeichen erlaubt,
+         *     keine Pflicht zu Sonderzeichen. Häufige und leicht zu ratende Passwörter werden abgewiesen
+         *     (422, Code `password_policy`).
+         */
+        NewPassword: string;
+        /** @description Ergebnis einer Anmeldung bzw. Zustand der aktuellen Sitzung. */
+        LoginResponse: {
+            /**
+             * @description `complete`: voll angemeldet. `mfa_required`: zweiter Faktor fehlt noch.
+             *     `mfa_enrollment_required`: MFA ist Pflicht, aber noch nicht eingerichtet.
+             *     Solange nicht `complete`, sind nur Anmelde- und MFA-Endpunkte erlaubt.
+             * @enum {string}
+             */
+            state: "complete" | "mfa_required" | "mfa_enrollment_required";
+            session: components["schemas"]["SessionInfo"];
+        };
+        /** @description Angaben zu einer Sitzung. */
+        SessionInfo: {
+            /** Format: uuid */
+            id: string;
+            user: components["schemas"]["UserSummary"];
+            /** Format: date-time */
+            created_at: string;
+            /**
+             * Format: date-time
+             * @description Spätestes Ende (12 h nach Anmeldung).
+             */
+            expires_at: string;
+            /**
+             * Format: date-time
+             * @description Ende bei Inaktivität (30 min).
+             */
+            idle_expires_at: string;
+            /**
+             * Format: date-time
+             * @description Zeitpunkt der letzten MFA-Bestätigung in dieser Sitzung.
+             */
+            mfa_verified_at?: string | null;
+        };
+        /** @description Kurzangaben zum Benutzer. */
+        UserSummary: {
+            /** Format: uuid */
+            id: string;
+            login: string;
+            display_name: string;
+            /** @enum {string} */
+            kind: "msp" | "customer";
+            /** @enum {string|null} */
+            msp_role?: "platform_admin" | "msp_admin" | "technician" | "technician_readonly" | null;
+        };
+        /** @description Eigene Sitzungen. */
+        SessionList: {
+            items: components["schemas"]["SessionListItem"][];
+        };
+        /** @description Eine Sitzung in der Liste. */
+        SessionListItem: {
+            /** Format: uuid */
+            id: string;
+            /** Format: date-time */
+            created_at: string;
+            /** Format: date-time */
+            last_seen_at: string;
+            /** Format: date-time */
+            expires_at: string;
+            /** @description Noch gültig (nicht abgelaufen, nicht beendet). */
+            active: boolean;
+            /** @description Die Sitzung dieser Anfrage. */
+            current: boolean;
+            /** @description Gekürzter User-Agent beim Anmelden. */
+            client?: string | null;
+            /** @enum {string|null} */
+            revoke_reason?: "logout" | "logout_all" | "password_changed" | "admin" | "user_disabled" | "mfa_reset" | null;
+        };
+        /** @description Anzahl beendeter Sitzungen. */
+        RevokeResult: {
+            /** Format: int32 */
+            revoked: number;
+        };
         /** @description Hauptversion des API-Vertrags. */
         ApiVersion: {
             /**
@@ -90,7 +375,13 @@ export interface components {
         IdempotencyKey: string;
     };
     requestBodies: never;
-    headers: never;
+    headers: {
+        /**
+         * @description `__Host-daemonica_session=<Token>; Path=/; Secure; HttpOnly; SameSite=Strict`.
+         *     Das Token ist nur im Cookie lesbar, nie im Antworttext.
+         */
+        SessionCookie: string;
+    };
     pathItems: never;
 }
 export type $defs = Record<string, never>;
@@ -119,6 +410,254 @@ export interface operations {
                 };
             };
             400: components["responses"]["Error"];
+            429: components["responses"]["Error"];
+            500: components["responses"]["Error"];
+            default: components["responses"]["Error"];
+        };
+    };
+    getSetupStatus: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Status der Ersteinrichtung. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SetupStatus"];
+                };
+            };
+            400: components["responses"]["Error"];
+            429: components["responses"]["Error"];
+            500: components["responses"]["Error"];
+            default: components["responses"]["Error"];
+        };
+    };
+    completeSetup: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description Einrichtungscode, MSP-Name und Daten des ersten Administrators. */
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SetupRequest"];
+            };
+        };
+        responses: {
+            /** @description Administrator angelegt und angemeldet. */
+            201: {
+                headers: {
+                    "Set-Cookie": components["headers"]["SessionCookie"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LoginResponse"];
+                };
+            };
+            400: components["responses"]["Error"];
+            403: components["responses"]["Error"];
+            409: components["responses"]["Error"];
+            422: components["responses"]["Error"];
+            429: components["responses"]["Error"];
+            500: components["responses"]["Error"];
+            default: components["responses"]["Error"];
+        };
+    };
+    login: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description Benutzername und Passwort. */
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["LoginRequest"];
+            };
+        };
+        responses: {
+            /** @description Angemeldet; `state` sagt, ob noch MFA nötig ist. */
+            200: {
+                headers: {
+                    "Set-Cookie": components["headers"]["SessionCookie"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LoginResponse"];
+                };
+            };
+            400: components["responses"]["Error"];
+            401: components["responses"]["Error"];
+            403: components["responses"]["Error"];
+            429: components["responses"]["Error"];
+            500: components["responses"]["Error"];
+            default: components["responses"]["Error"];
+        };
+    };
+    logout: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Abgemeldet; das Cookie wird gelöscht. */
+            204: {
+                headers: {
+                    "Set-Cookie": components["headers"]["SessionCookie"];
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            400: components["responses"]["Error"];
+            401: components["responses"]["Error"];
+            403: components["responses"]["Error"];
+            429: components["responses"]["Error"];
+            500: components["responses"]["Error"];
+            default: components["responses"]["Error"];
+        };
+    };
+    getCurrentSession: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Angaben zur aktuellen Sitzung. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LoginResponse"];
+                };
+            };
+            400: components["responses"]["Error"];
+            401: components["responses"]["Error"];
+            429: components["responses"]["Error"];
+            500: components["responses"]["Error"];
+            default: components["responses"]["Error"];
+        };
+    };
+    listMySessions: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Sitzungsliste. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SessionList"];
+                };
+            };
+            400: components["responses"]["Error"];
+            401: components["responses"]["Error"];
+            429: components["responses"]["Error"];
+            500: components["responses"]["Error"];
+            default: components["responses"]["Error"];
+        };
+    };
+    revokeMySession: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description ID der Sitzung. */
+                session_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Sitzung beendet. */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            400: components["responses"]["Error"];
+            401: components["responses"]["Error"];
+            403: components["responses"]["Error"];
+            404: components["responses"]["Error"];
+            429: components["responses"]["Error"];
+            500: components["responses"]["Error"];
+            default: components["responses"]["Error"];
+        };
+    };
+    revokeOtherSessions: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Anzahl beendeter Sitzungen. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RevokeResult"];
+                };
+            };
+            400: components["responses"]["Error"];
+            401: components["responses"]["Error"];
+            403: components["responses"]["Error"];
+            429: components["responses"]["Error"];
+            500: components["responses"]["Error"];
+            default: components["responses"]["Error"];
+        };
+    };
+    changePassword: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description Aktuelles und neues Passwort. */
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ChangePasswordRequest"];
+            };
+        };
+        responses: {
+            /** @description Passwort geändert. */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            400: components["responses"]["Error"];
+            401: components["responses"]["Error"];
+            403: components["responses"]["Error"];
+            422: components["responses"]["Error"];
             429: components["responses"]["Error"];
             500: components["responses"]["Error"];
             default: components["responses"]["Error"];

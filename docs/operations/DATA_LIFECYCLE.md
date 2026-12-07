@@ -28,6 +28,7 @@ Startwerte:
 - Incident Evidence: 12 Monate nach Abschluss
 - Monitoring-Messwerte und Operational History: konfigurierbar
 - Interne Jobs und Outbox-Events (technisch, ab M4): erledigt 7 Tage, fehlgeschlagen („dead“) 30 Tage; feste Werte, siehe `docs/architecture/AUDIT_JOBS_OUTBOX.md`
+- Browser-Sitzungen und Einmal-Codes (ab M5): 7 Tage nach Ablauf oder Widerruf gelöscht (Wartungsaufgabe `iam.purge`). Gespeichert sind nur Token-Hashes, Zeiten und der gekürzte User-Agent (für die Sitzungsliste), keine IP-Adressen. Anmeldeereignisse bleiben im Audit-Log des MSP-Mandanten.
 
 Profile sind keine Rechtsberatung. Gesetzliche/vertragliche Pflichten und rechtliche Aufbewahrungssperren müssen vor Löschung berücksichtigt werden.
 

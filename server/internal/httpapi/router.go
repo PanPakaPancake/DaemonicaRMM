@@ -11,6 +11,7 @@ import (
 	"fmt"
 	"log/slog"
 	"net/http"
+	"strings"
 
 	"github.com/go-chi/chi/v5"
 
@@ -25,14 +26,22 @@ const MaxRequestBody = 1 << 20 // 1 MiB
 // APIPrefix ist der Basis-Pfad der REST-API (Hauptversion 1).
 const APIPrefix = "/api/v1"
 
+// Grenzen der IP-basierten Ratenbegrenzung für Anmeldung, Einrichtung und
+// Passwortänderung (D-12): 10 Versuche je Minute und IP.
+const (
+	authRatePerMinute = 10
+	authRateBurst     = 10
+	authRateMaxIPs    = 100_000
+)
+
 // NewRouter baut den Router mit allen Basis-Middlewares und der REST-API.
-func NewRouter(logger *slog.Logger) (http.Handler, error) {
-	return newMux(logger)
+func NewRouter(logger *slog.Logger, opts Options) (http.Handler, error) {
+	return newMux(logger, opts)
 }
 
 // newMux liefert den konkreten Router, damit Tests eigene Routen über
 // denselben Middleware-Stack einhängen können.
-func newMux(logger *slog.Logger) (*chi.Mux, error) {
+func newMux(logger *slog.Logger, opts Options) (*chi.Mux, error) {
 	spec, err := apigen.GetSpec()
 	if err != nil {
 		return nil, fmt.Errorf("api-vertrag laden: %w", err)
@@ -65,14 +74,30 @@ func newMux(logger *slog.Logger) (*chi.Mux, error) {
 		writeJSON(w, http.StatusOK, map[string]string{"status": "ok"})
 	})
 
+	authLimit := rateLimit(newIPLimiter(authRatePerMinute, authRateBurst, authRateMaxIPs), opts.TrustedProxies)
 	r.Route(APIPrefix, func(sub chi.Router) {
-		sub.Use(validate)
-		strict := apigen.NewStrictHandlerWithOptions(api.New(), nil, apigen.StrictHTTPServerOptions{
-			RequestErrorHandlerFunc: func(w http.ResponseWriter, r *http.Request, _ error) {
-				writeProblem(w, r, http.StatusBadRequest, CodeInvalidRequest, "Ungültige Anfrage")
-			},
-			ResponseErrorHandlerFunc: internalError(logger),
+		// Reihenfolge: CSRF-Schutz, Ratenbegrenzung der Anmeldewege,
+		// Sitzung laden, dann Vertragsprüfung inkl. Anmeldepflicht.
+		sub.Use(sameOrigin(opts.PublicOrigin))
+		sub.Use(func(next http.Handler) http.Handler {
+			limited := authLimit(next)
+			return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+				if r.Method == http.MethodPost && rateLimitedPaths[strings.TrimPrefix(r.URL.Path, APIPrefix)] {
+					limited.ServeHTTP(w, r)
+					return
+				}
+				next.ServeHTTP(w, r)
+			})
 		})
+		sub.Use(loadSession(opts.Identity, logger))
+		sub.Use(validate)
+		strict := apigen.NewStrictHandlerWithOptions(api.New(opts.Identity),
+			[]apigen.StrictMiddlewareFunc{requireCompleteSession}, apigen.StrictHTTPServerOptions{
+				RequestErrorHandlerFunc: func(w http.ResponseWriter, r *http.Request, _ error) {
+					writeProblem(w, r, http.StatusBadRequest, CodeInvalidRequest, "Ungültige Anfrage")
+				},
+				ResponseErrorHandlerFunc: problemFromError(logger),
+			})
 		apigen.HandlerWithOptions(strict, apigen.ChiServerOptions{
 			BaseRouter: sub,
 			ErrorHandlerFunc: func(w http.ResponseWriter, r *http.Request, _ error) {
@@ -82,6 +107,13 @@ func newMux(logger *slog.Logger) (*chi.Mux, error) {
 	})
 
 	return r, nil
+}
+
+// rateLimitedPaths sind die Anmeldewege mit IP-Begrenzung.
+var rateLimitedPaths = map[string]bool{
+	"/auth/login":    true,
+	"/auth/setup":    true,
+	"/auth/password": true,
 }
 
 // internalError loggt den Fehler serverseitig und antwortet ohne Details.
