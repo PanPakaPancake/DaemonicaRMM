@@ -9,8 +9,10 @@ import (
 	"path/filepath"
 	"time"
 
+	"github.com/PanPakaPancake/DaemonicaRMM/server/internal/config"
 	"github.com/PanPakaPancake/DaemonicaRMM/server/internal/db/dbadmin"
 	"github.com/PanPakaPancake/DaemonicaRMM/server/internal/identity"
+	"github.com/PanPakaPancake/DaemonicaRMM/server/internal/sealed"
 )
 
 // Verbindung der API zur Datenbank. Passwort und Schlüssel nur aus Dateien.
@@ -23,12 +25,37 @@ const (
 const setupCodeCheck = time.Minute
 
 // openIdentity verbindet als daemonica_app und erzeugt den Anmelde-Service.
-func openIdentity(ctx context.Context, getenv func(string) string, logger *slog.Logger) (*identity.Service, func(), error) {
+func openIdentity(ctx context.Context, getenv func(string) string, secrets *sealed.Keyring, logger *slog.Logger) (*identity.Service, func(), error) {
+	if secrets == nil {
+		return nil, nil, errors.New("kein Schlüssel für Geheimnisse")
+	}
 	pool, signer, err := openRuntimeDB(ctx, getenv, envAppURL, envAppPWFile, dbadmin.RoleApp)
 	if err != nil {
 		return nil, nil, err
 	}
-	return identity.New(pool, signer, logger, identity.DefaultConfig), pool.Close, nil
+	cfg := identity.DefaultConfig
+	cfg.Secrets = secrets
+	return identity.New(pool, signer, logger, cfg), pool.Close, nil
+}
+
+// loadKeyring lädt die Schlüsseldateien (Rechte höchstens 0600). Ohne
+// Schlüssel startet die API nicht: MFA-Geheimnisse dürfen nie im Klartext
+// gespeichert werden.
+func loadKeyring(keys []config.SecretKey) (*sealed.Keyring, error) {
+	if len(keys) == 0 {
+		return nil, fmt.Errorf("%s ist nicht gesetzt. Schlüssel erzeugen mit "+
+			"`daemonica-server secrets new-key /pfad/k1.key` und %s=k1=/pfad/k1.key setzen",
+			config.EnvSecretKeys, config.EnvSecretKeys)
+	}
+	m := make(map[string][]byte, len(keys))
+	for _, k := range keys {
+		key, err := sealed.LoadKeyFile(k.Path)
+		if err != nil {
+			return nil, fmt.Errorf("schlüssel %q: %w", k.ID, err)
+		}
+		m[k.ID] = key
+	}
+	return sealed.NewKeyring(keys[0].ID, m)
 }
 
 // runSetupCodes gibt einen Einrichtungscode aus, solange noch kein Benutzer

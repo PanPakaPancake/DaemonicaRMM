@@ -94,6 +94,8 @@ func TestSchemaCheckDetectsViolations(t *testing.T) {
 // rollback führt fn als Superuser aus und rollt danach zurück.
 func rollback(t *testing.T, e *dbtest.Env, fn func(pgx.Tx) error) {
 	t.Helper()
+	// Einige Fälle ändern clusterweite Rollen (siehe dbtest.LockRoles).
+	defer dbtest.LockRoles(t)()
 	tx, err := e.Super.Begin(bg)
 	if err != nil {
 		t.Fatal(err)

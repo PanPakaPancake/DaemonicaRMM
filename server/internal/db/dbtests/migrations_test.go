@@ -10,11 +10,11 @@ import (
 	"github.com/PanPakaPancake/DaemonicaRMM/server/internal/db/schemacheck"
 )
 
-const latestVersion = 6
+const latestVersion = 7
 
-// upgradeFrom ist der Stand des letzten Meilensteins (M4), von dem aus ein
+// upgradeFrom ist der Stand des letzten gemergten Teils (M5 Teil 1), von dem aus ein
 // Upgrade funktionieren muss.
-const upgradeFrom = 5
+const upgradeFrom = 6
 
 func TestMigrationsFromEmptyAndUpgrade(t *testing.T) {
 	// Upgrade-Pfad: Stand des letzten Meilensteins, dann alle restlichen Migrationen.
@@ -45,6 +45,7 @@ func TestMigrationsFromEmptyAndUpgrade(t *testing.T) {
 
 func TestBootstrapIsIdempotentAndReHardensRoles(t *testing.T) {
 	e := dbtest.New(t)
+	defer dbtest.LockRoles(t)()
 	conn, err := pgx.Connect(bg, e.SuperURL)
 	if err != nil {
 		t.Fatal(err)

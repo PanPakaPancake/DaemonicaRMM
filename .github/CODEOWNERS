@@ -50,3 +50,5 @@
 /server/internal/sealed/            @PanPakaPancake
 /server/internal/api/auth.go        @PanPakaPancake
 /server/cmd/daemonica-server/serve.go @PanPakaPancake
+/server/cmd/daemonica-server/secrets.go @PanPakaPancake
+/server/internal/api/mfa.go         @PanPakaPancake

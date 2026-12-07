@@ -191,6 +191,124 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/auth/mfa": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Eigene MFA-Faktoren
+         * @description Welche Faktoren eingerichtet sind, wie viele Wiederherstellungscodes übrig sind und bis wann
+         *     Änderungen an den Faktoren ohne erneute Bestätigung erlaubt sind (Step-up, 15 min).
+         *     Auch während der MFA-Einrichtung bzw. -Bestätigung erlaubt.
+         */
+        get: operations["getMfaStatus"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/auth/mfa/totp": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * TOTP-Einrichtung starten
+         * @description Erzeugt ein neues TOTP-Geheimnis für eine Authenticator-App. Das Geheimnis steht nur in dieser
+         *     Antwort; eine offene, unbestätigte Einrichtung wird ersetzt und gilt 10 Minuten.
+         *     Gibt es schon einen Faktor, ist eine MFA-Bestätigung der letzten 15 Minuten nötig
+         *     (403, Code `step_up_required`). Ist TOTP schon eingerichtet: 409 `mfa_factor_exists`.
+         */
+        post: operations["beginTotpEnrollment"];
+        /**
+         * TOTP entfernen
+         * @description Braucht eine MFA-Bestätigung der letzten 15 Minuten (403 `step_up_required`). Ist TOTP der letzte
+         *     Faktor, werden auch die Wiederherstellungscodes gelöscht und alle anderen Sitzungen beendet; bei
+         *     MFA-Pflicht muss danach sofort ein neuer Faktor eingerichtet werden.
+         */
+        delete: operations["removeTotp"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/auth/mfa/totp/confirm": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * TOTP-Einrichtung bestätigen
+         * @description Schließt die Einrichtung mit einem Code aus der App ab. Beim ersten Faktor enthält die Antwort
+         *     einmalig 10 Wiederherstellungscodes. Die Sitzung gilt danach als MFA-bestätigt; war sie vorher
+         *     nicht vollständig, bekommt sie ein neues Sitzungs-Cookie. Falscher Code: 401 `mfa_invalid`
+         *     (zählt als Fehlversuch). Keine offene Einrichtung: 409 `mfa_no_enrollment`.
+         */
+        post: operations["confirmTotpEnrollment"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/auth/mfa/verify": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Zweiten Faktor bestätigen
+         * @description Nach der Anmeldung (Zustand `mfa_required`) oder als erneute Bestätigung (Step-up) für Änderungen
+         *     an den Faktoren. Genau eines von `totp_code` und `recovery_code`. Ein Wiederherstellungscode
+         *     gilt nur einmal. Falscher Code: 401 `mfa_invalid`; Fehlversuche zählen wie bei der Anmeldung.
+         *     War die Sitzung vorher nicht vollständig, bekommt sie ein neues Sitzungs-Cookie.
+         */
+        post: operations["verifyMfa"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/auth/mfa/recovery-codes": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Neue Wiederherstellungscodes
+         * @description Ersetzt alle Wiederherstellungscodes durch 10 neue; die alten gelten sofort nicht mehr.
+         *     Braucht eine MFA-Bestätigung der letzten 15 Minuten (403 `step_up_required`).
+         */
+        post: operations["regenerateRecoveryCodes"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -308,6 +426,66 @@ export interface components {
             /** @enum {string|null} */
             revoke_reason?: "logout" | "logout_all" | "password_changed" | "admin" | "user_disabled" | "mfa_reset" | null;
         };
+        /** @description Eingerichtete Faktoren des angemeldeten Benutzers. */
+        MfaStatus: {
+            /** @description MFA ist für dieses Konto Pflicht. */
+            required: boolean;
+            /** @description TOTP ist eingerichtet und bestätigt. */
+            totp: boolean;
+            /** Format: int32 */
+            recovery_codes_remaining: number;
+            /**
+             * Format: date-time
+             * @description Bis dahin sind Änderungen an den Faktoren ohne erneute Bestätigung möglich.
+             */
+            step_up_until?: string | null;
+        };
+        /** @description Neues TOTP-Geheimnis (RFC 6238, SHA-1, 6 Ziffern, 30 s). */
+        TotpEnrollment: {
+            /** @description Geheimnis in Base32 zur Eingabe von Hand. */
+            secret: string;
+            /** @description `otpauth://`-URI für den QR-Code. Wird nur lokal im Browser als QR-Code dargestellt. */
+            otpauth_uri: string;
+            /**
+             * Format: int32
+             * @description So lange kann die Einrichtung bestätigt werden.
+             */
+            expires_in_seconds: number;
+        };
+        /** @description Erster Code aus der Authenticator-App. */
+        TotpConfirmRequest: {
+            code: components["schemas"]["TotpCode"];
+        };
+        /** @description Sechsstelliger TOTP-Code. */
+        TotpCode: string;
+        /** @description Genau eines der beiden Felder. */
+        MfaVerifyRequest: {
+            totp_code?: components["schemas"]["TotpCode"];
+            /** @description Wiederherstellungscode; Bindestriche, Leerzeichen und Groß-/Kleinschreibung egal. */
+            recovery_code?: string;
+        };
+        /** @description Ergebnis einer MFA-Bestätigung. */
+        MfaResult: {
+            /**
+             * @description Zustand der Sitzung danach (siehe LoginResponse).
+             * @enum {string}
+             */
+            state: "complete" | "mfa_required" | "mfa_enrollment_required";
+            session: components["schemas"]["SessionInfo"];
+            /** @description Nur bei der Einrichtung des ersten Faktors; wird nie wieder angezeigt. */
+            recovery_codes?: components["schemas"]["RecoveryCode"][];
+            /**
+             * Format: int32
+             * @description Nur nach Verwendung eines Wiederherstellungscodes.
+             */
+            recovery_codes_remaining?: number;
+        };
+        /** @description Neue Wiederherstellungscodes. */
+        RecoveryCodes: {
+            codes: components["schemas"]["RecoveryCode"][];
+        };
+        /** @description Wiederherstellungscode (125 Bit, Crockford-Base32 in Fünfergruppen). */
+        RecoveryCode: string;
         /** @description Anzahl beendeter Sitzungen. */
         RevokeResult: {
             /** Format: int32 */
@@ -658,6 +836,176 @@ export interface operations {
             401: components["responses"]["Error"];
             403: components["responses"]["Error"];
             422: components["responses"]["Error"];
+            429: components["responses"]["Error"];
+            500: components["responses"]["Error"];
+            default: components["responses"]["Error"];
+        };
+    };
+    getMfaStatus: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description MFA-Status. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MfaStatus"];
+                };
+            };
+            400: components["responses"]["Error"];
+            401: components["responses"]["Error"];
+            429: components["responses"]["Error"];
+            500: components["responses"]["Error"];
+            default: components["responses"]["Error"];
+        };
+    };
+    beginTotpEnrollment: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Neues Geheimnis zur Anzeige als QR-Code und zur Eingabe von Hand. */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TotpEnrollment"];
+                };
+            };
+            400: components["responses"]["Error"];
+            401: components["responses"]["Error"];
+            403: components["responses"]["Error"];
+            409: components["responses"]["Error"];
+            429: components["responses"]["Error"];
+            500: components["responses"]["Error"];
+            default: components["responses"]["Error"];
+        };
+    };
+    removeTotp: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description TOTP entfernt. */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            400: components["responses"]["Error"];
+            401: components["responses"]["Error"];
+            403: components["responses"]["Error"];
+            404: components["responses"]["Error"];
+            429: components["responses"]["Error"];
+            500: components["responses"]["Error"];
+            default: components["responses"]["Error"];
+        };
+    };
+    confirmTotpEnrollment: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description Code aus der Authenticator-App. */
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["TotpConfirmRequest"];
+            };
+        };
+        responses: {
+            /** @description TOTP eingerichtet. */
+            200: {
+                headers: {
+                    "Set-Cookie": components["headers"]["SessionCookie"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MfaResult"];
+                };
+            };
+            400: components["responses"]["Error"];
+            401: components["responses"]["Error"];
+            403: components["responses"]["Error"];
+            409: components["responses"]["Error"];
+            429: components["responses"]["Error"];
+            500: components["responses"]["Error"];
+            default: components["responses"]["Error"];
+        };
+    };
+    verifyMfa: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description TOTP-Code oder Wiederherstellungscode. */
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["MfaVerifyRequest"];
+            };
+        };
+        responses: {
+            /** @description Zweiter Faktor bestätigt. */
+            200: {
+                headers: {
+                    "Set-Cookie": components["headers"]["SessionCookie"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MfaResult"];
+                };
+            };
+            400: components["responses"]["Error"];
+            401: components["responses"]["Error"];
+            403: components["responses"]["Error"];
+            409: components["responses"]["Error"];
+            429: components["responses"]["Error"];
+            500: components["responses"]["Error"];
+            default: components["responses"]["Error"];
+        };
+    };
+    regenerateRecoveryCodes: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Neue Codes; sie stehen nur in dieser Antwort. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RecoveryCodes"];
+                };
+            };
+            400: components["responses"]["Error"];
+            401: components["responses"]["Error"];
+            403: components["responses"]["Error"];
+            409: components["responses"]["Error"];
             429: components["responses"]["Error"];
             500: components["responses"]["Error"];
             default: components["responses"]["Error"];

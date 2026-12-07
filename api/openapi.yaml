@@ -321,6 +321,211 @@ paths:
           $ref: "#/components/responses/Error"
         default:
           $ref: "#/components/responses/Error"
+  /auth/mfa:
+    get:
+      operationId: getMfaStatus
+      summary: Eigene MFA-Faktoren
+      description: |
+        Welche Faktoren eingerichtet sind, wie viele Wiederherstellungscodes übrig sind und bis wann
+        Änderungen an den Faktoren ohne erneute Bestätigung erlaubt sind (Step-up, 15 min).
+        Auch während der MFA-Einrichtung bzw. -Bestätigung erlaubt.
+      tags: [auth]
+      security:
+        - session: []
+      responses:
+        "200":
+          description: MFA-Status.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/MfaStatus"
+        "400":
+          $ref: "#/components/responses/Error"
+        "401":
+          $ref: "#/components/responses/Error"
+        "429":
+          $ref: "#/components/responses/Error"
+        "500":
+          $ref: "#/components/responses/Error"
+        default:
+          $ref: "#/components/responses/Error"
+  /auth/mfa/totp:
+    post:
+      operationId: beginTotpEnrollment
+      summary: TOTP-Einrichtung starten
+      description: |
+        Erzeugt ein neues TOTP-Geheimnis für eine Authenticator-App. Das Geheimnis steht nur in dieser
+        Antwort; eine offene, unbestätigte Einrichtung wird ersetzt und gilt 10 Minuten.
+        Gibt es schon einen Faktor, ist eine MFA-Bestätigung der letzten 15 Minuten nötig
+        (403, Code `step_up_required`). Ist TOTP schon eingerichtet: 409 `mfa_factor_exists`.
+      tags: [auth]
+      security:
+        - session: []
+      responses:
+        "201":
+          description: Neues Geheimnis zur Anzeige als QR-Code und zur Eingabe von Hand.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/TotpEnrollment"
+        "400":
+          $ref: "#/components/responses/Error"
+        "401":
+          $ref: "#/components/responses/Error"
+        "403":
+          $ref: "#/components/responses/Error"
+        "409":
+          $ref: "#/components/responses/Error"
+        "429":
+          $ref: "#/components/responses/Error"
+        "500":
+          $ref: "#/components/responses/Error"
+        default:
+          $ref: "#/components/responses/Error"
+    delete:
+      operationId: removeTotp
+      summary: TOTP entfernen
+      description: |
+        Braucht eine MFA-Bestätigung der letzten 15 Minuten (403 `step_up_required`). Ist TOTP der letzte
+        Faktor, werden auch die Wiederherstellungscodes gelöscht und alle anderen Sitzungen beendet; bei
+        MFA-Pflicht muss danach sofort ein neuer Faktor eingerichtet werden.
+      tags: [auth]
+      security:
+        - session: []
+      responses:
+        "204":
+          description: TOTP entfernt.
+        "400":
+          $ref: "#/components/responses/Error"
+        "401":
+          $ref: "#/components/responses/Error"
+        "403":
+          $ref: "#/components/responses/Error"
+        "404":
+          $ref: "#/components/responses/Error"
+        "429":
+          $ref: "#/components/responses/Error"
+        "500":
+          $ref: "#/components/responses/Error"
+        default:
+          $ref: "#/components/responses/Error"
+  /auth/mfa/totp/confirm:
+    post:
+      operationId: confirmTotpEnrollment
+      summary: TOTP-Einrichtung bestätigen
+      description: |
+        Schließt die Einrichtung mit einem Code aus der App ab. Beim ersten Faktor enthält die Antwort
+        einmalig 10 Wiederherstellungscodes. Die Sitzung gilt danach als MFA-bestätigt; war sie vorher
+        nicht vollständig, bekommt sie ein neues Sitzungs-Cookie. Falscher Code: 401 `mfa_invalid`
+        (zählt als Fehlversuch). Keine offene Einrichtung: 409 `mfa_no_enrollment`.
+      tags: [auth]
+      security:
+        - session: []
+      requestBody:
+        description: Code aus der Authenticator-App.
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/TotpConfirmRequest"
+      responses:
+        "200":
+          description: TOTP eingerichtet.
+          headers:
+            Set-Cookie:
+              $ref: "#/components/headers/SessionCookie"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/MfaResult"
+        "400":
+          $ref: "#/components/responses/Error"
+        "401":
+          $ref: "#/components/responses/Error"
+        "403":
+          $ref: "#/components/responses/Error"
+        "409":
+          $ref: "#/components/responses/Error"
+        "429":
+          $ref: "#/components/responses/Error"
+        "500":
+          $ref: "#/components/responses/Error"
+        default:
+          $ref: "#/components/responses/Error"
+  /auth/mfa/verify:
+    post:
+      operationId: verifyMfa
+      summary: Zweiten Faktor bestätigen
+      description: |
+        Nach der Anmeldung (Zustand `mfa_required`) oder als erneute Bestätigung (Step-up) für Änderungen
+        an den Faktoren. Genau eines von `totp_code` und `recovery_code`. Ein Wiederherstellungscode
+        gilt nur einmal. Falscher Code: 401 `mfa_invalid`; Fehlversuche zählen wie bei der Anmeldung.
+        War die Sitzung vorher nicht vollständig, bekommt sie ein neues Sitzungs-Cookie.
+      tags: [auth]
+      security:
+        - session: []
+      requestBody:
+        description: TOTP-Code oder Wiederherstellungscode.
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/MfaVerifyRequest"
+      responses:
+        "200":
+          description: Zweiter Faktor bestätigt.
+          headers:
+            Set-Cookie:
+              $ref: "#/components/headers/SessionCookie"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/MfaResult"
+        "400":
+          $ref: "#/components/responses/Error"
+        "401":
+          $ref: "#/components/responses/Error"
+        "403":
+          $ref: "#/components/responses/Error"
+        "409":
+          $ref: "#/components/responses/Error"
+        "429":
+          $ref: "#/components/responses/Error"
+        "500":
+          $ref: "#/components/responses/Error"
+        default:
+          $ref: "#/components/responses/Error"
+  /auth/mfa/recovery-codes:
+    post:
+      operationId: regenerateRecoveryCodes
+      summary: Neue Wiederherstellungscodes
+      description: |
+        Ersetzt alle Wiederherstellungscodes durch 10 neue; die alten gelten sofort nicht mehr.
+        Braucht eine MFA-Bestätigung der letzten 15 Minuten (403 `step_up_required`).
+      tags: [auth]
+      security:
+        - session: []
+      responses:
+        "200":
+          description: Neue Codes; sie stehen nur in dieser Antwort.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/RecoveryCodes"
+        "400":
+          $ref: "#/components/responses/Error"
+        "401":
+          $ref: "#/components/responses/Error"
+        "403":
+          $ref: "#/components/responses/Error"
+        "409":
+          $ref: "#/components/responses/Error"
+        "429":
+          $ref: "#/components/responses/Error"
+        "500":
+          $ref: "#/components/responses/Error"
+        default:
+          $ref: "#/components/responses/Error"
 components:
   parameters:
     Limit:
@@ -548,6 +753,120 @@ components:
         revoke_reason:
           type: [string, "null"]
           enum: [logout, logout_all, password_changed, admin, user_disabled, mfa_reset, null]
+    MfaStatus:
+      type: object
+      description: Eingerichtete Faktoren des angemeldeten Benutzers.
+      additionalProperties: false
+      required: [required, totp, recovery_codes_remaining]
+      properties:
+        required:
+          type: boolean
+          description: MFA ist für dieses Konto Pflicht.
+        totp:
+          type: boolean
+          description: TOTP ist eingerichtet und bestätigt.
+        recovery_codes_remaining:
+          type: integer
+          format: int32
+          minimum: 0
+          maximum: 10
+        step_up_until:
+          type: [string, "null"]
+          format: date-time
+          description: Bis dahin sind Änderungen an den Faktoren ohne erneute Bestätigung möglich.
+    TotpEnrollment:
+      type: object
+      description: Neues TOTP-Geheimnis (RFC 6238, SHA-1, 6 Ziffern, 30 s).
+      additionalProperties: false
+      required: [secret, otpauth_uri, expires_in_seconds]
+      properties:
+        secret:
+          type: string
+          description: Geheimnis in Base32 zur Eingabe von Hand.
+          pattern: "^[A-Z2-7]{32}$"
+          maxLength: 32
+        otpauth_uri:
+          type: string
+          description: "`otpauth://`-URI für den QR-Code. Wird nur lokal im Browser als QR-Code dargestellt."
+          pattern: "^otpauth://totp/"
+          maxLength: 512
+        expires_in_seconds:
+          type: integer
+          format: int32
+          description: So lange kann die Einrichtung bestätigt werden.
+          minimum: 1
+          maximum: 3600
+    TotpConfirmRequest:
+      type: object
+      description: Erster Code aus der Authenticator-App.
+      additionalProperties: false
+      required: [code]
+      properties:
+        code:
+          $ref: "#/components/schemas/TotpCode"
+    TotpCode:
+      type: string
+      description: Sechsstelliger TOTP-Code.
+      pattern: "^[0-9]{6}$"
+      minLength: 6
+      maxLength: 6
+    MfaVerifyRequest:
+      type: object
+      description: Genau eines der beiden Felder.
+      additionalProperties: false
+      minProperties: 1
+      maxProperties: 1
+      properties:
+        totp_code:
+          $ref: "#/components/schemas/TotpCode"
+        recovery_code:
+          type: string
+          description: Wiederherstellungscode; Bindestriche, Leerzeichen und Groß-/Kleinschreibung egal.
+          minLength: 25
+          maxLength: 64
+          pattern: "^[0-9A-Za-z -]+$"
+    MfaResult:
+      type: object
+      description: Ergebnis einer MFA-Bestätigung.
+      additionalProperties: false
+      required: [state, session]
+      properties:
+        state:
+          type: string
+          description: Zustand der Sitzung danach (siehe LoginResponse).
+          enum: [complete, mfa_required, mfa_enrollment_required]
+        session:
+          $ref: "#/components/schemas/SessionInfo"
+        recovery_codes:
+          type: array
+          description: Nur bei der Einrichtung des ersten Faktors; wird nie wieder angezeigt.
+          minItems: 10
+          maxItems: 10
+          items:
+            $ref: "#/components/schemas/RecoveryCode"
+        recovery_codes_remaining:
+          type: integer
+          format: int32
+          description: Nur nach Verwendung eines Wiederherstellungscodes.
+          minimum: 0
+          maximum: 10
+    RecoveryCodes:
+      type: object
+      description: Neue Wiederherstellungscodes.
+      additionalProperties: false
+      required: [codes]
+      properties:
+        codes:
+          type: array
+          minItems: 10
+          maxItems: 10
+          items:
+            $ref: "#/components/schemas/RecoveryCode"
+    RecoveryCode:
+      type: string
+      description: Wiederherstellungscode (125 Bit, Crockford-Base32 in Fünfergruppen).
+      pattern: "^[0-9A-HJKMNP-TV-Z]{5}(-[0-9A-HJKMNP-TV-Z]{5}){4}$"
+      maxLength: 29
     RevokeResult:
       type: object
       description: Anzahl beendeter Sitzungen.

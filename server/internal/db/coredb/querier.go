@@ -19,6 +19,7 @@ type Querier interface {
 	ClaimJobs(ctx context.Context, arg ClaimJobsParams) ([]ClaimJobsRow, error)
 	ClaimOutbox(ctx context.Context, arg ClaimOutboxParams) ([]ClaimOutboxRow, error)
 	CompleteJob(ctx context.Context, arg CompleteJobParams) (bool, error)
+	ConfirmTOTP(ctx context.Context, arg ConfirmTOTPParams) error
 	CountUsers(ctx context.Context) (int64, error)
 	CreateMSPTenant(ctx context.Context, arg CreateMSPTenantParams) error
 	CreateOneTimeCode(ctx context.Context, arg CreateOneTimeCodeParams) (CreateOneTimeCodeRow, error)
@@ -31,6 +32,8 @@ type Querier interface {
 	CreateTenant(ctx context.Context, arg CreateTenantParams) (CreateTenantRow, error)
 	CreateUser(ctx context.Context, arg CreateUserParams) (pgtype.UUID, error)
 	DBNow(ctx context.Context) (pgtype.Timestamptz, error)
+	DeleteRecoveryCodes(ctx context.Context, userID pgtype.UUID) (int64, error)
+	DeleteTOTP(ctx context.Context, userID pgtype.UUID) (int64, error)
 	// Interne Jobs und Wartungsplan (Migration 00005).
 	// Mit Idempotenzschlüssel: liefert bei einem Duplikat keine Zeile (pgx.ErrNoRows).
 	EnqueueJob(ctx context.Context, arg EnqueueJobParams) (pgtype.UUID, error)
@@ -42,15 +45,24 @@ type Querier interface {
 	GetActiveSessionByDigest(ctx context.Context, tokenDigest []byte) (GetActiveSessionByDigestRow, error)
 	GetJob(ctx context.Context, arg GetJobParams) (GetJobRow, error)
 	GetJobByIdempotencyKey(ctx context.Context, arg GetJobByIdempotencyKeyParams) (pgtype.UUID, error)
+	GetMFAStatus(ctx context.Context, userID pgtype.UUID) (GetMFAStatusRow, error)
 	// Im Tenant-Kontext des Events (Worker-Rolle).
 	GetOutboxPayload(ctx context.Context, arg GetOutboxPayloadParams) (GetOutboxPayloadRow, error)
+	// pending_fresh: eine unbestätigte Einrichtung gilt 10 Minuten.
+	GetTOTP(ctx context.Context, userID pgtype.UUID) (GetTOTPRow, error)
 	GetTenant(ctx context.Context, id pgtype.UUID) (GetTenantRow, error)
 	GetUserByID(ctx context.Context, id pgtype.UUID) (GetUserByIDRow, error)
 	// Sperrt die Zeile: parallele Anmeldeversuche für dasselbe Konto laufen
 	// nacheinander, der Fehlversuchszähler bleibt korrekt.
 	GetUserForLogin(ctx context.Context, login string) (GetUserForLoginRow, error)
+	// MFA (Migration 00007): TOTP und Wiederherstellungscodes. Alle Abfragen
+	// laufen in einer Transaktion mit dem Kontext des MSP-Mandanten (Audit).
+	// Sperrt die Benutzerzeile: MFA-Fehlversuche zählen wie Passwort-
+	// Fehlversuche (D-12), parallele Versuche laufen nacheinander.
+	GetUserForMFA(ctx context.Context, id pgtype.UUID) (GetUserForMFARow, error)
 	// Transactional Outbox (Migration 00004).
 	InsertOutboxEvent(ctx context.Context, arg InsertOutboxEventParams) (pgtype.UUID, error)
+	InsertRecoveryCodes(ctx context.Context, arg InsertRecoveryCodesParams) (int64, error)
 	ListAuditEvents(ctx context.Context, arg ListAuditEventsParams) ([]ListAuditEventsRow, error)
 	ListTenants(ctx context.Context) ([]ListTenantsRow, error)
 	ListUserSessions(ctx context.Context, userID pgtype.UUID) ([]ListUserSessionsRow, error)
@@ -61,6 +73,8 @@ type Querier interface {
 	MSPTenantID(ctx context.Context) (string, error)
 	// 0 Zeilen = dieser Empfänger hat das Event schon verarbeitet.
 	MarkInboxProcessed(ctx context.Context, arg MarkInboxProcessedParams) (int64, error)
+	// Vermerkt eine erfolgreiche MFA in der Sitzung (auch für Step-up).
+	MarkSessionMFA(ctx context.Context, arg MarkSessionMFAParams) (pgtype.Timestamptz, error)
 	// '' = Lease verloren.
 	NackOutbox(ctx context.Context, arg NackOutboxParams) (string, error)
 	PurgeFinishedJobs(ctx context.Context, arg PurgeFinishedJobsParams) (int64, error)
@@ -70,14 +84,22 @@ type Querier interface {
 	RecordLoginFailure(ctx context.Context, arg RecordLoginFailureParams) error
 	RecordLoginSuccess(ctx context.Context, arg RecordLoginSuccessParams) error
 	RenameTenant(ctx context.Context, arg RenameTenantParams) (int64, error)
+	// Neues Token nach abgeschlossener MFA; das alte gilt sofort nicht mehr.
+	RenewSessionDigest(ctx context.Context, arg RenewSessionDigestParams) (int64, error)
+	ResetLoginFailures(ctx context.Context, id pgtype.UUID) error
 	RevokeSession(ctx context.Context, arg RevokeSessionParams) (int64, error)
 	// Alle Sitzungen eines Benutzers widerrufen, optional außer einer.
 	RevokeUserSessions(ctx context.Context, arg RevokeUserSessionsParams) (int64, error)
+	SetTOTPStep(ctx context.Context, arg SetTOTPStepParams) error
+	// Legt eine unbestätigte Einrichtung an oder ersetzt eine unbestätigte.
+	// Eine bestätigte bleibt unverändert (0 Zeilen).
+	StartTOTPEnrollment(ctx context.Context, arg StartTOTPEnrollmentParams) (int64, error)
 	StoreNewHash(ctx context.Context, arg StoreNewHashParams) error
 	// Verlängert den Leerlauf-Ablauf (höchstens bis zum absoluten Ende).
 	TouchSession(ctx context.Context, arg TouchSessionParams) (pgtype.Timestamptz, error)
 	// Verbraucht ein gültiges Token genau einmal.
 	UseOneTimeCode(ctx context.Context, arg UseOneTimeCodeParams) (UseOneTimeCodeRow, error)
+	UseRecoveryCode(ctx context.Context, arg UseRecoveryCodeParams) (int64, error)
 	VerifyAuditChain(ctx context.Context, pTenant pgtype.UUID) (VerifyAuditChainRow, error)
 }
 

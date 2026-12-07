@@ -13,6 +13,7 @@ import (
 	"github.com/PanPakaPancake/DaemonicaRMM/server/internal/audit"
 	"github.com/PanPakaPancake/DaemonicaRMM/server/internal/db/dbtest"
 	"github.com/PanPakaPancake/DaemonicaRMM/server/internal/identity/password"
+	"github.com/PanPakaPancake/DaemonicaRMM/server/internal/sealed"
 	"github.com/jackc/pgx/v5"
 )
 
@@ -23,9 +24,22 @@ const (
 	newPW   = "noch ein ganz anderes Passwort!"
 )
 
+var testKeys = func() *sealed.Keyring {
+	key, err := sealed.NewKey()
+	if err != nil {
+		panic(err)
+	}
+	k, err := sealed.NewKeyring("t1", map[string][]byte{"t1": key})
+	if err != nil {
+		panic(err)
+	}
+	return k
+}()
+
 func testCfg() Config {
 	c := DefaultConfig
 	c.Hash = password.Params{MemoryKiB: 64, Time: 1, Threads: 1}
+	c.Secrets = testKeys
 	return c
 }
 

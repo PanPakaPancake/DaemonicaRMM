@@ -114,6 +114,9 @@ var rateLimitedPaths = map[string]bool{
 	"/auth/login":    true,
 	"/auth/setup":    true,
 	"/auth/password": true,
+	// MFA-Codes: zusätzlich zur Sperre nach Fehlversuchen (D-12).
+	"/auth/mfa/verify":       true,
+	"/auth/mfa/totp/confirm": true,
 }
 
 // internalError loggt den Fehler serverseitig und antwortet ohne Details.

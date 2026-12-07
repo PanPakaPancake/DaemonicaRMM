@@ -38,19 +38,40 @@ func (e ApiVersionApi) Valid() bool {
 
 // Defines values for LoginResponseState.
 const (
-	Complete              LoginResponseState = "complete"
-	MfaEnrollmentRequired LoginResponseState = "mfa_enrollment_required"
-	MfaRequired           LoginResponseState = "mfa_required"
+	LoginResponseStateComplete              LoginResponseState = "complete"
+	LoginResponseStateMfaEnrollmentRequired LoginResponseState = "mfa_enrollment_required"
+	LoginResponseStateMfaRequired           LoginResponseState = "mfa_required"
 )
 
 // Valid indicates whether the value is a known member of the LoginResponseState enum.
 func (e LoginResponseState) Valid() bool {
 	switch e {
-	case Complete:
+	case LoginResponseStateComplete:
 		return true
-	case MfaEnrollmentRequired:
+	case LoginResponseStateMfaEnrollmentRequired:
 		return true
-	case MfaRequired:
+	case LoginResponseStateMfaRequired:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for MfaResultState.
+const (
+	MfaResultStateComplete              MfaResultState = "complete"
+	MfaResultStateMfaEnrollmentRequired MfaResultState = "mfa_enrollment_required"
+	MfaResultStateMfaRequired           MfaResultState = "mfa_required"
+)
+
+// Valid indicates whether the value is a known member of the MfaResultState enum.
+func (e MfaResultState) Valid() bool {
+	switch e {
+	case MfaResultStateComplete:
+		return true
+	case MfaResultStateMfaEnrollmentRequired:
+		return true
+	case MfaResultStateMfaRequired:
 		return true
 	default:
 		return false
@@ -193,6 +214,47 @@ type LoginResponse struct {
 // Solange nicht `complete`, sind nur Anmelde- und MFA-Endpunkte erlaubt.
 type LoginResponseState string
 
+// MfaResult Ergebnis einer MFA-Bestätigung.
+type MfaResult struct {
+	// RecoveryCodes Nur bei der Einrichtung des ersten Faktors; wird nie wieder angezeigt.
+	RecoveryCodes *[]RecoveryCode `json:"recovery_codes,omitempty"`
+
+	// RecoveryCodesRemaining Nur nach Verwendung eines Wiederherstellungscodes.
+	RecoveryCodesRemaining *int32 `json:"recovery_codes_remaining,omitempty"`
+
+	// Session Angaben zu einer Sitzung.
+	Session SessionInfo `json:"session"`
+
+	// State Zustand der Sitzung danach (siehe LoginResponse).
+	State MfaResultState `json:"state"`
+}
+
+// MfaResultState Zustand der Sitzung danach (siehe LoginResponse).
+type MfaResultState string
+
+// MfaStatus Eingerichtete Faktoren des angemeldeten Benutzers.
+type MfaStatus struct {
+	RecoveryCodesRemaining int32 `json:"recovery_codes_remaining"`
+
+	// Required MFA ist für dieses Konto Pflicht.
+	Required bool `json:"required"`
+
+	// StepUpUntil Bis dahin sind Änderungen an den Faktoren ohne erneute Bestätigung möglich.
+	StepUpUntil *time.Time `json:"step_up_until"`
+
+	// Totp TOTP ist eingerichtet und bestätigt.
+	Totp bool `json:"totp"`
+}
+
+// MfaVerifyRequest Genau eines der beiden Felder.
+type MfaVerifyRequest struct {
+	// RecoveryCode Wiederherstellungscode; Bindestriche, Leerzeichen und Groß-/Kleinschreibung egal.
+	RecoveryCode *string `json:"recovery_code,omitempty"`
+
+	// TotpCode Sechsstelliger TOTP-Code.
+	TotpCode *TotpCode `json:"totp_code,omitempty"`
+}
+
 // NewPassword Neues Passwort (D-13): mindestens 15 und höchstens 256 Zeichen, alle Zeichen erlaubt,
 // keine Pflicht zu Sonderzeichen. Häufige und leicht zu ratende Passwörter werden abgewiesen
 // (422, Code `password_policy`).
@@ -214,6 +276,14 @@ type Problem struct {
 
 	// Type Fehlerart; `about:blank` oder ein stabiler Bezeichner.
 	Type string `json:"type"`
+}
+
+// RecoveryCode Wiederherstellungscode (125 Bit, Crockford-Base32 in Fünfergruppen).
+type RecoveryCode = string
+
+// RecoveryCodes Neue Wiederherstellungscodes.
+type RecoveryCodes struct {
+	Codes []RecoveryCode `json:"codes"`
 }
 
 // RevokeResult Anzahl beendeter Sitzungen.
@@ -290,6 +360,27 @@ type SetupStatus struct {
 	SetupRequired bool `json:"setup_required"`
 }
 
+// TotpCode Sechsstelliger TOTP-Code.
+type TotpCode = string
+
+// TotpConfirmRequest Erster Code aus der Authenticator-App.
+type TotpConfirmRequest struct {
+	// Code Sechsstelliger TOTP-Code.
+	Code TotpCode `json:"code"`
+}
+
+// TotpEnrollment Neues TOTP-Geheimnis (RFC 6238, SHA-1, 6 Ziffern, 30 s).
+type TotpEnrollment struct {
+	// ExpiresInSeconds So lange kann die Einrichtung bestätigt werden.
+	ExpiresInSeconds int32 `json:"expires_in_seconds"`
+
+	// OtpauthUri `otpauth://`-URI für den QR-Code. Wird nur lokal im Browser als QR-Code dargestellt.
+	OtpauthUri string `json:"otpauth_uri"`
+
+	// Secret Geheimnis in Base32 zur Eingabe von Hand.
+	Secret string `json:"secret"`
+}
+
 // UserSummary Kurzangaben zum Benutzer.
 type UserSummary struct {
 	DisplayName string              `json:"display_name"`
@@ -311,6 +402,12 @@ type Error = Problem
 // LoginJSONRequestBody defines body for Login for application/json ContentType.
 type LoginJSONRequestBody = LoginRequest
 
+// ConfirmTotpEnrollmentJSONRequestBody defines body for ConfirmTotpEnrollment for application/json ContentType.
+type ConfirmTotpEnrollmentJSONRequestBody = TotpConfirmRequest
+
+// VerifyMfaJSONRequestBody defines body for VerifyMfa for application/json ContentType.
+type VerifyMfaJSONRequestBody = MfaVerifyRequest
+
 // ChangePasswordJSONRequestBody defines body for ChangePassword for application/json ContentType.
 type ChangePasswordJSONRequestBody = ChangePasswordRequest
 
@@ -325,6 +422,24 @@ type ServerInterface interface {
 	// Logout Aktuelle Sitzung beenden
 	// (POST /auth/logout)
 	Logout(w http.ResponseWriter, r *http.Request)
+	// GetMfaStatus Eigene MFA-Faktoren
+	// (GET /auth/mfa)
+	GetMfaStatus(w http.ResponseWriter, r *http.Request)
+	// RegenerateRecoveryCodes Neue Wiederherstellungscodes
+	// (POST /auth/mfa/recovery-codes)
+	RegenerateRecoveryCodes(w http.ResponseWriter, r *http.Request)
+	// RemoveTotp TOTP entfernen
+	// (DELETE /auth/mfa/totp)
+	RemoveTotp(w http.ResponseWriter, r *http.Request)
+	// BeginTotpEnrollment TOTP-Einrichtung starten
+	// (POST /auth/mfa/totp)
+	BeginTotpEnrollment(w http.ResponseWriter, r *http.Request)
+	// ConfirmTotpEnrollment TOTP-Einrichtung bestätigen
+	// (POST /auth/mfa/totp/confirm)
+	ConfirmTotpEnrollment(w http.ResponseWriter, r *http.Request)
+	// VerifyMfa Zweiten Faktor bestätigen
+	// (POST /auth/mfa/verify)
+	VerifyMfa(w http.ResponseWriter, r *http.Request)
 	// ChangePassword Eigenes Passwort ändern
 	// (POST /auth/password)
 	ChangePassword(w http.ResponseWriter, r *http.Request)
@@ -363,6 +478,42 @@ func (_ Unimplemented) Login(w http.ResponseWriter, r *http.Request) {
 // Logout Aktuelle Sitzung beenden
 // (POST /auth/logout)
 func (_ Unimplemented) Logout(w http.ResponseWriter, r *http.Request) {
+	w.WriteHeader(http.StatusNotImplemented)
+}
+
+// GetMfaStatus Eigene MFA-Faktoren
+// (GET /auth/mfa)
+func (_ Unimplemented) GetMfaStatus(w http.ResponseWriter, r *http.Request) {
+	w.WriteHeader(http.StatusNotImplemented)
+}
+
+// RegenerateRecoveryCodes Neue Wiederherstellungscodes
+// (POST /auth/mfa/recovery-codes)
+func (_ Unimplemented) RegenerateRecoveryCodes(w http.ResponseWriter, r *http.Request) {
+	w.WriteHeader(http.StatusNotImplemented)
+}
+
+// RemoveTotp TOTP entfernen
+// (DELETE /auth/mfa/totp)
+func (_ Unimplemented) RemoveTotp(w http.ResponseWriter, r *http.Request) {
+	w.WriteHeader(http.StatusNotImplemented)
+}
+
+// BeginTotpEnrollment TOTP-Einrichtung starten
+// (POST /auth/mfa/totp)
+func (_ Unimplemented) BeginTotpEnrollment(w http.ResponseWriter, r *http.Request) {
+	w.WriteHeader(http.StatusNotImplemented)
+}
+
+// ConfirmTotpEnrollment TOTP-Einrichtung bestätigen
+// (POST /auth/mfa/totp/confirm)
+func (_ Unimplemented) ConfirmTotpEnrollment(w http.ResponseWriter, r *http.Request) {
+	w.WriteHeader(http.StatusNotImplemented)
+}
+
+// VerifyMfa Zweiten Faktor bestätigen
+// (POST /auth/mfa/verify)
+func (_ Unimplemented) VerifyMfa(w http.ResponseWriter, r *http.Request) {
 	w.WriteHeader(http.StatusNotImplemented)
 }
 
@@ -442,6 +593,90 @@ func (siw *ServerInterfaceWrapper) Logout(w http.ResponseWriter, r *http.Request
 
 	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		siw.Handler.Logout(w, r)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// GetMfaStatus operation middleware
+func (siw *ServerInterfaceWrapper) GetMfaStatus(w http.ResponseWriter, r *http.Request) {
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.GetMfaStatus(w, r)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// RegenerateRecoveryCodes operation middleware
+func (siw *ServerInterfaceWrapper) RegenerateRecoveryCodes(w http.ResponseWriter, r *http.Request) {
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.RegenerateRecoveryCodes(w, r)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// RemoveTotp operation middleware
+func (siw *ServerInterfaceWrapper) RemoveTotp(w http.ResponseWriter, r *http.Request) {
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.RemoveTotp(w, r)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// BeginTotpEnrollment operation middleware
+func (siw *ServerInterfaceWrapper) BeginTotpEnrollment(w http.ResponseWriter, r *http.Request) {
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.BeginTotpEnrollment(w, r)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// ConfirmTotpEnrollment operation middleware
+func (siw *ServerInterfaceWrapper) ConfirmTotpEnrollment(w http.ResponseWriter, r *http.Request) {
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.ConfirmTotpEnrollment(w, r)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// VerifyMfa operation middleware
+func (siw *ServerInterfaceWrapper) VerifyMfa(w http.ResponseWriter, r *http.Request) {
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.VerifyMfa(w, r)
 	}))
 
 	for _, middleware := range siw.HandlerMiddlewares {
@@ -719,6 +954,24 @@ func HandlerWithOptions(si ServerInterface, options ChiServerOptions) http.Handl
 	r.Group(func(r chi.Router) {
 		r.Post(options.BaseURL+"/auth/password", wrapper.ChangePassword)
 	})
+	r.Group(func(r chi.Router) {
+		r.Get(options.BaseURL+"/auth/mfa", wrapper.GetMfaStatus)
+	})
+	r.Group(func(r chi.Router) {
+		r.Delete(options.BaseURL+"/auth/mfa/totp", wrapper.RemoveTotp)
+	})
+	r.Group(func(r chi.Router) {
+		r.Post(options.BaseURL+"/auth/mfa/totp", wrapper.BeginTotpEnrollment)
+	})
+	r.Group(func(r chi.Router) {
+		r.Post(options.BaseURL+"/auth/mfa/totp/confirm", wrapper.ConfirmTotpEnrollment)
+	})
+	r.Group(func(r chi.Router) {
+		r.Post(options.BaseURL+"/auth/mfa/verify", wrapper.VerifyMfa)
+	})
+	r.Group(func(r chi.Router) {
+		r.Post(options.BaseURL+"/auth/mfa/recovery-codes", wrapper.RegenerateRecoveryCodes)
+	})
 
 	return r
 }
@@ -959,6 +1212,750 @@ type LogoutdefaultApplicationProblemPlusJSONResponse struct {
 }
 
 func (response LogoutdefaultApplicationProblemPlusJSONResponse) VisitLogoutResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.Body); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(response.StatusCode)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type GetMfaStatusRequestObject struct {
+}
+
+type GetMfaStatusResponseObject interface {
+	VisitGetMfaStatusResponse(w http.ResponseWriter) error
+}
+
+type GetMfaStatus200JSONResponse MfaStatus
+
+func (response GetMfaStatus200JSONResponse) VisitGetMfaStatusResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type GetMfaStatus400ApplicationProblemPlusJSONResponse struct {
+	ErrorApplicationProblemPlusJSONResponse
+}
+
+func (response GetMfaStatus400ApplicationProblemPlusJSONResponse) VisitGetMfaStatusResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.ErrorApplicationProblemPlusJSONResponse); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(400)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type GetMfaStatus401ApplicationProblemPlusJSONResponse Problem
+
+func (response GetMfaStatus401ApplicationProblemPlusJSONResponse) VisitGetMfaStatusResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(401)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type GetMfaStatus429ApplicationProblemPlusJSONResponse Problem
+
+func (response GetMfaStatus429ApplicationProblemPlusJSONResponse) VisitGetMfaStatusResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(429)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type GetMfaStatus500ApplicationProblemPlusJSONResponse Problem
+
+func (response GetMfaStatus500ApplicationProblemPlusJSONResponse) VisitGetMfaStatusResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(500)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type GetMfaStatusdefaultApplicationProblemPlusJSONResponse struct {
+	Body       Problem
+	StatusCode int
+}
+
+func (response GetMfaStatusdefaultApplicationProblemPlusJSONResponse) VisitGetMfaStatusResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.Body); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(response.StatusCode)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type RegenerateRecoveryCodesRequestObject struct {
+}
+
+type RegenerateRecoveryCodesResponseObject interface {
+	VisitRegenerateRecoveryCodesResponse(w http.ResponseWriter) error
+}
+
+type RegenerateRecoveryCodes200JSONResponse RecoveryCodes
+
+func (response RegenerateRecoveryCodes200JSONResponse) VisitRegenerateRecoveryCodesResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type RegenerateRecoveryCodes400ApplicationProblemPlusJSONResponse struct {
+	ErrorApplicationProblemPlusJSONResponse
+}
+
+func (response RegenerateRecoveryCodes400ApplicationProblemPlusJSONResponse) VisitRegenerateRecoveryCodesResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.ErrorApplicationProblemPlusJSONResponse); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(400)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type RegenerateRecoveryCodes401ApplicationProblemPlusJSONResponse Problem
+
+func (response RegenerateRecoveryCodes401ApplicationProblemPlusJSONResponse) VisitRegenerateRecoveryCodesResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(401)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type RegenerateRecoveryCodes403ApplicationProblemPlusJSONResponse Problem
+
+func (response RegenerateRecoveryCodes403ApplicationProblemPlusJSONResponse) VisitRegenerateRecoveryCodesResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(403)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type RegenerateRecoveryCodes409ApplicationProblemPlusJSONResponse Problem
+
+func (response RegenerateRecoveryCodes409ApplicationProblemPlusJSONResponse) VisitRegenerateRecoveryCodesResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(409)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type RegenerateRecoveryCodes429ApplicationProblemPlusJSONResponse Problem
+
+func (response RegenerateRecoveryCodes429ApplicationProblemPlusJSONResponse) VisitRegenerateRecoveryCodesResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(429)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type RegenerateRecoveryCodes500ApplicationProblemPlusJSONResponse Problem
+
+func (response RegenerateRecoveryCodes500ApplicationProblemPlusJSONResponse) VisitRegenerateRecoveryCodesResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(500)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type RegenerateRecoveryCodesdefaultApplicationProblemPlusJSONResponse struct {
+	Body       Problem
+	StatusCode int
+}
+
+func (response RegenerateRecoveryCodesdefaultApplicationProblemPlusJSONResponse) VisitRegenerateRecoveryCodesResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.Body); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(response.StatusCode)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type RemoveTotpRequestObject struct {
+}
+
+type RemoveTotpResponseObject interface {
+	VisitRemoveTotpResponse(w http.ResponseWriter) error
+}
+
+type RemoveTotp204Response struct {
+}
+
+func (response RemoveTotp204Response) VisitRemoveTotpResponse(w http.ResponseWriter) error {
+	w.WriteHeader(204)
+	return nil
+}
+
+type RemoveTotp400ApplicationProblemPlusJSONResponse struct {
+	ErrorApplicationProblemPlusJSONResponse
+}
+
+func (response RemoveTotp400ApplicationProblemPlusJSONResponse) VisitRemoveTotpResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.ErrorApplicationProblemPlusJSONResponse); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(400)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type RemoveTotp401ApplicationProblemPlusJSONResponse Problem
+
+func (response RemoveTotp401ApplicationProblemPlusJSONResponse) VisitRemoveTotpResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(401)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type RemoveTotp403ApplicationProblemPlusJSONResponse Problem
+
+func (response RemoveTotp403ApplicationProblemPlusJSONResponse) VisitRemoveTotpResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(403)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type RemoveTotp404ApplicationProblemPlusJSONResponse Problem
+
+func (response RemoveTotp404ApplicationProblemPlusJSONResponse) VisitRemoveTotpResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(404)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type RemoveTotp429ApplicationProblemPlusJSONResponse Problem
+
+func (response RemoveTotp429ApplicationProblemPlusJSONResponse) VisitRemoveTotpResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(429)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type RemoveTotp500ApplicationProblemPlusJSONResponse Problem
+
+func (response RemoveTotp500ApplicationProblemPlusJSONResponse) VisitRemoveTotpResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(500)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type RemoveTotpdefaultApplicationProblemPlusJSONResponse struct {
+	Body       Problem
+	StatusCode int
+}
+
+func (response RemoveTotpdefaultApplicationProblemPlusJSONResponse) VisitRemoveTotpResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.Body); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(response.StatusCode)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type BeginTotpEnrollmentRequestObject struct {
+}
+
+type BeginTotpEnrollmentResponseObject interface {
+	VisitBeginTotpEnrollmentResponse(w http.ResponseWriter) error
+}
+
+type BeginTotpEnrollment201JSONResponse TotpEnrollment
+
+func (response BeginTotpEnrollment201JSONResponse) VisitBeginTotpEnrollmentResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(201)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type BeginTotpEnrollment400ApplicationProblemPlusJSONResponse struct {
+	ErrorApplicationProblemPlusJSONResponse
+}
+
+func (response BeginTotpEnrollment400ApplicationProblemPlusJSONResponse) VisitBeginTotpEnrollmentResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.ErrorApplicationProblemPlusJSONResponse); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(400)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type BeginTotpEnrollment401ApplicationProblemPlusJSONResponse Problem
+
+func (response BeginTotpEnrollment401ApplicationProblemPlusJSONResponse) VisitBeginTotpEnrollmentResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(401)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type BeginTotpEnrollment403ApplicationProblemPlusJSONResponse Problem
+
+func (response BeginTotpEnrollment403ApplicationProblemPlusJSONResponse) VisitBeginTotpEnrollmentResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(403)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type BeginTotpEnrollment409ApplicationProblemPlusJSONResponse Problem
+
+func (response BeginTotpEnrollment409ApplicationProblemPlusJSONResponse) VisitBeginTotpEnrollmentResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(409)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type BeginTotpEnrollment429ApplicationProblemPlusJSONResponse Problem
+
+func (response BeginTotpEnrollment429ApplicationProblemPlusJSONResponse) VisitBeginTotpEnrollmentResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(429)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type BeginTotpEnrollment500ApplicationProblemPlusJSONResponse Problem
+
+func (response BeginTotpEnrollment500ApplicationProblemPlusJSONResponse) VisitBeginTotpEnrollmentResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(500)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type BeginTotpEnrollmentdefaultApplicationProblemPlusJSONResponse struct {
+	Body       Problem
+	StatusCode int
+}
+
+func (response BeginTotpEnrollmentdefaultApplicationProblemPlusJSONResponse) VisitBeginTotpEnrollmentResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.Body); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(response.StatusCode)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type ConfirmTotpEnrollmentRequestObject struct {
+	Body *ConfirmTotpEnrollmentJSONRequestBody
+}
+
+type ConfirmTotpEnrollmentResponseObject interface {
+	VisitConfirmTotpEnrollmentResponse(w http.ResponseWriter) error
+}
+
+type ConfirmTotpEnrollment200ResponseHeaders struct {
+	SetCookie *string
+}
+
+type ConfirmTotpEnrollment200JSONResponse struct {
+	Body    MfaResult
+	Headers ConfirmTotpEnrollment200ResponseHeaders
+}
+
+func (response ConfirmTotpEnrollment200JSONResponse) VisitConfirmTotpEnrollmentResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.Body); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	if response.Headers.SetCookie != nil {
+		{
+			v, err := runtime.StyleParamWithOptions("simple", false, "Set-Cookie", *response.Headers.SetCookie, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationHeader, Type: "string", Format: ""})
+			if err != nil {
+				return fmt.Errorf("error styling response header Set-Cookie: %w", err)
+			}
+			w.Header().Set("Set-Cookie", v)
+		}
+	}
+	w.WriteHeader(200)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type ConfirmTotpEnrollment400ApplicationProblemPlusJSONResponse struct {
+	ErrorApplicationProblemPlusJSONResponse
+}
+
+func (response ConfirmTotpEnrollment400ApplicationProblemPlusJSONResponse) VisitConfirmTotpEnrollmentResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.ErrorApplicationProblemPlusJSONResponse); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(400)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type ConfirmTotpEnrollment401ApplicationProblemPlusJSONResponse Problem
+
+func (response ConfirmTotpEnrollment401ApplicationProblemPlusJSONResponse) VisitConfirmTotpEnrollmentResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(401)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type ConfirmTotpEnrollment403ApplicationProblemPlusJSONResponse Problem
+
+func (response ConfirmTotpEnrollment403ApplicationProblemPlusJSONResponse) VisitConfirmTotpEnrollmentResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(403)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type ConfirmTotpEnrollment409ApplicationProblemPlusJSONResponse Problem
+
+func (response ConfirmTotpEnrollment409ApplicationProblemPlusJSONResponse) VisitConfirmTotpEnrollmentResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(409)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type ConfirmTotpEnrollment429ApplicationProblemPlusJSONResponse Problem
+
+func (response ConfirmTotpEnrollment429ApplicationProblemPlusJSONResponse) VisitConfirmTotpEnrollmentResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(429)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type ConfirmTotpEnrollment500ApplicationProblemPlusJSONResponse Problem
+
+func (response ConfirmTotpEnrollment500ApplicationProblemPlusJSONResponse) VisitConfirmTotpEnrollmentResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(500)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type ConfirmTotpEnrollmentdefaultApplicationProblemPlusJSONResponse struct {
+	Body       Problem
+	StatusCode int
+}
+
+func (response ConfirmTotpEnrollmentdefaultApplicationProblemPlusJSONResponse) VisitConfirmTotpEnrollmentResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.Body); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(response.StatusCode)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type VerifyMfaRequestObject struct {
+	Body *VerifyMfaJSONRequestBody
+}
+
+type VerifyMfaResponseObject interface {
+	VisitVerifyMfaResponse(w http.ResponseWriter) error
+}
+
+type VerifyMfa200ResponseHeaders struct {
+	SetCookie *string
+}
+
+type VerifyMfa200JSONResponse struct {
+	Body    MfaResult
+	Headers VerifyMfa200ResponseHeaders
+}
+
+func (response VerifyMfa200JSONResponse) VisitVerifyMfaResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.Body); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	if response.Headers.SetCookie != nil {
+		{
+			v, err := runtime.StyleParamWithOptions("simple", false, "Set-Cookie", *response.Headers.SetCookie, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationHeader, Type: "string", Format: ""})
+			if err != nil {
+				return fmt.Errorf("error styling response header Set-Cookie: %w", err)
+			}
+			w.Header().Set("Set-Cookie", v)
+		}
+	}
+	w.WriteHeader(200)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type VerifyMfa400ApplicationProblemPlusJSONResponse struct {
+	ErrorApplicationProblemPlusJSONResponse
+}
+
+func (response VerifyMfa400ApplicationProblemPlusJSONResponse) VisitVerifyMfaResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.ErrorApplicationProblemPlusJSONResponse); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(400)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type VerifyMfa401ApplicationProblemPlusJSONResponse Problem
+
+func (response VerifyMfa401ApplicationProblemPlusJSONResponse) VisitVerifyMfaResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(401)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type VerifyMfa403ApplicationProblemPlusJSONResponse Problem
+
+func (response VerifyMfa403ApplicationProblemPlusJSONResponse) VisitVerifyMfaResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(403)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type VerifyMfa409ApplicationProblemPlusJSONResponse Problem
+
+func (response VerifyMfa409ApplicationProblemPlusJSONResponse) VisitVerifyMfaResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(409)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type VerifyMfa429ApplicationProblemPlusJSONResponse Problem
+
+func (response VerifyMfa429ApplicationProblemPlusJSONResponse) VisitVerifyMfaResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(429)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type VerifyMfa500ApplicationProblemPlusJSONResponse Problem
+
+func (response VerifyMfa500ApplicationProblemPlusJSONResponse) VisitVerifyMfaResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(500)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type VerifyMfadefaultApplicationProblemPlusJSONResponse struct {
+	Body       Problem
+	StatusCode int
+}
+
+func (response VerifyMfadefaultApplicationProblemPlusJSONResponse) VisitVerifyMfaResponse(w http.ResponseWriter) error {
 
 	var buf bytes.Buffer
 	if err := runtime.JSONMarshalWrite(&buf, response.Body); err != nil {
@@ -1823,6 +2820,24 @@ type StrictServerInterface interface {
 	// Logout Aktuelle Sitzung beenden
 	// (POST /auth/logout)
 	Logout(ctx context.Context, request LogoutRequestObject) (LogoutResponseObject, error)
+	// GetMfaStatus Eigene MFA-Faktoren
+	// (GET /auth/mfa)
+	GetMfaStatus(ctx context.Context, request GetMfaStatusRequestObject) (GetMfaStatusResponseObject, error)
+	// RegenerateRecoveryCodes Neue Wiederherstellungscodes
+	// (POST /auth/mfa/recovery-codes)
+	RegenerateRecoveryCodes(ctx context.Context, request RegenerateRecoveryCodesRequestObject) (RegenerateRecoveryCodesResponseObject, error)
+	// RemoveTotp TOTP entfernen
+	// (DELETE /auth/mfa/totp)
+	RemoveTotp(ctx context.Context, request RemoveTotpRequestObject) (RemoveTotpResponseObject, error)
+	// BeginTotpEnrollment TOTP-Einrichtung starten
+	// (POST /auth/mfa/totp)
+	BeginTotpEnrollment(ctx context.Context, request BeginTotpEnrollmentRequestObject) (BeginTotpEnrollmentResponseObject, error)
+	// ConfirmTotpEnrollment TOTP-Einrichtung bestätigen
+	// (POST /auth/mfa/totp/confirm)
+	ConfirmTotpEnrollment(ctx context.Context, request ConfirmTotpEnrollmentRequestObject) (ConfirmTotpEnrollmentResponseObject, error)
+	// VerifyMfa Zweiten Faktor bestätigen
+	// (POST /auth/mfa/verify)
+	VerifyMfa(ctx context.Context, request VerifyMfaRequestObject) (VerifyMfaResponseObject, error)
 	// ChangePassword Eigenes Passwort ändern
 	// (POST /auth/password)
 	ChangePassword(ctx context.Context, request ChangePasswordRequestObject) (ChangePasswordResponseObject, error)
@@ -1939,6 +2954,164 @@ func (sh *strictHandler) Logout(w http.ResponseWriter, r *http.Request) {
 		sh.options.ResponseErrorHandlerFunc(w, r, err)
 	} else if validResponse, ok := response.(LogoutResponseObject); ok {
 		if err := validResponse.VisitLogoutResponse(w); err != nil {
+			sh.options.ResponseErrorHandlerFunc(w, r, err)
+		}
+	} else if response != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, fmt.Errorf("unexpected response type: %T", response))
+	}
+}
+
+// GetMfaStatus operation middleware
+func (sh *strictHandler) GetMfaStatus(w http.ResponseWriter, r *http.Request) {
+	var request GetMfaStatusRequestObject
+
+	handler := func(ctx context.Context, w http.ResponseWriter, r *http.Request, request any) (any, error) {
+		return sh.ssi.GetMfaStatus(ctx, request.(GetMfaStatusRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "GetMfaStatus")
+	}
+
+	response, err := handler(r.Context(), w, r, request)
+
+	if err != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, err)
+	} else if validResponse, ok := response.(GetMfaStatusResponseObject); ok {
+		if err := validResponse.VisitGetMfaStatusResponse(w); err != nil {
+			sh.options.ResponseErrorHandlerFunc(w, r, err)
+		}
+	} else if response != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, fmt.Errorf("unexpected response type: %T", response))
+	}
+}
+
+// RegenerateRecoveryCodes operation middleware
+func (sh *strictHandler) RegenerateRecoveryCodes(w http.ResponseWriter, r *http.Request) {
+	var request RegenerateRecoveryCodesRequestObject
+
+	handler := func(ctx context.Context, w http.ResponseWriter, r *http.Request, request any) (any, error) {
+		return sh.ssi.RegenerateRecoveryCodes(ctx, request.(RegenerateRecoveryCodesRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "RegenerateRecoveryCodes")
+	}
+
+	response, err := handler(r.Context(), w, r, request)
+
+	if err != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, err)
+	} else if validResponse, ok := response.(RegenerateRecoveryCodesResponseObject); ok {
+		if err := validResponse.VisitRegenerateRecoveryCodesResponse(w); err != nil {
+			sh.options.ResponseErrorHandlerFunc(w, r, err)
+		}
+	} else if response != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, fmt.Errorf("unexpected response type: %T", response))
+	}
+}
+
+// RemoveTotp operation middleware
+func (sh *strictHandler) RemoveTotp(w http.ResponseWriter, r *http.Request) {
+	var request RemoveTotpRequestObject
+
+	handler := func(ctx context.Context, w http.ResponseWriter, r *http.Request, request any) (any, error) {
+		return sh.ssi.RemoveTotp(ctx, request.(RemoveTotpRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "RemoveTotp")
+	}
+
+	response, err := handler(r.Context(), w, r, request)
+
+	if err != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, err)
+	} else if validResponse, ok := response.(RemoveTotpResponseObject); ok {
+		if err := validResponse.VisitRemoveTotpResponse(w); err != nil {
+			sh.options.ResponseErrorHandlerFunc(w, r, err)
+		}
+	} else if response != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, fmt.Errorf("unexpected response type: %T", response))
+	}
+}
+
+// BeginTotpEnrollment operation middleware
+func (sh *strictHandler) BeginTotpEnrollment(w http.ResponseWriter, r *http.Request) {
+	var request BeginTotpEnrollmentRequestObject
+
+	handler := func(ctx context.Context, w http.ResponseWriter, r *http.Request, request any) (any, error) {
+		return sh.ssi.BeginTotpEnrollment(ctx, request.(BeginTotpEnrollmentRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "BeginTotpEnrollment")
+	}
+
+	response, err := handler(r.Context(), w, r, request)
+
+	if err != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, err)
+	} else if validResponse, ok := response.(BeginTotpEnrollmentResponseObject); ok {
+		if err := validResponse.VisitBeginTotpEnrollmentResponse(w); err != nil {
+			sh.options.ResponseErrorHandlerFunc(w, r, err)
+		}
+	} else if response != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, fmt.Errorf("unexpected response type: %T", response))
+	}
+}
+
+// ConfirmTotpEnrollment operation middleware
+func (sh *strictHandler) ConfirmTotpEnrollment(w http.ResponseWriter, r *http.Request) {
+	var request ConfirmTotpEnrollmentRequestObject
+
+	var body ConfirmTotpEnrollmentJSONRequestBody
+	if err := runtime.BindJSONBody(r, &body); err != nil {
+		sh.options.RequestErrorHandlerFunc(w, r, fmt.Errorf("can't decode JSON body: %w", err))
+		return
+	}
+	request.Body = &body
+
+	handler := func(ctx context.Context, w http.ResponseWriter, r *http.Request, request any) (any, error) {
+		return sh.ssi.ConfirmTotpEnrollment(ctx, request.(ConfirmTotpEnrollmentRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "ConfirmTotpEnrollment")
+	}
+
+	response, err := handler(r.Context(), w, r, request)
+
+	if err != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, err)
+	} else if validResponse, ok := response.(ConfirmTotpEnrollmentResponseObject); ok {
+		if err := validResponse.VisitConfirmTotpEnrollmentResponse(w); err != nil {
+			sh.options.ResponseErrorHandlerFunc(w, r, err)
+		}
+	} else if response != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, fmt.Errorf("unexpected response type: %T", response))
+	}
+}
+
+// VerifyMfa operation middleware
+func (sh *strictHandler) VerifyMfa(w http.ResponseWriter, r *http.Request) {
+	var request VerifyMfaRequestObject
+
+	var body VerifyMfaJSONRequestBody
+	if err := runtime.BindJSONBody(r, &body); err != nil {
+		sh.options.RequestErrorHandlerFunc(w, r, fmt.Errorf("can't decode JSON body: %w", err))
+		return
+	}
+	request.Body = &body
+
+	handler := func(ctx context.Context, w http.ResponseWriter, r *http.Request, request any) (any, error) {
+		return sh.ssi.VerifyMfa(ctx, request.(VerifyMfaRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "VerifyMfa")
+	}
+
+	response, err := handler(r.Context(), w, r, request)
+
+	if err != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, err)
+	} else if validResponse, ok := response.(VerifyMfaResponseObject); ok {
+		if err := validResponse.VisitVerifyMfaResponse(w); err != nil {
 			sh.options.ResponseErrorHandlerFunc(w, r, err)
 		}
 	} else if response != nil {
@@ -2159,71 +3332,98 @@ func (sh *strictHandler) GetApiVersion(w http.ResponseWriter, r *http.Request) {
 // const string: with thousands of chunks the chained `+` fold is several
 // times slower for the Go compiler than parsing a slice literal.
 var swaggerSpec = []string{
-	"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",
+	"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",
+	"21qXDAOUSt9d3v3fAA==",
 }
 
 // decodeSpec returns the embedded OpenAPI spec as raw JSON bytes,

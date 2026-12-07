@@ -85,3 +85,4 @@ Details, Optionen und Begründungen: `docs/adr/PHASE0_DECISIONS.md`.
 
 - D-09 bis D-14 (Identity & Access vor M5) entschieden, jeweils Empfehlung übernommen: ein MSP je Installation, feste Rollen, Techniker nur für zugewiesene Kunden, wachsende Wartezeit und 15-Minuten-Sperre, Passwörter ab 15 Zeichen, Zurücksetzen nur über Admin. Details: `PHASE1_DECISIONS.md`.
 - ADR-0024 (Identity, Anmeldung und Browser-Sitzungen) von Timo freigegeben (Accepted), ebenso die Lint-Ausnahme `api/vacuum-ignore.yaml` für Login und Ersteinrichtung. Die neuen Restrisiken R-032 bis R-034 bleiben offen (nicht akzeptiert).
+- Nachtrag M5 Teil 2a zu ADR-0024 freigegeben (Accepted): Schlüsseldatei für Geheimnisse ist Pflicht, gemeinsamer Fehlversuchszähler für Passwort und zweiten Faktor, Step-up 15 Minuten für Änderungen an Faktoren, neues Sitzungstoken nach der MFA. Die Restrisiken R-035 und R-036 bleiben offen (nicht akzeptiert).

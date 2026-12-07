@@ -60,6 +60,28 @@ func rolePassword(superURL, role string) string {
 	return hex.EncodeToString(h[:])
 }
 
+// roleLockKey: Advisory Lock (in der Admin-Datenbank) für clusterweite
+// Rollenänderungen paralleler Testpakete.
+const roleLockKey = 7464501
+
+// LockRoles serialisiert Tests, die clusterweite Rollen ändern (ALTER ROLE,
+// GRANT rolle TO rolle), mit dem Bootstrap paralleler Testpakete. Sonst
+// meldet PostgreSQL "tuple concurrently updated". Aufruf: defer
+// dbtest.LockRoles(t)().
+func LockRoles(tb testing.TB) func() {
+	tb.Helper()
+	ctx := context.Background()
+	c, err := pgx.Connect(ctx, RequireDB(tb))
+	if err != nil {
+		tb.Fatalf("Verbindung zur Test-Instanz: %v", err)
+	}
+	if _, err := c.Exec(ctx, "SELECT pg_advisory_lock($1)", roleLockKey); err != nil {
+		_ = c.Close(ctx)
+		tb.Fatal(err)
+	}
+	return func() { _ = c.Close(ctx) }
+}
+
 // New legt eine frische Datenbank an, führt Bootstrap und alle Migrationen
 // aus und hinterlegt einen HMAC-Schlüssel. Aufräumen über tb.Cleanup.
 func New(tb testing.TB) *Env {
@@ -90,7 +112,7 @@ func NewAt(tb testing.TB, version int64) *Env {
 	// Rollen sind clusterweit. Testpakete laufen parallel; gleichzeitige
 	// ALTER ROLE/GRANT führen sonst zu "tuple concurrently updated".
 	// Die Sperre gilt bis zum Schließen von root nach dem Bootstrap.
-	if _, err := root.Exec(ctx, "SELECT pg_advisory_lock(7464501)"); err != nil {
+	if _, err := root.Exec(ctx, "SELECT pg_advisory_lock($1)", roleLockKey); err != nil {
 		tb.Fatal(err)
 	}
 	defer func() { _ = root.Close(ctx) }()
